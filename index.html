@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brophy RC</title>
+<meta name="description" content="Drive the Brophy FPV Club's 1/14 scale RC cars: Level 1, Level 2 and Mentor.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2ece0'/><g stroke='%231f3350' stroke-width='2.4' fill='none' stroke-linecap='round'><rect x='9' y='5' width='14' height='22' rx='4'/><path d='M5 8v6M27 8v6M5 18v6M27 18v6'/></g><path d='M12 10h8' stroke='%23b0532a' stroke-width='2.4'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Cabin+Sketch:wght@400;700&family=Architects+Daughter&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/rc.css">
+<link rel="stylesheet" href="css/fpv-site.css">
+</head>
+<body>
+<div id="paper-bg" aria-hidden="true"><div class="grid"></div><div class="grid-fine"></div><div class="vignette"></div></div>
+<div class="wrap">
+
+  <header class="title">
+    <div>
+      <h1>Brophy <span class="a">RC</span></h1>
+      <div class="sub">The club's 1/14 scale RC cars</div>
+      <p>Three levels. Start with a short video and a quiz, then drive. Mentors check you off for the rest.</p>
+    </div>
+    <div class="acts">
+      <a class="btn primary" href="level-1/">Start Level 1</a>
+      <a class="btn" href="remote/">How the remote works</a>
+    </div>
+  </header>
+
+  <div class="card" id="you">
+    <h2>You</h2>
+    <div id="youBody" class="muted">Loading&hellip;</div>
+  </div>
+
+  <div class="card">
+    <h2>The levels</h2>
+    <div class="ladder" id="ladder">
+      <div class="rung" data-l="1">
+        <div class="k">Level 1</div>
+        <div class="n">Video + quiz</div>
+        <p>Watch how to drive the cars, then pass the quiz: 8 of 10.</p>
+        <p>Then you can drive. A mentor sets your car to its slow speed, and the remote's settings stay locked.</p>
+        <a class="how" href="level-1/">Start &rarr;</a>
+      </div>
+      <div class="rung" data-l="2">
+        <div class="k">Level 2</div>
+        <div class="n">Your own speed</div>
+        <p>Drive with a mentor watching. Drive smooth, stay in the area and stop for people, and they check you off.</p>
+        <p>Then you set your own speed.</p>
+        <div class="how">A mentor checks you off</div>
+      </div>
+      <div class="rung mentor" data-l="mentor">
+        <div class="k">Mentor</div>
+        <div class="n">Races + check-offs</div>
+        <p>Drive in two races. A mentor ticks each one; two makes you a Mentor.</p>
+        <p>Mentors check off everyone else's boxes. Micah T. and Ben H. are mentors from the start.</p>
+        <div class="how">Two races</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Every time you drive</h2>
+    <ul class="checklist">
+      <li><b>Remote on first,</b> then the car. Off is the other way round: car first.</li>
+      <li><b>Only in the area a mentor sets up,</b> with a mentor there.</li>
+      <li><b>People first.</b> Someone walks in? Let go of the trigger and wait.</li>
+      <li><b>Smooth on the trigger.</b> Small squeezes, small turns.</li>
+      <li><b>Slower car = flat battery.</b> Stop, switch the car off, unplug it.</li>
+      <li><b>Done?</b> Car off, battery unplugged, remote off, everything back where it lives.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <span>Questions: ask a club mentor.</span>
+  </footer>
+</div>
+<!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
+<script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
+<script src="js/rc.js"></script>
+<script>
+(function () {
+  function draw() {
+    var m = RC.me(), box = document.getElementById('youBody'), esc = RC.esc;
+    var lv = m ? m.level : 0, order = { 0: 0, 1: 1, 2: 2, mentor: 3 }[lv] || 0;
+    [].forEach.call(document.querySelectorAll('#ladder .rung'), function (r) {
+      var n = { '1': 1, '2': 2, mentor: 3 }[r.getAttribute('data-l')];
+      r.classList.toggle('done', !!m && order >= n);
+      r.classList.toggle('next', !!m && order + 1 === n);
+    });
+    if (!m) {
+      box.className = '';
+      box.innerHTML = '<p>Sign in with your Brophy school account (the same one as the FPV Club site) and your levels are saved.</p>' +
+        '<div class="acts"><button class="btn primary" type="button" id="youIn">Sign in</button></div>';
+      document.getElementById('youIn').onclick = RC.signIn;
+      return;
+    }
+    box.className = '';
+    var next = lv === 0 ? 'Next: <a href="level-1/">watch the video and take the quiz</a>.'
+      : lv === 1 ? 'You can drive, on the slow setting with the remote locked. Next: drive with a mentor watching; they check you off for Level 2.'
+      : lv === 2 ? 'You set your own speed. Next: drive in two races; a mentor ticks each one.'
+      : 'You check people off on the <a href="mentors/">Mentors</a> page.';
+    box.innerHTML = '<div class="status"><b>' + esc(m.name) + '</b>' + RC.chip(lv) + '</div><p class="muted" style="margin:10px 0 0">' + next + '</p>';
+  }
+  document.addEventListener('rc:board', draw);
+  document.addEventListener('auth:change', draw);
+  draw();
+})();
+</script>
+</body>
+</html>

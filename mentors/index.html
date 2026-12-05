@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mentors · Brophy RC</title>
+<meta name="description" content="Brophy RC mentors: check drivers off for Level 2 and races.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2ece0'/><g stroke='%231f3350' stroke-width='2.4' fill='none' stroke-linecap='round'><rect x='9' y='5' width='14' height='22' rx='4'/><path d='M5 8v6M27 8v6M5 18v6M27 18v6'/></g><path d='M12 10h8' stroke='%23b0532a' stroke-width='2.4'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Cabin+Sketch:wght@400;700&family=Architects+Daughter&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="../js/theme.js"></script>
+<link rel="stylesheet" href="../css/rc.css">
+<link rel="stylesheet" href="../css/fpv-site.css">
+</head>
+<body>
+<div id="paper-bg" aria-hidden="true"><div class="grid"></div><div class="grid-fine"></div><div class="vignette"></div></div>
+<div class="wrap">
+
+  <header class="title">
+    <div>
+      <h1><span class="a">Mentors</span></h1>
+      <div class="sub">Check drivers off</div>
+      <p>Tick a box when you've seen it yourself. Every tick is saved with your name.</p>
+    </div>
+  </header>
+
+  <div class="card" id="gateCard" hidden>
+    <h2>Mentors only</h2>
+    <div id="gateBody"></div>
+  </div>
+
+  <div class="card" id="boardCard" hidden>
+    <h2>Drivers</h2>
+    <ul class="small muted" style="margin-bottom:12px">
+      <li><b>Level 1</b> is the quiz; it ticks itself. Tick it by hand only for someone who did it another way.</li>
+      <li><b>Level 2</b>: you watched them drive smooth, stay in the area and stop for people.</li>
+      <li><b>Race 1 / Race 2</b>: they drove in a race (Level 2 first). <b>Two races make them a Mentor.</b></li>
+    </ul>
+    <div class="tools">
+      <input id="find" type="search" placeholder="Find a driver" autocomplete="off" spellcheck="false">
+      <span class="muted small" id="count"></span>
+    </div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <table class="board">
+      <thead><tr><th>Driver</th><th class="hide-sm">Level</th><th class="c">Level 1</th><th class="c">Level 2</th><th class="c">Race 1</th><th class="c">Race 2</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <h3>Add a driver</h3>
+    <p class="small muted">For someone on the club roster who isn't on the list yet (they show up by themselves once they pass the quiz).</p>
+    <div class="tools">
+      <input id="addName" list="roster" placeholder="Name on the club roster (First L.)" autocomplete="off" spellcheck="false">
+      <datalist id="roster"></datalist>
+      <button class="btn" type="button" id="addGo">Add, with Level 1</button>
+    </div>
+  </div>
+
+  <footer>
+    <span>Questions: ask a club mentor.</span>
+  </footer>
+</div>
+<!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
+<script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
+<script src="../js/rc.js"></script>
+<script>
+(function () {
+  var esc = RC.esc, ROSTER = null, BOXES = ['l1', 'l2', 'race1', 'race2'];
+  function day(t) { try { return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (e) { return ''; } }
+  function say(t, cls) { var m = document.getElementById('msg'); m.className = 'msg' + (cls ? ' ' + cls : ''); m.textContent = t || ''; }
+  function draw() {
+    var m = RC.me(), board = RC.board, gate = document.getElementById('gateCard'), card = document.getElementById('boardCard');
+    if (!m || m.level !== 'mentor') {
+      card.hidden = true; gate.hidden = false;
+      var g = document.getElementById('gateBody');
+      if (!m) { g.innerHTML = '<p>Sign in with your club account.</p><div class="acts"><button class="btn primary" type="button" id="gi">Sign in</button></div>'; document.getElementById('gi').onclick = RC.signIn; }
+      else if (m.pending) g.innerHTML = '<p class="muted">Checking your level...</p>';
+      else g.innerHTML = '<p>This page is for RC mentors. You\'re ' + esc(RC.levelName(m.level)) + '. <a href="../">See your levels</a>.</p>';
+      return;
+    }
+    gate.hidden = true; card.hidden = false;
+    var q = (document.getElementById('find').value || '').trim().toLowerCase();
+    var list = (board.drivers || []).slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+    var shown = list.filter(function (d) { return !q || String(d.name).toLowerCase().indexOf(q) >= 0; });
+    document.getElementById('count').textContent = list.length + ' driver' + (list.length === 1 ? '' : 's');
+    document.getElementById('rows').innerHTML = shown.map(function (d) {
+      var self = d.slug === m.slug;
+      return '<tr' + (self ? ' class="me"' : '') + '><td><span class="who">' + esc(d.name) + '</span>' + (d.auto ? ' <span class="small muted">(automatic mentor)</span>' : '') + '</td>' +
+        '<td class="hide-sm">' + RC.chip(d.level) + '</td>' +
+        BOXES.map(function (b) {
+          var v = d[b], dis = self || d.auto;
+          if (d.auto && !v) return '<td class="c muted" title="Mentor from the start">&ndash;</td>';
+          var tip = v ? (b === 'l1' && v.score ? 'Quiz ' + v.score + '/10' : 'by ' + (v.by || '?')) + ', ' + day(v.at) : '';
+          return '<td class="c"><input type="checkbox" data-s="' + esc(d.slug) + '" data-b="' + b + '"' + (v ? ' checked' : '') + (dis ? ' disabled' : '') +
+            ' aria-label="' + esc(d.name + ' ' + b) + '" title="' + esc(tip) + '">' + (v ? '<span class="when">' + esc(day(v.at)) + '</span>' : '') + '</td>';
+        }).join('') + '</tr>';
+    }).join('') || '<tr><td colspan="6" class="muted">Nobody yet. Drivers show up here when they pass the Level 1 quiz.</td></tr>';
+  }
+  document.getElementById('rows').addEventListener('change', function (e) {
+    var t = e.target; if (!t.matches('input[type=checkbox]')) return;
+    var on = t.checked, name = t.getAttribute('aria-label');
+    if (!on && !confirm('Untick ' + name + '?')) { t.checked = true; return; }
+    t.disabled = true; say('Saving...');
+    RC.post({ op: 'check', driver: t.getAttribute('data-s'), box: t.getAttribute('data-b'), on: on }).then(function (j) {
+      if (!j || !j.ok) { t.checked = !on; say((j && j.error) || 'Not saved. Try again.', 'bad'); return; }
+      say('Saved.', 'ok'); return RC.load();
+    }, function () { t.checked = !on; say('Could not reach the club server.', 'bad'); }).then(function () { t.disabled = false; });
+  });
+  document.getElementById('find').addEventListener('input', draw);
+  function roster() {
+    if (ROSTER) return;
+    ROSTER = [];
+    fetch(((window.FPV && FPV.API) || 'https://brophy-fpv-club-api.netlify.app') + '/api/roster', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      ROSTER = (j && j.pilots || []).filter(function (p) { return p.status !== 'removed'; });
+      document.getElementById('roster').innerHTML = ROSTER.map(function (p) { return '<option value="' + esc(p.name) + '">'; }).join('');
+    }, function () {});
+  }
+  document.getElementById('addGo').onclick = function () {
+    var v = (document.getElementById('addName').value || '').trim().toLowerCase();
+    var p = (ROSTER || []).filter(function (x) { return String(x.name).toLowerCase() === v; })[0];
+    if (!p) { say('Pick a name from the club roster list.', 'bad'); return; }
+    say('Saving...');
+    RC.post({ op: 'check', driver: p.slug, box: 'l1', on: true }).then(function (j) {
+      if (!j || !j.ok) { say((j && j.error) || 'Not saved.', 'bad'); return; }
+      document.getElementById('addName').value = ''; say('Added ' + p.name + ' with Level 1.', 'ok'); return RC.load();
+    }, function () { say('Could not reach the club server.', 'bad'); });
+  };
+  document.addEventListener('rc:board', function () { draw(); var m = RC.me(); if (m && m.level === 'mentor') roster(); });
+  document.addEventListener('auth:change', draw);
+  draw();
+})();
+</script>
+</body>
+</html>

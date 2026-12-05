@@ -1,0 +1,294 @@
+/* Shared by every page, loaded AFTER the page's own <style> (2026-10-10).
+   1. a lighter desk: the page background and its grid. The tan and white
+      boxes on it (title banner, cards) are deliberately untouched.
+   2. the site bar from site.js: Home / Progression / Resources + profile. */
+
+body{background-color:#f8f5ee}
+#paper-bg .grid{opacity:.18}
+#paper-bg .grid-fine{opacity:.32}
+#paper-bg .vignette{background:radial-gradient(ellipse at 45% 32%,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 50%),
+  radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 60%,rgba(120,100,60,.07) 100%)}
+
+.sitebar{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.sitenav{display:flex;gap:8px;flex-wrap:wrap}
+.sitenav a{font-family:var(--font-mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;
+  color:var(--ink);background:var(--glass-2,#fff);border:1.5px solid var(--line-hard);border-radius:999px;padding:8px 18px;
+  box-shadow:0 1px 0 rgba(45,69,101,.12),0 3px 10px rgba(45,69,101,.08)}
+.sitenav a:hover{border-color:var(--rust);color:var(--rust)}
+.sitenav a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.sitme{position:relative;margin-left:auto}
+.mebtn{display:flex;align-items:center;gap:9px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;
+  background:var(--glass-2,#fff);border:1.5px solid var(--rust);border-radius:999px;padding:5px 16px 5px 5px;
+  box-shadow:0 1px 0 rgba(45,69,101,.12),0 3px 10px rgba(45,69,101,.08)}
+.mebtn:hover{background:#fffaf2}
+.mebtn .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  font-family:var(--font-mono);font-size:14px;color:#fff;background:var(--rust)}
+.mebtn .av.none{background:var(--paper-2);color:var(--rust);font-size:17px;border:1.5px dashed var(--rust)}
+.mebtn .t{display:flex;flex-direction:column;line-height:1.1}
+.mebtn b{font-family:var(--font-mono);font-weight:400;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--rust)}
+.mebtn small{font-size:14px;font-weight:600;color:var(--ink)}
+
+.mepanel{position:absolute;right:0;top:calc(100% + 8px);width:340px;max-width:calc(100vw - 26px);
+  background:var(--glass-2,#fff);border:1.5px solid var(--line-hard);border-radius:var(--r,10px);padding:14px 16px;
+  box-shadow:0 2px 0 rgba(45,69,101,.12),0 14px 34px rgba(45,69,101,.16)}
+.mepanel[hidden]{display:none}
+.mepanel .mh{font-family:var(--font-mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+.mepanel .mname{font-family:var(--font-sketch);font-weight:700;font-size:30px;line-height:1.05;margin:4px 0 10px}
+.mepanel input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;margin-top:8px;padding:9px 12px;
+  border:1.5px solid var(--line-hard);border-radius:7px;background:var(--glass,#f3eee2);color:var(--ink)}
+.mepanel .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:190px;overflow:auto}
+.mepanel .names button{font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;background:var(--paper-2);
+  border:1px solid var(--line-hard);border-radius:6px;padding:4px 9px;cursor:pointer;color:var(--ink)}
+.mepanel .names button:hover{border-color:var(--rust)}
+.mepanel .names button{font-size:15px;padding:8px 12px;border-radius:8px}
+.mepanel .names button.cur{border-color:var(--rust);color:var(--rust)}
+.mepanel .mjoin{display:block;margin-top:12px;padding:10px 12px;border:1.5px dashed var(--line-hard);border-radius:8px;
+  text-align:center;text-decoration:none;color:var(--ink-soft);font-size:15px}
+.mepanel .mjoin b{color:var(--rust)}
+.mepanel .mjoin:hover{border-color:var(--rust)}
+.mepanel .mhint{font-size:13.5px;color:var(--ink-soft);margin-top:8px;line-height:1.4}
+.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.mstats div{background:var(--paper-2);border-radius:7px;padding:7px 8px;text-align:center}
+.mstats b{display:block;font-family:var(--font-mono);font-weight:400;font-size:17px}
+.mstats span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.mgo{display:block;text-align:center;text-decoration:none;font-family:var(--font-mono);font-size:14px;letter-spacing:.12em;
+  text-transform:uppercase;color:#fff;background:var(--rust);border-radius:8px;padding:9px 12px}
+.mgo:hover{filter:brightness(1.08)}
+.mrow{display:flex;justify-content:space-between;margin-top:10px}
+.mlink{font:inherit;font-size:14px;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--ink-soft);
+  text-decoration:underline;text-underline-offset:3px}
+.mlink:hover{color:var(--rust)}
+.mepanel .msign{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-soft)}
+.mepanel .msign::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green,#2d7045)}
+.mepanel .min{display:block;width:100%;margin-top:10px;font-family:var(--font-mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink);background:var(--glass-2,#fff);border:1.5px solid var(--ink);border-radius:8px;padding:9px 12px;cursor:pointer}
+
+/* Sign-in (auth.js, 2026-11-26): the sheet any page can open, and the PIN form
+   Join uses too. Only on the page when login is on. */
+.fa-sheet{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(20,28,40,.42);animation:faFade .18s ease both}
+dialog.fa-sheet{margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;color:inherit;overflow:hidden}
+dialog.fa-sheet:not([open]){display:none}
+dialog.fa-sheet::backdrop{background:transparent}
+.fa-card{position:relative;width:100%;max-width:420px;max-height:92vh;overflow:auto;background:var(--glass-2,#fff);color:var(--ink);
+  border:1.5px solid var(--line-hard);border-radius:16px 16px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));
+  text-align:center;box-shadow:0 -6px 30px rgba(20,28,40,.2);animation:faUp .24s cubic-bezier(.2,.9,.3,1) both}
+@media (min-width:601px){ .fa-sheet{align-items:center} .fa-card{border-radius:16px} }
+.fa-card h2{font-family:var(--font-sketch,inherit);font-size:32px;margin:0 0 4px;line-height:1.1}
+.fa-lede{margin:0 0 18px;color:var(--ink-soft);font-size:16px}
+.fa-x{position:absolute;top:8px;right:10px;width:44px;height:44px;font-size:26px;line-height:1;background:none;border:0;color:var(--ink-soft);cursor:pointer}
+.fa-g{display:flex;justify-content:center;min-height:44px}
+.fa-g[hidden],.fa-link[hidden],.fa-shared[hidden],.fa-f[hidden]{display:none}
+/* 2026-11-27: the "Is this you?" confirm - the email-code box under the Google button */
+.fa-go[hidden],.fa-mailbox[hidden]{display:none}
+.fa-mailbox{margin-top:4px}
+/* 2026-12-01: Google, "or", then the school email code; Join underneath */
+.fa-or{display:flex;align-items:center;gap:12px;margin:16px 0 12px;font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+.fa-or::before,.fa-or::after{content:"";flex:1;height:1px;background:var(--line-hard,rgba(45,69,101,.42));opacity:.7}
+.fa-or[hidden],.fa-sent[hidden],.fa-row[hidden]{display:none}
+.fa-sent{margin:0;font-size:15.5px;color:var(--ink-soft);overflow-wrap:anywhere}
+.fa-sent b{color:var(--ink);font-weight:600}
+.fa-row{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+.fa-row .fa-link{margin-top:0}
+.fa-join{margin:16px 0 0;text-align:center;font-size:15px;color:var(--ink-soft)}
+.fa-join a{color:var(--ink);font-weight:600}
+.fa-msg.fa-note{color:var(--ink-soft)}
+.fa-wait{width:100%;max-width:300px;height:44px;border-radius:999px;border:1.5px dashed var(--line-hard);opacity:.6}
+.fa-msg{margin:12px 0 0;font-size:15.5px;line-height:1.4;color:var(--rust)}
+.fa-msg:empty{display:none}
+.fa-msg.fa-busy{color:var(--ink-soft);margin-top:4px;min-height:44px;line-height:44px}
+.fa-link{display:inline-block;margin-top:14px;font:inherit;font-size:15px;color:var(--ink-soft);background:none;border:0;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;padding:8px}
+.fa-shared{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:14px;color:var(--ink-soft);cursor:pointer}
+.fa-shared input{width:18px;height:18px;accent-color:var(--ink)}
+.fa-pin{display:flex;flex-direction:column;gap:12px;text-align:left}
+.fa-f{display:flex;flex-direction:column;gap:6px}
+.fa-f span{font-family:var(--font-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.fa-f input{font:inherit;font-size:18px;font-weight:600;width:100%;padding:11px 14px;min-height:50px;color:var(--ink);
+  background:var(--glass,#f3eee2);border:1.5px solid var(--line-hard);border-radius:10px;outline:none}
+.fa-f input:focus{border-color:var(--ink)}
+.fa-go{min-height:52px;border-radius:12px;cursor:pointer;font-family:var(--font-mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--paper);background:var(--ink);border:1.5px solid var(--ink)}
+.fa-go[disabled]{opacity:.45}
+.fa-pin .fa-link{margin-top:0;align-self:center}
+.fa-pin .fa-msg{margin:0;text-align:center}
+@keyframes faFade{from{opacity:0}}
+@keyframes faUp{from{transform:translateY(24px);opacity:0}}
+@media (prefers-reduced-motion: reduce){ .fa-sheet,.fa-card{animation:none} }
+
+@media (max-width:600px){
+  .sitenav a{padding:7px 12px;font-size:12.5px;letter-spacing:.1em}
+  .mebtn .t small{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-width:600px){ .sitme{order:-1;flex-basis:100%;display:flex;justify-content:flex-end} .mepanel{right:0} }
+/* the tier beside your name (button + profile panel) */
+.mebtn em.tier{font-style:normal;font-family:var(--font-mono);font-weight:400;font-size:12px;letter-spacing:.08em;
+  color:#fff;background:var(--ink);border-radius:4px;padding:1px 6px;margin-left:5px;vertical-align:1px}
+.mepanel .mtier{font-family:var(--font-mono);font-weight:400;font-size:14px;letter-spacing:.1em;text-transform:uppercase;
+  color:#fff;background:var(--ink);border-radius:5px;padding:2px 8px;vertical-align:6px}
+
+/* ===========================================================================
+   DARK SCHEME (2026-10-18). theme.js resolves light/auto/dark and sets
+   <html data-theme="light|dark"> before first paint; the light values are the
+   pages' own :root blocks, so this is the only dark block there is.
+   Same idea in the dark: the grid is the desk, the boxes on it are the
+   "paper" you read - only now the desk is a night-blue drafting table and
+   the boxes are a step lighter than it, not darker.
+   =========================================================================== */
+:root{color-scheme:light}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#141a24;
+  --paper-2:#2a3444;
+  --ink:#e2e8f1;
+  --ink-soft:#a3b2c6;
+  --graphite:#2b313b;
+  --rust:#e8865c;
+  --amber:#d9ab45;
+  --green:#5fbd7d;
+  --green-soft:#78c892;
+  --sky:#6fb3e3;
+  --violet:#ab9ae8;
+  --gold:#f0b53a;
+  --silver:#98aabc;
+  --bronze:#d4934f;
+  --line:rgba(200,214,232,.17);
+  --line-hard:rgba(200,214,232,.36);
+  --glass:#1b2331;
+  --glass-2:#222c3b;
+  --shadow:0 1px 0 rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.35);
+}
+[data-theme=dark] body{background-color:var(--paper)}
+[data-theme=dark] #paper-bg .grid-fine{background-image:linear-gradient(rgba(200,214,232,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(200,214,232,.07) 1px,transparent 1px)}
+[data-theme=dark] #paper-bg .vignette{background:radial-gradient(ellipse at 45% 32%,rgba(120,150,200,.07) 0%,rgba(120,150,200,0) 50%),
+  radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+
+/* things the pages hard-coded as white / near-white / "ink on white" */
+[data-theme=dark] .sitenav a[aria-current],
+[data-theme=dark] .mebtn em.tier,[data-theme=dark] .mepanel .mtier{color:var(--paper)}
+[data-theme=dark] .mebtn:hover{background:var(--paper-2)}
+[data-theme=dark] .wk .ev,[data-theme=dark] #lpDone .box,[data-theme=dark] #cam .box{background:var(--glass-2)}
+[data-theme=dark] #cam textarea{background:var(--glass-2);color:var(--ink)}
+[data-theme=dark] .btn.primary:hover{background:#fff}
+[data-theme=dark] .modes label:has(input:checked){color:var(--paper)}
+[data-theme=dark] .day.is-today{background-color:rgba(95,189,125,.08)}
+[data-theme=dark] .rung.mentor{background:rgba(217,171,69,.07)}
+[data-theme=dark] .row.me{background:rgba(232,134,92,.10)}
+[data-theme=dark] .veil{background:rgba(0,0,0,.55)}
+[data-theme=dark] #lpDone{background:rgba(20,26,36,.94)}
+[data-theme=dark] .pre .big.on,[data-theme=dark] .badge.checkpoint.won,[data-theme=dark] .badge.checkpoint.won .lab,
+[data-theme=dark] .badge.checkpoint.won .lab .type,[data-theme=dark] .badge.checkpoint.won .lab .type::before,
+[data-theme=dark] .badge.checkpoint.won .est,[data-theme=dark] .badge.checkpoint.won .more .why,
+[data-theme=dark] .badge.checkpoint.won .more .why b,[data-theme=dark] .badge.checkpoint.won .approve,
+[data-theme=dark] .badge.checkpoint.won .approve b,[data-theme=dark] .badge.checkpoint.won .permit,
+[data-theme=dark] .badge.checkpoint.won .permit b,[data-theme=dark] .badge.checkpoint.won .permit a{color:#10231a}
+[data-theme=dark] .badge.checkpoint.won .permit{border-color:#10231a;background-color:rgba(16,35,26,.14)}
+[data-theme=dark] .badge.checkpoint.won .nm .st.earned{background:#10231a;color:var(--green)}
+[data-theme=dark] .badge.checkpoint.won .std{color:var(--ink)}
+[data-theme=dark] #map{background:#1d2628}
+[data-theme=dark] .leaflet-tile-pane{filter:brightness(.82) saturate(.85)}
+
+/* ---------- footer links on every page (site.js, 2026-10-20) ---------- */
+footer .sitelinks{flex-basis:100%;font-size:13.5px;color:var(--ink-soft)}
+footer .sitelinks a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+footer .sitelinks a:hover{color:var(--rust)}
+
+/* ---------- the light / auto / dark switch, in the footer ---------- */
+.themeswitch{display:flex;align-items:center;gap:0;margin-left:auto;flex-wrap:wrap}
+.themeswitch .tk{font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-right:10px}
+.themeswitch button{font:inherit;font-family:var(--font-mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;color:var(--ink);background:var(--glass-2);border:1.5px solid var(--line-hard);
+  padding:5px 11px;margin-left:-1.5px}
+.themeswitch button:first-of-type{border-radius:999px 0 0 999px;margin-left:0;padding-left:13px}
+.themeswitch button:last-of-type{border-radius:0 999px 999px 0;padding-right:13px}
+.themeswitch button i{font-style:normal;font-size:13px;line-height:1}
+.themeswitch button:hover{color:var(--rust);border-color:var(--rust);position:relative;z-index:1}
+.themeswitch button[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--paper);position:relative;z-index:1}
+.themeswitch button:focus-visible{outline:2px solid var(--sky);outline-offset:2px;position:relative;z-index:2}
+@media (max-width:600px){ .themeswitch{flex-basis:100%;margin-left:0;margin-top:4px} }
+
+/* ===========================================================================
+   BADGE CARDS + SHEETS (2026-11-26), Pilot Path and Flight Clearance.
+   One card anatomy: kind/category, name, one line; one row of actions in a
+   fixed order (Watch, quiz, Instructions, Resources, Submit); one status line.
+   Everything longer opens in a sheet: a native <dialog>, Escape and its own
+   Close button shut it, focus stays inside and goes back to the button.
+   =========================================================================== */
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.acts .btn{min-height:40px;padding:7px 12px;font-size:13px;letter-spacing:.07em;justify-content:center}
+@media (pointer:coarse){.acts .btn{min-height:44px}}
+.acts .btn .g{font-size:12px;line-height:1}
+.acts .vsoon{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 4px;font-family:var(--font-mono);font-size:13px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.acts .vsoon svg{width:20px;height:14px;flex:none}
+.stline{font-size:14.5px;line-height:1.4;color:var(--ink-soft);margin-top:2px}
+.stline b{font-weight:600;color:var(--ink)}
+.stline b.ok{color:var(--green)} .stline b.wait{color:var(--amber)} .stline b.no{color:var(--rust)}
+.stline .mnote{color:var(--ink);margin-top:2px}
+.one{font-size:14.5px;line-height:1.4;color:var(--ink)}
+.one b{font-weight:600;color:var(--rust)}
+.one a{font-weight:600;color:var(--rust);text-underline-offset:3px}
+@keyframes cardflash{0%{box-shadow:0 0 0 0 rgba(176,83,42,.0)}30%{box-shadow:0 0 0 4px rgba(176,83,42,.45)}100%{box-shadow:0 0 0 0 rgba(176,83,42,0)}}
+@media (prefers-reduced-motion:no-preference){.badge.flash{animation:cardflash 1.2s ease-out}}
+
+/* the overview video above a page's content: small, quiet until it exists */
+.ovw{max-width:560px;margin-top:18px}
+.ovw.gsv{margin:16px 0 0}
+
+dialog.sheet{border:2px solid var(--ink);border-radius:14px;padding:0;width:min(580px,calc(100vw - 24px));max-width:none;
+  max-height:calc(100vh - 32px);background-color:#fffdf7;color:var(--ink);box-shadow:4px 4px 0 var(--ink);overflow:hidden}
+dialog.sheet[open]{display:flex;flex-direction:column}
+dialog.sheet.wide{width:min(880px,calc(100vw - 24px))}
+dialog.sheet::backdrop{background:rgba(16,24,38,.55)}
+.sheet .sh{display:flex;align-items:flex-start;gap:12px;padding:14px 16px 12px;border-bottom:1.5px solid var(--line)}
+.sheet .sh>div{flex:1;min-width:0}
+.sheet .sh .k{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--rust)}
+.sheet .sh h3{font-family:var(--font-sketch);font-weight:700;font-size:26px;line-height:1.05;margin:2px 0 0}
+.sheet .sh .btn{min-height:44px;flex:none}
+.sheet .sb{padding:12px 16px 18px;overflow:auto;font-size:15px;line-height:1.45}
+.sheet .meta{font-family:var(--font-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.sheet .sec{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--rust);margin:14px 0 4px}
+.sheet .sec:first-child{margin-top:0}
+.sheet .note{color:var(--ink-soft);margin:6px 0 0}
+.sheet .rulel{font-weight:600;color:var(--rust);margin-top:10px}
+.sheet .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.sheet .foot .btn{min-height:44px}
+.sheet ul.chk{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.sheet ul.chk li{display:flex;gap:10px;align-items:flex-start;border-radius:7px;padding:6px 6px;margin:0 -6px}
+.sheet ul.chk li.step{cursor:pointer}
+.sheet ul.chk li.step:hover{background-color:var(--paper-2)}
+.sheet ul.chk .tick{width:26px;height:26px;flex:none;border:1.5px solid var(--line-hard);border-radius:6px;display:grid;place-items:center;
+  font-size:15px;line-height:1;color:var(--green);background-color:var(--glass);padding:0;font-family:inherit;cursor:inherit}
+.sheet ul.chk .tick.on{border-color:var(--green);background-color:rgba(31,82,48,.12)}
+.sheet ul.chk button.tick:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+.sheet ul.chk .rt{flex:1;min-width:0;padding-top:2px}
+.sheet ul.chk .rt small{display:block;color:var(--ink-soft);font-size:13.5px;line-height:1.3}
+.sheet ul.chk li.on .rt{color:var(--ink-soft)}
+.sheet ul.chk .rls{display:flex;gap:10px;flex:none;padding-top:3px}
+.sheet a.rl,.sheet span.rl{font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--rust);text-decoration:none;white-space:nowrap}
+.sheet a.rl:hover{text-decoration:underline}
+.sheet span.rl.k{color:var(--ink-soft)}
+.sheet ul.les{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.sheet ul.les li{display:flex;gap:10px;align-items:center;border-radius:7px;padding:6px;margin:0 -6px;cursor:pointer}
+.sheet ul.les li:hover{background-color:var(--paper-2)}
+.sheet ul.les .tick{width:22px;height:22px;flex:none;border:1.5px solid var(--line-hard);border-radius:5px;display:grid;place-items:center;font-size:13px;color:var(--green);background-color:var(--glass)}
+.sheet ul.les .tick.on{border-color:var(--green);background-color:rgba(31,82,48,.12)}
+.sheet ul.les .go{margin-left:auto;font-family:var(--font-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--rust);white-space:nowrap;
+  background:none;border:0;padding:6px 0;cursor:pointer}
+.sheet ul.les .dr{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-left:6px}
+.sheet .rsteps ol{margin:4px 0 0;padding-left:20px}
+.sheet .rlinks{margin:4px 0 0;padding-left:18px}
+.sheet .rlinks li{margin:3px 0}
+.sheet .rlinks a{color:var(--sky)}
+.sheet .drv{display:flex;flex-direction:column;gap:8px}
+.sheet .drv input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;border:1.5px solid var(--line-hard);border-radius:7px;padding:10px 12px;background-color:var(--glass-2);color:var(--ink)}
+.sheet .drv .dmsg{font-size:14px;color:var(--ink-soft)} .sheet .drv .dmsg.bad{color:var(--rust)}
+@media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:sheetin .18s ease-out}}
+@keyframes sheetin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:600px){
+  dialog.sheet,dialog.sheet.wide{width:100%;margin:auto 0 0;border-radius:14px 14px 0 0;border-bottom:0;max-height:90vh;box-shadow:none}
+  .acts .btn{flex:1 1 auto}
+}
+[data-theme=dark] dialog.sheet{background-color:var(--glass-2);border-color:var(--line-hard);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+[data-theme=dark] dialog.sheet::backdrop{background:rgba(0,0,0,.6)}

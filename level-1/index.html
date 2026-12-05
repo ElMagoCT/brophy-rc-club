@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Level 1 · Brophy RC</title>
+<meta name="description" content="Level 1: watch how to drive the club RC cars, then pass the quiz.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2ece0'/><g stroke='%231f3350' stroke-width='2.4' fill='none' stroke-linecap='round'><rect x='9' y='5' width='14' height='22' rx='4'/><path d='M5 8v6M27 8v6M5 18v6M27 18v6'/></g><path d='M12 10h8' stroke='%23b0532a' stroke-width='2.4'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Cabin+Sketch:wght@400;700&family=Architects+Daughter&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="../js/theme.js"></script>
+<link rel="stylesheet" href="../css/rc.css">
+<link rel="stylesheet" href="../css/fpv-site.css">
+</head>
+<body>
+<div id="paper-bg" aria-hidden="true"><div class="grid"></div><div class="grid-fine"></div><div class="vignette"></div></div>
+<div class="wrap">
+
+  <header class="title">
+    <div>
+      <h1>Level <span class="a">1</span></h1>
+      <div class="sub">Video + quiz &middot; about 10 minutes</div>
+      <p>Watch the video, then pass the quiz (8 of 10). Then you can drive, on the slow setting with the remote locked.</p>
+    </div>
+    <div class="acts">
+      <a class="btn" href="../remote/">How the remote works</a>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>1 &middot; Watch</h2>
+    <div class="gsv" data-gsv="rc-driving"></div>
+  </div>
+
+  <div class="card" id="quizCard">
+    <h2>2 &middot; Quiz</h2>
+    <div id="done" class="qres pass" hidden></div>
+    <p class="note gate" id="gate" hidden>The quiz opens when you've watched the video to the end.
+      <button type="button" class="mlink" id="skip">Already watched it?</button></p>
+    <form id="quiz" novalidate></form>
+    <div class="acts" style="margin-top:12px">
+      <button class="btn primary" id="submit" type="submit" form="quiz">Check my answers</button>
+    </div>
+    <div class="msg" id="qmsg" role="status" aria-live="polite"></div>
+    <div id="qres" class="qres" hidden></div>
+  </div>
+
+  <div class="card">
+    <h2>3 &middot; Drive</h2>
+    <p>Passed? Find a mentor. They set your car to its <b>slow speed</b> and the remote's settings stay <b>locked</b>:
+      don't change any knob or switch. Drive only in the area they set up.</p>
+    <p>Drive smooth with a mentor watching, and they can check you off for <b>Level 2</b>: then you set your own speed.</p>
+  </div>
+
+  <footer>
+    <span>Questions: ask a club mentor.</span>
+  </footer>
+</div>
+<!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
+<script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
+<script src="../js/rc.js"></script>
+<script src="../js/videos.js"></script>
+<script src="../js/quiz.js"></script>
+<script>
+(function () {
+  var KEY = 'rc.watched.v1', form = document.getElementById('quiz'), esc = RC.esc;
+  GS_VIDEOS.mount(document);
+  var hasVideo = GS_VIDEOS.ready('rc-driving');
+  function watched() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function unlock() {
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    lockUI();
+  }
+  function lockUI() {
+    var lock = hasVideo && !watched() && !(RC.me() && RC.me().level);
+    document.getElementById('gate').hidden = !lock;
+    form.classList.toggle('locked', lock);
+    document.getElementById('submit').disabled = lock;
+  }
+  /* the video reached 90 % (media events do not bubble: listen while capturing) */
+  document.addEventListener('timeupdate', function (e) {
+    var v = e.target;
+    if (v && v.duration && v.currentTime / v.duration > 0.9 && !watched()) unlock();
+  }, true);
+  document.addEventListener('ended', function () { if (!watched()) unlock(); }, true);
+  document.getElementById('skip').onclick = unlock;
+
+  RC_QUIZ.forEach(function (q, i) {
+    var d = document.createElement('fieldset');
+    d.className = 'q'; d.id = 'f-' + q.id;
+    d.style.border = '0'; d.style.margin = '0';
+    d.innerHTML = '<legend class="qt"><span class="num">' + (i + 1) + '</span>' + esc(q.q) + '</legend>' +
+      q.a.map(function (a, k) {
+        return '<label><input type="radio" name="' + q.id + '" value="' + k + '"> <span>' + esc(a) + '</span></label>';
+      }).join('');
+    form.appendChild(d);
+  });
+
+  function drawDone() {
+    var m = RC.me(), box = document.getElementById('done');
+    var l1 = m && RC.board && (RC.board.drivers || []).filter(function (d) { return d.slug === m.slug; })[0];
+    if (m && m.level) {
+      box.hidden = false;
+      box.innerHTML = '<b>Level 1 done.</b> ' + (l1 && l1.l1 && l1.l1.score ? 'You passed with ' + l1.l1.score + ' of 10. ' : '') +
+        'You can take the quiz again to practise; your level stays.';
+    } else box.hidden = true;
+    lockUI();
+  }
+  document.addEventListener('rc:board', drawDone);
+  drawDone();
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var answers = {}, missing = 0, msg = document.getElementById('qmsg'), res = document.getElementById('qres');
+    RC_QUIZ.forEach(function (q) {
+      var c = form.querySelector('input[name="' + q.id + '"]:checked');
+      if (c) answers[q.id] = +c.value; else missing++;
+      document.getElementById('f-' + q.id).classList.remove('miss');
+    });
+    res.hidden = true;
+    if (missing) { msg.className = 'msg bad'; msg.textContent = 'Answer all ' + RC_QUIZ.length + ' questions (' + missing + ' to go).'; return; }
+    msg.className = 'msg'; msg.textContent = RC.me() ? 'Checking...' : 'Sign in to save your result...';
+    var b = document.getElementById('submit'); b.disabled = true;
+    RC.post({ op: 'quiz', answers: answers }).then(function (j) {
+      msg.textContent = '';
+      if (!j || !j.ok) { msg.className = 'msg bad'; msg.textContent = (j && j.error) || 'That did not go through. Try again.'; return; }
+      (j.wrong || []).forEach(function (id) { var f = document.getElementById('f-' + id); if (f) f.classList.add('miss'); });
+      res.hidden = false;
+      res.className = 'qres ' + (j.pass ? 'pass' : 'fail');
+      res.innerHTML = j.pass
+        ? '<b>Passed: ' + j.right + ' of ' + j.of + '.</b> You\'re Level 1. Find a mentor and drive (slow setting, remote locked).'
+        : '<b>' + j.right + ' of ' + j.of + '.</b> You need ' + (RC.board && RC.board.pass || 8) + '. The ones to look at again are marked; the video covers every one.';
+      if (j.pass) RC.load();
+    }, function (err) {
+      msg.className = 'msg bad'; msg.textContent = (err && err.message) || 'Could not reach the club server. Try again in a minute.';
+    }).then(function () { b.disabled = false; lockUI(); });
+  });
+})();
+</script>
+</body>
+</html>
