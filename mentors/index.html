@@ -1,43 +1,48 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mentors · Brophy RC</title>
-<meta name="description" content="Brophy RC mentors: check drivers off for Level 2 and races.">
-<meta name="color-scheme" content="light dark">
+<title>Check-offs · Brophy RC</title>
+<meta name="description" content="Brophy RC Level 3s: check drivers off for Level 2, build sessions and races.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe8dc">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2ece0'/><g stroke='%231f3350' stroke-width='2.4' fill='none' stroke-linecap='round'><rect x='9' y='5' width='14' height='22' rx='4'/><path d='M5 8v6M27 8v6M5 18v6M27 18v6'/></g><path d='M12 10h8' stroke='%23b0532a' stroke-width='2.4'/></svg>">
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Cabin+Sketch:wght@400;700&family=Architects+Daughter&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<script src="../js/theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/rc.css">
-<link rel="stylesheet" href="../css/fpv-site.css">
+<link rel="stylesheet" href="../css/signin.css">
 </head>
 <body>
-<div id="paper-bg" aria-hidden="true"><div class="grid"></div><div class="grid-fine"></div><div class="vignette"></div></div>
+<div id="paper-bg" aria-hidden="true"><div class="vignette"></div></div>
 <div class="wrap">
 
   <header class="title">
+    <div class="dots"></div>
     <div>
-      <h1><span class="a">Mentors</span></h1>
-      <div class="sub">Check drivers off</div>
+      <h1><span class="a">Check-offs</span></h1>
+      <div class="sub">For Level 3s</div>
       <p>Tick a box when you've seen it yourself. Every tick is saved with your name.</p>
     </div>
+    <img class="art" src="../img/art/jet.webp" alt="" width="636" height="379">
   </header>
 
   <div class="card" id="gateCard" hidden>
-    <h2>Mentors only</h2>
+    <h2>Level 3s only</h2>
     <div id="gateBody"></div>
   </div>
 
   <div class="card" id="boardCard" hidden>
     <h2>Drivers</h2>
     <ul class="small muted" style="margin-bottom:12px">
-      <li><b>Level 1</b> is the quiz; it ticks itself. Tick it by hand only for someone who did it another way.</li>
-      <li><b>Level 2</b>: you watched them drive smooth, stay in the area and stop for people.</li>
-      <li><b>Race 1 / Race 2</b>: they drove in a race (Level 2 first). <b>Two races make them a Mentor.</b></li>
+      <li><b>Level 1</b> is the quiz; it ticks itself. Tick it by hand only for someone who did it another way.
+        Level 1 drivers are on <b>70%</b>: you set their remote's speed switch.</li>
+      <li><b>Drive</b>: you watched them drive smooth, stay in the area and stop for people.</li>
+      <li><b>Build</b>: they did a build session with you, a repair or a rebuild on one of the club's cars.
+        <b>Drive + Build make them Level 2</b>; then they set their own speed.</li>
+      <li><b>Race 1 / Race 2</b>: they drove in a race (Level 2 first). <b>Two races make them Level 3.</b></li>
     </ul>
     <div class="tools">
       <input id="find" type="search" placeholder="Find a driver" autocomplete="off" spellcheck="false">
@@ -45,7 +50,7 @@
     </div>
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
     <table class="board">
-      <thead><tr><th>Driver</th><th class="hide-sm">Level</th><th class="c">Level 1</th><th class="c">Level 2</th><th class="c">Race 1</th><th class="c">Race 2</th></tr></thead>
+      <thead><tr><th>Driver</th><th class="hide-sm">Level</th><th class="c">Level 1</th><th class="c">Drive</th><th class="c">Build</th><th class="c">Race 1</th><th class="c">Race 2</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <h3>Add a driver</h3>
@@ -58,7 +63,7 @@
   </div>
 
   <footer>
-    <span>Questions: ask a club mentor.</span>
+    <span>Questions: ask Micah T. or Ben H.</span>
   </footer>
 </div>
 <!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
@@ -66,7 +71,8 @@
 <script src="../js/rc.js"></script>
 <script>
 (function () {
-  var esc = RC.esc, ROSTER = null, BOXES = ['l1', 'l2', 'race1', 'race2'];
+  var esc = RC.esc, ROSTER = null, BOXES = ['l1', 'l2', 'build', 'race1', 'race2'];
+  var LABEL = { l1: 'Level 1', l2: 'Drive', build: 'Build', race1: 'Race 1', race2: 'Race 2' };
   function day(t) { try { return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (e) { return ''; } }
   function say(t, cls) { var m = document.getElementById('msg'); m.className = 'msg' + (cls ? ' ' + cls : ''); m.textContent = t || ''; }
   function draw() {
@@ -75,8 +81,8 @@
       card.hidden = true; gate.hidden = false;
       var g = document.getElementById('gateBody');
       if (!m) { g.innerHTML = '<p>Sign in with your club account.</p><div class="acts"><button class="btn primary" type="button" id="gi">Sign in</button></div>'; document.getElementById('gi').onclick = RC.signIn; }
-      else if (m.pending) g.innerHTML = '<p class="muted">Checking your level...</p>';
-      else g.innerHTML = '<p>This page is for RC mentors. You\'re ' + esc(RC.levelName(m.level)) + '. <a href="../">See your levels</a>.</p>';
+      else if (m.pending) g.innerHTML = '<p class="muted">Checking your level&hellip;</p>';
+      else g.innerHTML = '<p>This page is for Level 3s. You&rsquo;re ' + esc(RC.levelName(m.level)) + '. <a href="../">See your levels</a>.</p>';
       return;
     }
     gate.hidden = true; card.hidden = false;
@@ -86,22 +92,22 @@
     document.getElementById('count').textContent = list.length + ' driver' + (list.length === 1 ? '' : 's');
     document.getElementById('rows').innerHTML = shown.map(function (d) {
       var self = d.slug === m.slug;
-      return '<tr' + (self ? ' class="me"' : '') + '><td><span class="who">' + esc(d.name) + '</span>' + (d.auto ? ' <span class="small muted">(automatic mentor)</span>' : '') + '</td>' +
+      return '<tr' + (self ? ' class="me"' : '') + '><td><span class="who">' + esc(d.name) + '</span>' + (d.auto ? ' <span class="small muted">(Level 3 from the start)</span>' : '') + '</td>' +
         '<td class="hide-sm">' + RC.chip(d.level) + '</td>' +
         BOXES.map(function (b) {
           var v = d[b], dis = self || d.auto;
-          if (d.auto && !v) return '<td class="c muted" title="Mentor from the start">&ndash;</td>';
+          if (d.auto && !v) return '<td class="c muted" title="Level 3 from the start">&ndash;</td>';
           var tip = v ? (b === 'l1' && v.score ? 'Quiz ' + v.score + '/10' : 'by ' + (v.by || '?')) + ', ' + day(v.at) : '';
           return '<td class="c"><input type="checkbox" data-s="' + esc(d.slug) + '" data-b="' + b + '"' + (v ? ' checked' : '') + (dis ? ' disabled' : '') +
-            ' aria-label="' + esc(d.name + ' ' + b) + '" title="' + esc(tip) + '">' + (v ? '<span class="when">' + esc(day(v.at)) + '</span>' : '') + '</td>';
+            ' aria-label="' + esc(d.name + ': ' + LABEL[b]) + '" title="' + esc(tip) + '">' + (v ? '<span class="when">' + esc(day(v.at)) + '</span>' : '') + '</td>';
         }).join('') + '</tr>';
-    }).join('') || '<tr><td colspan="6" class="muted">Nobody yet. Drivers show up here when they pass the Level 1 quiz.</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="muted">Nobody yet. Drivers show up here when they pass the Level 1 quiz.</td></tr>';
   }
   document.getElementById('rows').addEventListener('change', function (e) {
     var t = e.target; if (!t.matches('input[type=checkbox]')) return;
     var on = t.checked, name = t.getAttribute('aria-label');
     if (!on && !confirm('Untick ' + name + '?')) { t.checked = true; return; }
-    t.disabled = true; say('Saving...');
+    t.disabled = true; say('Saving…');
     RC.post({ op: 'check', driver: t.getAttribute('data-s'), box: t.getAttribute('data-b'), on: on }).then(function (j) {
       if (!j || !j.ok) { t.checked = !on; say((j && j.error) || 'Not saved. Try again.', 'bad'); return; }
       say('Saved.', 'ok'); return RC.load();
@@ -120,7 +126,7 @@
     var v = (document.getElementById('addName').value || '').trim().toLowerCase();
     var p = (ROSTER || []).filter(function (x) { return String(x.name).toLowerCase() === v; })[0];
     if (!p) { say('Pick a name from the club roster list.', 'bad'); return; }
-    say('Saving...');
+    say('Saving…');
     RC.post({ op: 'check', driver: p.slug, box: 'l1', on: true }).then(function (j) {
       if (!j || !j.ok) { say((j && j.error) || 'Not saved.', 'bad'); return; }
       document.getElementById('addName').value = ''; say('Added ' + p.name + ' with Level 1.', 'ok'); return RC.load();

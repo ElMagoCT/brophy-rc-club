@@ -4,11 +4,17 @@ Training site for the Brophy FPV Club's 1/14 scale RC cars. Static files, publis
 GitHub Pages from `main` (.github/workflows/pages.yml) at
 https://elmagoct.github.io/brophy-rc-club/. Made 2026-12-04.
 
-## Levels (Micah's rules)
-- **Level 1**: watch the how-to video, pass the quiz (8 of 10). Drives on the slow setting, remote locked.
-- **Level 2**: a mentor watches them drive and ticks the box. Then they set their own speed.
-- **Mentor**: two races, each ticked by a mentor. Mentors tick everyone else's boxes.
-  Micah T. (`micah-t`) and Ben H. (`ben-h`) are mentors from the start.
+## Levels (Micah's rules, 2026-12-06 wording)
+"While you're level one, you'll be limited to x power and a level 3 person will set the speed. Once you
+finish level two by proving competency and doing a build session, you can set it yourself, and then
+level 3 you can help others through the process and help manage the club." x = **70%**, the remote's
+70% / 100% speed switch.
+- **Level 1**: watch the how-to video, pass the quiz (8 of 10). Drives at 70%, set by a Level 3.
+- **Level 2**: a Level 3 ticks **Drive** (watched them drive well) and **Build** (a build session: a
+  repair or rebuild on a club car). Then they set their own speed.
+- **Level 3** (the API's `mentor`): two races, each ticked by a Level 3. Level 3s check everyone else
+  off (`mentors/`, shown as "Check-offs") and help run the club. Micah T. (`micah-t`) and Ben H.
+  (`ben-h`) are Level 3 from the start.
 
 ## Sign-in and data
 - No sign-in code here. Every page loads the FPV site's
@@ -19,22 +25,36 @@ https://elmagoct.github.io/brophy-rc-club/. Made 2026-12-04.
 - Levels live on the club API (brophy-fpv-club-api, Netlify), endpoint `/api/rc`, file
   `netlify/functions/rc.mjs`; state in the control repo at `rc/drivers.json`.
   GET = board + me; POST `{op:'quiz', answers}` grades and files Level 1;
-  POST `{op:'check', driver, box, on}` (mentors only; no self-ticks; l2 needs l1, races need l2).
+  POST `{op:'check', driver, box, on}`, box `l1|l2|build|race1|race2` (Level 3s only; no self-ticks;
+  l2 and build need l1, races need l1 + l2 + build). The API still calls Level 3 "mentor".
 - The quiz's right answers are only on the API (`KEY` in rc.mjs). `js/quiz.js` holds the
-  questions in the same order: an option's position is its answer index. Change both together.
+  questions in the same order: an option's position is its answer index. Change both together,
+  and deploy the API when the site goes live (an old KEY grades the new questions wrong).
+
+## Look (2026-12-06)
+Themed on the club poster: cream watercolour paper, the red RC logo, halftone dots, thin condensed
+Oswald ("DRIVE [start] TODAY" = the poster's "JOIN [QR] TODAY"). Light only. `css/rc.css` is the whole
+theme; `css/signin.css` styles the FPV sign-in sheet (fpv-site.css and js/theme.js are no longer used).
+The watercolour pieces in `img/art/` were cut from the poster by `design/extract.py` (no logo SVG was
+found on this PC; swap one in if Micah has it). `img/mark.svg` = steering wheel on a red gear (favicon
+and site bar). New pages: copy the head from `design/head.txt`.
+
+## The car
+Jyscend 1/14 brushless 4x4 truggy (Amazon B0FKG62FT2): 3S LiPo, rated ~50 mph, splash-resistant,
+2.4 GHz pistol-grip remote with ST/TH trims, a 70%/100% throttle switch and a light button.
+`car/` explains it (parts, how it works, the remote, who sets what by level, LiPo care, water, build
+sessions); `remote/` redirects there. `design/build_car_page.py` built car/ from `design/car.body.html`.
 
 ## Video
-- `media/rc-driving*.mp4` (dark/light), posters (2.0 s frame), `rc-driving.vtt`. Entry in
-  `js/videos.js` (a copy of the FPV `groundschool/gs-videos.js` player).
-- Source: `C:\Users\micah\fpv-gs-videos\rc-driving` (film.html, script.txt, vo/). Same
-  pipeline as the FPV ground-school remakes: Micah's ElevenLabs voice, `tools/timing.py`,
-  `tools/render.js ... dark|light`.
+- `media/rc-driving.mp4` + `.jpg` poster + `rc-driving.vtt`, one look (the light-only site points
+  src and srcLight at the same file). Entry in `js/videos.js` (a copy of the FPV
+  `groundschool/gs-videos.js` player).
+- Source: `C:/Users/micah/fpv-gs-videos/rc-driving` (v2, 2026-12-06, in the poster look: film.html,
+  script.txt, vo/; the old notebook-look v1 is in v1/). Micah's ElevenLabs voice "The Micah Tucker",
+  eleven_v4. Pipeline: `tools/align.py`, `tools/timing.py . 0.4 1.8 "RC cars"`,
+  `tools/render.js film.html light out/... vo/take.mp3 0.4`.
+- Every quiz question is answered in the video: change the script and the quiz together.
 - The quiz opens after 90 % of the video (localStorage `rc.watched.v1`) or "Already watched it?".
-
-## Still open
-- The car and remote model: Micah is sending the product link. `remote/index.html` draws a
-  generic pistol-grip remote and says the model is coming; replace it with the real one's
-  parts, binding and trim steps, and redo the remote scenes in the video if they differ.
 
 ## Local testing
 - Serve the folder (launch.json `rc-club-site`, 127.0.0.1:5194). On localhost the FPV

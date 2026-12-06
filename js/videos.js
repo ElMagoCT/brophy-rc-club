@@ -53,7 +53,7 @@
 (function(){
   var V = {
     /* Brophy RC (2026-12-04): the Level 1 how-to, made like the FPV ground-school remakes */
-    'rc-driving': { src:'media/rc-driving.mp4', poster:'media/rc-driving.jpg', srcLight:'media/rc-driving-light.mp4', posterLight:'media/rc-driving-light.jpg', captions:'media/rc-driving.vtt', len:'1:14', title:'How to drive the club RC cars' }
+    'rc-driving': { src:'media/rc-driving.mp4', poster:'media/rc-driving.jpg', srcLight:'media/rc-driving.mp4', posterLight:'media/rc-driving.jpg', captions:'media/rc-driving.vtt', len:'1:50', title:'How to drive the club RC cars' }
   };
   window.GS_VIDEOS = V;
 

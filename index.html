@@ -1,35 +1,48 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Brophy RC</title>
-<meta name="description" content="Drive the Brophy FPV Club's 1/14 scale RC cars: Level 1, Level 2 and Mentor.">
-<meta name="color-scheme" content="light dark">
+<title>Brophy RC · Radio Control Club</title>
+<meta name="description" content="Drive the Brophy Radio Control Club's 1/14 scale RC cars: Level 1, Level 2 and Level 3.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe8dc">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f2ece0'/><g stroke='%231f3350' stroke-width='2.4' fill='none' stroke-linecap='round'><rect x='9' y='5' width='14' height='22' rx='4'/><path d='M5 8v6M27 8v6M5 18v6M27 18v6'/></g><path d='M12 10h8' stroke='%23b0532a' stroke-width='2.4'/></svg>">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Cabin+Sketch:wght@400;700&family=Architects+Daughter&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<script src="js/theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/rc.css">
-<link rel="stylesheet" href="css/fpv-site.css">
+<link rel="stylesheet" href="css/signin.css">
 </head>
 <body>
-<div id="paper-bg" aria-hidden="true"><div class="grid"></div><div class="grid-fine"></div><div class="vignette"></div></div>
+<div id="paper-bg" aria-hidden="true"><div class="vignette"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="rg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5a080d"/><stop offset=".38" stop-color="#8e121a"/><stop offset=".72" stop-color="#c4202a"/><stop offset="1" stop-color="#ee3d33"/></linearGradient>
+  <path id="gear" d="M50.0 9.5 L55.3 9.8 L57.9 2.7 L68.9 5.9 L67.2 13.4 L71.9 15.9 L76.2 19.1 L82.3 14.5 L89.8 23.1 L84.3 28.5 L86.8 33.2 L88.7 38.1 L96.4 37.5 L98.0 48.9 L90.5 50.5 L90.1 55.8 L89.0 61.0 L95.7 64.6 L91.0 75.0 L83.8 72.3 L80.6 76.5 L76.9 80.3 L80.6 87.0 L70.9 93.2 L66.4 87.0 L61.4 88.9 L56.2 90.0 L55.7 97.7 L44.3 97.7 L43.8 90.0 L38.6 88.9 L33.6 87.0 L29.1 93.2 L19.4 87.0 L23.1 80.3 L19.4 76.5 L16.2 72.3 L9.0 75.0 L4.3 64.6 L11.0 61.0 L9.9 55.8 L9.5 50.5 L2.0 48.9 L3.6 37.5 L11.3 38.1 L13.2 33.2 L15.7 28.5 L10.2 23.1 L17.7 14.5 L23.8 19.1 L28.1 15.9 L32.8 13.4 L31.1 5.9 L42.1 2.7 L44.7 9.8Z"/>
+</defs></svg>
 <div class="wrap">
 
-  <header class="title">
-    <div>
-      <h1>Brophy <span class="a">RC</span></h1>
-      <div class="sub">The club's 1/14 scale RC cars</div>
-      <p>Three levels. Start with a short video and a quiz, then drive. Mentors check you off for the rest.</p>
+  <section class="hero">
+    <div class="dots d1"></div><div class="dots d2 fine"></div>
+    <img class="logo" src="img/art/logo.webp" alt="Radio Control Club logo" width="1258" height="1028">
+    <div class="copy">
+      <img class="fly heli" src="img/art/heli.webp" alt="" width="354" height="196">
+      <div class="kicker">Brophy Radio Control Club</div>
+      <h1><span class="thin">Drive the</span> club's RC cars</h1>
+      <p>1/14 scale, four-wheel drive, brushless and fast. Three levels get you from your first drive to helping run the club.</p>
+      <div class="acts">
+        <a class="btn primary" href="level-1/">Start Level 1</a>
+        <a class="btn" href="car/">How the car works</a>
+      </div>
     </div>
-    <div class="acts">
-      <a class="btn primary" href="level-1/">Start Level 1</a>
-      <a class="btn" href="remote/">How the remote works</a>
-    </div>
-  </header>
+  </section>
+
+  <div class="jointoday" aria-label="Drive today: start Level 1">
+    <span class="w" aria-hidden="true">Drive</span>
+    <a class="stamp" href="level-1/"><span>Start<br>Level 1</span></a>
+    <span class="w" aria-hidden="true">Today</span>
+  </div>
 
   <div class="card" id="you">
     <h2>You</h2>
@@ -40,43 +53,52 @@
     <h2>The levels</h2>
     <div class="ladder" id="ladder">
       <div class="rung" data-l="1">
+        <div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>1</b></div>
         <div class="k">Level 1</div>
         <div class="n">Video + quiz</div>
-        <p>Watch how to drive the cars, then pass the quiz: 8 of 10.</p>
-        <p>Then you can drive. A mentor sets your car to its slow speed, and the remote's settings stay locked.</p>
+        <p>Watch how the car works and how to drive it, then pass the quiz: 8 of 10.</p>
+        <p>Then you drive, <b>limited to 70% power</b>. A Level 3 sets your speed, and you leave the remote's switches alone.</p>
         <a class="how" href="level-1/">Start &rarr;</a>
       </div>
       <div class="rung" data-l="2">
+        <div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>2</b></div>
         <div class="k">Level 2</div>
         <div class="n">Your own speed</div>
-        <p>Drive with a mentor watching. Drive smooth, stay in the area and stop for people, and they check you off.</p>
-        <p>Then you set your own speed.</p>
-        <div class="how">A mentor checks you off</div>
+        <ul>
+          <li><b>Prove you can drive:</b> smooth, in the area, stopping for people, with a Level 3 watching.</li>
+          <li><b>Do a build session:</b> a repair or a rebuild on one of the club's cars.</li>
+        </ul>
+        <p>A Level 3 checks off both. Then you <b>set your own speed</b>.</p>
+        <div class="how">A Level 3 checks you off</div>
       </div>
       <div class="rung mentor" data-l="mentor">
-        <div class="k">Mentor</div>
-        <div class="n">Races + check-offs</div>
-        <p>Drive in two races. A mentor ticks each one; two makes you a Mentor.</p>
-        <p>Mentors check off everyone else's boxes. Micah T. and Ben H. are mentors from the start.</p>
+        <div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>3</b></div>
+        <div class="k">Level 3</div>
+        <div class="n">Help run the club</div>
+        <p>Drive in two races; a Level 3 ticks each one.</p>
+        <p>Level 3s <b>help others through the levels</b>: they set Level 1 speeds, check people off and <b>help manage the club</b>. Micah T. and Ben H. start here.</p>
         <div class="how">Two races</div>
       </div>
     </div>
   </div>
 
   <div class="card">
+    <img class="corner-art drone" src="img/art/drone.webp" alt="" width="439" height="251" loading="lazy">
     <h2>Every time you drive</h2>
     <ul class="checklist">
       <li><b>Remote on first,</b> then the car. Off is the other way round: car first.</li>
-      <li><b>Only in the area a mentor sets up,</b> with a mentor there.</li>
+      <li><b>Only in the area a Level 3 sets up,</b> with a Level 3 there.</li>
       <li><b>People first.</b> Someone walks in? Let go of the trigger and wait.</li>
       <li><b>Smooth on the trigger.</b> Small squeezes, small turns.</li>
-      <li><b>Slower car = flat battery.</b> Stop, switch the car off, unplug it.</li>
+      <li><b>Slower car = low battery.</b> Stop, switch the car off, unplug it.</li>
+      <li><b>No water.</b> It's splash-resistant, not a boat.</li>
       <li><b>Done?</b> Car off, battery unplugged, remote off, everything back where it lives.</li>
     </ul>
   </div>
 
+  <img class="footart" src="img/art/jeep.webp" alt="" width="594" height="308" loading="lazy">
   <footer>
-    <span>Questions: ask a club mentor.</span>
+    <span>Questions: ask a Level 3.</span>
   </footer>
 </div>
 <!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
@@ -101,9 +123,9 @@
     }
     box.className = '';
     var next = lv === 0 ? 'Next: <a href="level-1/">watch the video and take the quiz</a>.'
-      : lv === 1 ? 'You can drive, on the slow setting with the remote locked. Next: drive with a mentor watching; they check you off for Level 2.'
-      : lv === 2 ? 'You set your own speed. Next: drive in two races; a mentor ticks each one.'
-      : 'You check people off on the <a href="mentors/">Mentors</a> page.';
+      : lv === 1 ? 'You can drive at 70% power; a Level 3 sets your speed. Next: show a Level 3 you can drive, and do a build session (a repair or rebuild). That\'s Level 2.'
+      : lv === 2 ? 'You set your own speed. Next: drive in two races; a Level 3 ticks each one.'
+      : 'You help people through the levels and check them off on the <a href="mentors/">Check-offs</a> page.';
     box.innerHTML = '<div class="status"><b>' + esc(m.name) + '</b>' + RC.chip(lv) + '</div><p class="muted" style="margin:10px 0 0">' + next + '</p>';
   }
   document.addEventListener('rc:board', draw);

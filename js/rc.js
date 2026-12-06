@@ -6,11 +6,11 @@
    signed in on one is signed in on the other, and Sign out here signs out there too.
 
    The RC levels come from the club API, GET/POST /api/rc (brophy-fpv-club-api, rc.mjs):
-     RC.board  { drivers:[{slug,name,level,l1,l2,race1,race2,auto}], me, pass, of }
+     RC.board  { drivers:[{slug,name,level,l1,l2,build,race1,race2,auto}], me, pass, of }
      RC.me()   this browser's driver ({slug,name,level}) or null when signed out
      RC.load() re-reads the board (fires 'rc:board' on document)
      RC.post(body) -> the API's JSON (FPV.post: a refused sign-in opens the sheet and resends)
-   level is 0 | 1 | 2 | 'mentor'. */
+   level is 0 | 1 | 2 | 'mentor' ('mentor' is shown as Level 3 since 2026-12-06). */
 (function () {
   var me0 = document.currentScript && document.currentScript.src || '';
   var BASE = me0.replace(/js\/rc\.js(\?.*)?$/, '');
@@ -20,7 +20,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   var path = location.pathname;
-  var page = /\/level-1\//.test(path) ? 'l1' : /\/remote\//.test(path) ? 'remote' : /\/mentors\//.test(path) ? 'mentors' : 'home';
+  var page = /\/level-1\//.test(path) ? 'l1' : /\/(car|remote)\//.test(path) ? 'car' : /\/mentors\//.test(path) ? 'mentors' : 'home';
 
   var bar = document.createElement('header');
   bar.className = 'sitebar';
@@ -29,11 +29,12 @@
   }
   bar.innerHTML =
     '<nav class="sitenav" aria-label="Site">' +
-      link('', 'home', 'Home') +
+      '<a class="mark" href="' + BASE + '"><img src="' + BASE + 'img/mark.svg" alt=""><span>Brophy RC</span></a>' +
+      link('', 'home', 'Levels') +
       link('level-1/', 'l1', 'Level 1') +
-      link('remote/', 'remote', 'The remote') +
-      /* only mentors see it (and the page itself says so to anyone else) */
-      link('mentors/', 'mentors', 'Mentors', ' id="rcMentors" hidden') +
+      link('car/', 'car', 'The car') +
+      /* only Level 3s see it (and the page itself says so to anyone else) */
+      link('mentors/', 'mentors', 'Check-offs', ' id="rcMentors" hidden') +
     '</nav>' +
     '<div class="sitme">' +
       '<button type="button" class="mebtn" id="rcMe" aria-haspopup="dialog" aria-expanded="false"></button>' +
@@ -43,7 +44,7 @@
   var btn = bar.querySelector('#rcMe'), panel = bar.querySelector('#rcPanel'), open = false;
 
   var RC = window.RC = { board: null, BASE: BASE, FPVSITE: FPVSITE, esc: esc };
-  var LEVEL = { 0: 'Not started', 1: 'Level 1', 2: 'Level 2', mentor: 'Mentor' };
+  var LEVEL = { 0: 'Not started', 1: 'Level 1', 2: 'Level 2', mentor: 'Level 3' };
   RC.levelName = function (l) { return LEVEL[l] || LEVEL[0]; };
   RC.chip = function (l) {
     var c = l === 'mentor' ? 'mentor' : l === 2 ? 'l2' : l === 1 ? 'l1' : '';
@@ -94,8 +95,8 @@
     var m = RC.me();
     if (!m) { close(); return; }
     var next = m.level === 0 ? '<a class="mgo" href="' + BASE + 'level-1/">Start Level 1 &rarr;</a>'
-      : m.level === 1 ? '<div class="mhint">Next: drive with a mentor watching. They check you off for Level 2.</div>'
-      : m.level === 2 ? '<div class="mhint">Next: drive in two races. A mentor ticks each one; two makes you a Mentor.</div>'
+      : m.level === 1 ? '<div class="mhint">You drive at 70%, set by a Level 3. Next: show a Level 3 you can drive, and do a build session (a repair or rebuild). That&rsquo;s Level 2.</div>'
+      : m.level === 2 ? '<div class="mhint">You set your own speed. Next: drive in two races. A Level 3 ticks each one; two makes you Level 3.</div>'
       : '<a class="mgo" href="' + BASE + 'mentors/">Check people off &rarr;</a>';
     panel.innerHTML =
       '<div class="mh">Brophy RC</div>' +
