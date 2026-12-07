@@ -2,17 +2,18 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
+<script>(function(){var t;try{t=localStorage.getItem('rc.theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'||t==='dark'?t:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Driver Path · Brophy RC</title>
 <meta name="description" content="Brophy RC Driver Path: the how-to video and the quiz that make you Level 1.">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#efe8dc">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/rc.css">
+<link rel="stylesheet" href="../css/rc.css?v=9">
 <link rel="stylesheet" href="../css/signin.css">
 </head>
 <body>
@@ -35,6 +36,26 @@
     <h2><span class="n">1</span> Watch</h2>
     <div class="gsv" data-gsv="rc-driving"></div>
   </div>
+
+  <details class="card viewer" id="viewer">
+    <summary><span class="n">+</span> Look around the car <em>optional</em></summary>
+    <div class="vw-stage">
+      <img id="vwImg" src="../img/truck/hero.webp" alt="3D view of the club truck: Outside" width="1600" height="900" loading="lazy">
+      <button type="button" class="vw-arrow prev" id="vwPrev" aria-label="Previous view">&larr;</button>
+      <button type="button" class="vw-arrow next" id="vwNext" aria-label="Next view">&rarr;</button>
+    </div>
+    <div class="vw-tabs" id="vwTabs" role="tablist">
+      <button type="button" role="tab" data-v="hero" data-c="The whole truck: body, light bar, wing and wheelie bar." aria-selected="true">Outside</button>
+      <button type="button" role="tab" data-v="chassis" data-c="Battery on the left, ESC on the right, receiver up front, motor at the back.">Body off</button>
+      <button type="button" role="tab" data-v="drive" data-c="The small pinion on the motor drives the big spur gear, with the slipper clutch on it.">Drivetrain</button>
+      <button type="button" role="tab" data-v="steering" data-c="Servo horn, two bellcranks, and a rod out to each front wheel. The blue spring is the servo saver.">Steering</button>
+      <button type="button" role="tab" data-v="suspension" data-c="A-arms on hinge pins, with an oil shock at each corner.">Suspension</button>
+      <button type="button" role="tab" data-v="wheel" data-c="Wheel nut, wheel, hex hub, and the tiny pin that does the driving.">Wheel</button>
+      <button type="button" role="tab" data-v="topdown" data-c="Everything on the chassis, seen from the top.">From above</button>
+    </div>
+    <p class="vw-cap" id="vwCap">The whole truck: body, light bar, wing and wheelie bar.</p>
+    <p class="muted small">A 3D model of the club's truck, the same one the video uses. Arrow keys work too.</p>
+  </details>
 
   <div class="card" id="quizCard">
     <h2><span class="n">2</span> Quiz</h2>
@@ -83,6 +104,25 @@
   document.addEventListener('ended', unlock, true);
   document.addEventListener('rc:board', draw);
   draw();
+
+  /* the optional 3D look-around: seven rendered views of the truck */
+  var tabs = [].slice.call(document.querySelectorAll('#vwTabs button')), img = document.getElementById('vwImg'), cur = 0;
+  function view(i) {
+    cur = (i + tabs.length) % tabs.length;
+    tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === cur ? 'true' : 'false'); });
+    var t = tabs[cur];
+    img.classList.remove('in'); void img.offsetWidth;
+    img.src = '../img/truck/' + t.getAttribute('data-v') + '.webp';
+    img.alt = '3D view of the club truck: ' + t.textContent;
+    img.classList.add('in');
+    document.getElementById('vwCap').textContent = t.getAttribute('data-c');
+  }
+  tabs.forEach(function (t, k) { t.onclick = function () { view(k); }; });
+  document.getElementById('vwPrev').onclick = function () { view(cur - 1); };
+  document.getElementById('vwNext').onclick = function () { view(cur + 1); };
+  document.getElementById('viewer').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') view(cur + 1); else if (e.key === 'ArrowLeft') view(cur - 1);
+  });
 })();
 </script>
 </body>

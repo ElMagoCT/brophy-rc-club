@@ -133,6 +133,26 @@
     foot.insertBefore(s, foot.firstChild);
   }
 
+  /* light / dark: follows the device unless the visitor picks (localStorage rc.theme); each page's head
+     sets <html data-theme> before first paint, this is the footer switch */
+  (function () {
+    var KEY = 'rc.theme', mq = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+    function saved() { try { var t = localStorage.getItem(KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } }
+    function apply() { var t = saved(); document.documentElement.setAttribute('data-theme', t === 'auto' ? (mq && mq.matches ? 'dark' : 'light') : t); }
+    if (mq && mq.addEventListener) mq.addEventListener('change', apply);
+    window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) { apply(); label(); } });
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'mlink themesw';
+    function label() { var t = saved(); b.textContent = 'Theme: ' + (t === 'auto' ? 'auto' : t); b.title = 'Light, dark, or follow this device'; }
+    b.onclick = function () {
+      var next = { auto: 'light', light: 'dark', dark: 'auto' }[saved()];
+      try { if (next === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, next); } catch (e) {}
+      apply(); label();
+    };
+    label(); apply();
+    if (foot) foot.appendChild(b);
+  })();
+
   draw();
   if (!window.FPV) {
     /* the sign-in script is blocked or failed: the board still loads, signed out */

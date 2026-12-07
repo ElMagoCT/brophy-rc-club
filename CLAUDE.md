@@ -37,20 +37,31 @@ remote's speed dial.
 
 ## Look (2026-12-06)
 Themed on the club poster: cream watercolour paper, the red RC logo, halftone dots, thin condensed
-Oswald ("DRIVE [start] TODAY" = the poster's "JOIN [QR] TODAY"). Light only. `css/rc.css` is the whole
+Oswald ("DRIVE [start] TODAY" = the poster's "JOIN [QR] TODAY"). Light by default, with a dark palette. `css/rc.css` is the whole
 theme; `css/signin.css` styles the FPV sign-in sheet (fpv-site.css and js/theme.js are no longer used).
 The watercolour pieces in `img/art/` were cut from the poster by `design/extract.py` (no logo SVG was
 found on this PC; swap one in if Micah has it). `img/mark.svg` = steering wheel on a red gear (favicon
 and site bar). New pages: copy the head from `design/head.txt`.
 
-## Home page motion (2026-12-06)
-Micah asked for a dynamic home page in the style of animejs.com / motion.dev. `js/home.js` + anime.js
-4.0.2 (jsdelivr, global `anime`): curtain + hero intro timeline, split-letter headings, ticker, scroll-scrubbed
-"DRIVE [start] TODAY", gears that turn with the scroll, art that flies/drives in, magnetic buttons, curtain on
-leaving. It is extra: no anime.js = the static page. It follows the device's reduce-motion setting unless the
-visitor uses the footer "Motion" switch (localStorage `rc.motion`) or `?motion=1`. Micah's own PC has Windows
-animations off, so test with `?motion=1`. Scroll/pointer effects use the CSS `translate`/`rotate`/`scale`
-properties so they don't fight anime's `transform`.
+## Home page (2026-12-07, v3) and themes
+Micah: "for the website home page, i want the assets from the poster animated, not your unaesthetic model of the
+car ... rc club is for everything, people just have to bring their own stuff. move the car model to just be a part
+of the video and an optional window in the level 1 path." So:
+- `index.html` + `css/home.css` + `js/home.js` (anime.js 4.0.2 from jsdelivr): hero = the poster logo with the
+  drone/heli/plane/jet flying in and hovering; a pinned "Bring your own" section where scrolling flies each poster
+  piece through (planes, drones, helicopters, jets, crawlers + cars); then "No gear? Drive ours" (the levels),
+  the rules list, DRIVE [start] TODAY, the jeep. No 3D truck on the home page.
+- The 3D truck renders (`img/truck/*.webp`, from fpv-gs-videos/rc-driving/v3/renders) are only in the optional
+  "Look around the car" window on `level-1/` (a <details> card) and in the video.
+- Motion is extra: no anime.js = a plain stacked page. It follows the device's reduce-motion setting unless the
+  visitor uses the footer "Motion" switch (localStorage `rc.motion`) or `?motion=1`. Micah's own PC has Windows
+  animations off, so test with `?motion=1`.
+- Light / dark (Micah: "automatically light or dark mode depending on the computer with a switch at the bottom"):
+  each page's head sets `<html data-theme>` from localStorage `rc.theme` (nothing saved = follow the device);
+  the footer "Theme" switch is in `js/rc.js`; the dark palette is the `html[data-theme="dark"]` block in rc.css.
+  New pages need the head snippet (copy it from any page). The poster art was cut for cream paper, so it is
+  brightened in dark mode and still looks best in light.
+- `img/art/jeep.webp` was redone with ChatGPT (door decal removed, uncropped), background cut out.
 
 ## The car
 Jyscend 1/14 brushless 4x4 truggy (Amazon B0FKG62FT2): 3S LiPo, rated ~50 mph, splash-resistant,

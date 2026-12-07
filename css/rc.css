@@ -279,3 +279,54 @@ form.one .q.cur{display:block;animation:qin .32s cubic-bezier(.2,.8,.2,1)}
 .qcount{font-family:var(--font-display);font-weight:600;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
 form.one .q.cur label{font-size:17px;padding-top:9px;padding-bottom:9px}
 .btn[hidden]{display:none!important}
+
+/* ---- dark mode (2026-12-07): <html data-theme> is set in each page's head from localStorage rc.theme
+   (light | dark; nothing saved = follow the device) and by the footer switch in js/rc.js ---- */
+html[data-theme="dark"]{
+  --paper:#12100f;--paper-2:#1a1716;--paper-3:#201c1a;
+  --ink:#f3ede3;--ink-soft:#b6aa9d;--ink-faint:#7f746b;
+  --red-deep:#ff6a5e;
+  --sea:#74b0ea;--sea-bg:rgba(116,176,234,.10);--sand-bg:rgba(201,138,75,.16);
+  --line:rgba(255,236,220,.13);--line-hard:rgba(255,236,220,.28);
+  --glass:rgba(30,26,24,.78);--glass-2:#1c1817;
+  --shadow:0 1px 0 rgba(255,255,255,.04),0 14px 34px -14px rgba(0,0,0,.8);
+  color-scheme:dark}
+html[data-theme="dark"] body{background-image:
+  radial-gradient(circle,rgba(255,236,220,.045) 0 1.1px,transparent 1.6px);background-size:22px 22px}
+html[data-theme="dark"] #paper-bg::before{background:radial-gradient(closest-side,rgba(238,61,51,.22),rgba(238,61,51,0))}
+html[data-theme="dark"] #paper-bg::after{background:radial-gradient(closest-side,rgba(44,106,166,.16),rgba(44,106,166,0))}
+html[data-theme="dark"] .dots{filter:invert(1);opacity:.35!important}
+html[data-theme="dark"] .btn{color:var(--ink)}
+html[data-theme="dark"] .btn.primary{color:#fff}
+html[data-theme="dark"] .stamp{background:var(--ink);color:#12100f}
+html[data-theme="dark"] .stamp span{background:var(--ink)}
+html[data-theme="dark"] .stamp::before,html[data-theme="dark"] .stamp::after{border-color:#12100f;box-shadow:inset 0 0 0 5px var(--ink),inset 0 0 0 12px #12100f}
+html[data-theme="dark"] .stamp:hover{background:var(--red);color:#fff}
+html[data-theme="dark"] .stamp:hover span{background:var(--red)}
+html[data-theme="dark"] .ticker{background:var(--grad)}
+html[data-theme="dark"] .ticker .tk i{background:#12100f}
+html[data-theme="dark"] .sitenav .mark img,html[data-theme="dark"] .hero .logo,html[data-theme="dark"] .h-logo{filter:drop-shadow(0 16px 22px rgba(0,0,0,.6))}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--paper-2);color:var(--ink);border-color:var(--line-hard)}
+.themesw{margin-left:14px}
+
+/* Driver Path: the optional 3D look-around */
+details.viewer>summary{cursor:pointer;list-style:none;font-family:var(--font-display);font-weight:700;font-size:28px;line-height:1.05;letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:baseline;gap:12px}
+details.viewer>summary::-webkit-details-marker{display:none}
+details.viewer>summary .n{font-weight:200;color:var(--red);font-size:34px;display:inline-block;transition:rotate .3s}
+details.viewer[open]>summary .n{rotate:45deg}
+details.viewer>summary em{font-style:normal;font-weight:500;font-size:13px;letter-spacing:.18em;color:var(--ink-soft)}
+.vw-stage{position:relative;margin:14px 0 10px;border-radius:8px;overflow:hidden;aspect-ratio:16/9;
+  background:radial-gradient(70% 60% at 60% 40%,#3a1114,#141011 70%)}
+.vw-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vw-stage img.in{animation:vwin .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes vwin{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.vw-arrow{position:absolute;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;font-size:18px;cursor:pointer}
+.vw-arrow:hover{background:var(--red)}
+.vw-arrow.prev{left:10px}.vw-arrow.next{right:10px}
+.vw-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.vw-tabs button{font-family:var(--font-display);font-weight:500;font-size:14px;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border:1.5px solid var(--line-hard);border-radius:999px;background:none;color:var(--ink);cursor:pointer}
+.vw-tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.vw-cap{margin:12px 0 4px;font-size:17px}
+html[data-theme="dark"] #paper-bg .vignette{display:none}
+html[data-theme="dark"] .h-art,html[data-theme="dark"] .h-fly,html[data-theme="dark"] .footart,html[data-theme="dark"] .title .art,html[data-theme="dark"] .corner-art{filter:brightness(1.28) saturate(1.12) drop-shadow(0 0 26px rgba(255,226,200,.16))}
+html[data-theme="dark"] .h-logo,html[data-theme="dark"] .hero .logo{filter:brightness(1.18) saturate(1.1) drop-shadow(0 0 40px rgba(238,61,51,.28))}

@@ -1,118 +1,73 @@
-/* Home page only (html.home): dark, cinematic, scroll-driven. rc.css stays the base; this flips its
-   variables to a dark stage and adds the hero, the pinned teardown and the big sections.
-   Motion is js/home.js + anime.js; with no JS every section is still readable, stacked. */
-html.home{
-  --paper:#0d0b0b;--paper-2:#151212;--paper-3:#1b1716;
-  --ink:#f4eee4;--ink-soft:#b3a79b;--ink-faint:#7d7269;
-  --red-deep:#ff5a4f;
-  --line:rgba(255,235,220,.12);--line-hard:rgba(255,235,220,.24);
-  --glass:rgba(28,23,22,.72);--glass-2:#191514;
-  --sea:#6aa9e6;--sea-bg:rgba(106,169,230,.10);
-  --shadow:0 1px 0 rgba(255,255,255,.04),0 24px 60px -24px rgba(0,0,0,.8);
-  background:#0d0b0b;color-scheme:dark}
-html.home body{background:#0d0b0b}
-#stagebg{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(60vw 50vh at 78% 8%,rgba(211,40,43,.22),transparent 70%),
-    radial-gradient(50vw 50vh at 8% 92%,rgba(44,106,166,.14),transparent 70%),
-    radial-gradient(circle,rgba(255,235,220,.07) 0 1.2px,transparent 1.7px) 0 0/22px 22px}
-html.home .wrap{position:relative;z-index:1}
-html.home .sitebar{border-bottom-color:var(--line-hard)}
-html.home .btn{border-color:var(--line-hard);color:var(--ink);background:rgba(255,255,255,.04)}
-html.home .btn:hover{background:rgba(255,255,255,.1);color:#fff}
-html.home .btn.primary{background:var(--grad);border-color:transparent;color:#fff}
-html.home .card{background:var(--glass);border-color:var(--line);backdrop-filter:blur(10px)}
-html.home .stamp{background:var(--ink);color:#0d0b0b}
-html.home .stamp span{background:var(--ink)}
-html.home .stamp::before,html.home .stamp::after{border-color:#0d0b0b;box-shadow:inset 0 0 0 5px var(--ink),inset 0 0 0 12px #0d0b0b}
-html.home .stamp:hover{background:var(--red);color:#fff}html.home .stamp:hover span{background:var(--red)}
-html.home .ticker{background:var(--grad)}
-html.home .ticker .tk i{background:#0d0b0b}
-html.home .rung{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border-color:var(--line)}
-html.home .rung.done{border-color:var(--sea)}
-html.home .rung.next{border-color:var(--red-hi);box-shadow:0 0 0 3px rgba(238,61,51,.2),0 0 60px -10px rgba(238,61,51,.5)}
-html.home footer{border-top-color:var(--line)}
-.bleed,.h-hero,.h-tear{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
-
-/* hero */
-.h-hero{position:relative;min-height:calc(100svh - 70px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;
-  padding:10px max(22px,calc(50vw - 560px)) 110px;overflow:hidden}
-.h-glow{position:absolute;right:4%;top:18%;width:min(60vw,820px);aspect-ratio:1.5;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(238,61,51,.42),rgba(142,18,26,.16) 55%,transparent);filter:blur(30px);pointer-events:none}
-.h-word{position:absolute;left:50%;top:44%;translate:-50% -50%;font-family:var(--font-display);font-weight:700;font-size:min(58vw,820px);line-height:.8;letter-spacing:-.03em;
-  color:transparent;-webkit-text-stroke:1.5px rgba(255,235,220,.09);pointer-events:none;user-select:none}
-.h-truck{grid-column:2;grid-row:1;position:relative;z-index:2;width:128%;max-width:none;height:auto;margin-left:-14%;filter:drop-shadow(0 50px 40px rgba(0,0,0,.65));will-change:transform,translate}
-.h-copy{grid-column:1;grid-row:1;position:relative;z-index:3}
-.h-copy .kicker{font-family:var(--font-display);font-weight:500;letter-spacing:.3em;text-transform:uppercase;font-size:14px;color:var(--red-hi)}
-.h-copy h1{font-family:var(--font-display);font-weight:700;font-size:clamp(46px,7.4vw,112px);line-height:.92;text-transform:uppercase;margin:10px 0 16px;letter-spacing:.005em}
-.h-copy h1 .thin{font-weight:200;display:block}
-.h-copy p{max-width:42ch;font-size:18px;color:var(--ink-soft);margin:0 0 18px}
-.h-stats{position:absolute;z-index:3;left:max(22px,calc(50vw - 560px));right:max(22px,calc(50vw - 560px));bottom:26px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0;padding:0;list-style:none;border-top:1px solid var(--line-hard)}
-.h-stats li{padding:12px 14px 0 0;display:flex;align-items:baseline;gap:10px}
-.h-stats b{font-family:var(--font-display);font-weight:700;font-size:clamp(26px,3.4vw,44px);line-height:1;font-variant-numeric:tabular-nums}
-.h-stats span{font-family:var(--font-display);letter-spacing:.14em;text-transform:uppercase;font-size:12.5px;color:var(--ink-soft)}
-.h-scroll{position:absolute;right:max(22px,calc(50vw - 560px));bottom:86px;z-index:3;font-family:var(--font-display);letter-spacing:.3em;text-transform:uppercase;font-size:11px;color:var(--ink-faint);writing-mode:vertical-rl;display:flex;align-items:center;gap:10px}
-.h-scroll i{width:1px;height:54px;background:linear-gradient(var(--red-hi),transparent);animation:hs 1.8s infinite}
+/* Home page only (html.home), 2026-12-07 v3: the club poster, animated. Cream paper, the poster's own
+   watercolour pieces (img/art) flying, hovering and crawling; the club is for every kind of RC and the
+   club's cars are one part of it. Motion is js/home.js + anime.js; with no JS every section is still
+   readable, stacked. (The 3D truck lives on the Driver Path page and in the video, not here.) */
+.h-hero,.h-kinds{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+.h-hero{position:relative;min-height:calc(100svh - 80px);display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:0 30px;
+  padding:0 max(22px,calc(50vw - 560px)) 40px}
+.h-hero .dots.d1{width:260px;height:210px;left:max(0px,calc(50vw - 640px));top:-10px;opacity:.85}
+.h-hero .dots.d2{width:220px;height:280px;right:max(0px,calc(50vw - 640px));top:46%;opacity:.7}
+.h-stage{position:relative;z-index:2;aspect-ratio:1258/1028;width:100%}
+.h-logo{position:absolute;inset:0;width:100%;height:auto;display:block;filter:drop-shadow(0 16px 20px rgba(80,10,15,.16));will-change:transform,translate}
+.h-fly{position:absolute;height:auto;pointer-events:none;will-change:transform,translate;filter:drop-shadow(0 12px 12px rgba(60,30,20,.16))}
+.f-drone{width:34%;left:-9%;top:-13%}
+.f-heli{width:27%;right:-6%;top:-9%}
+.f-plane{width:19%;right:-17%;bottom:2%}
+.f-jet{width:44%;left:-16%;bottom:-15%}
+.h-copy{position:relative;z-index:3}
+.h-copy .kicker{font-family:var(--font-display);font-weight:500;letter-spacing:.3em;text-transform:uppercase;font-size:14px;color:var(--red)}
+.h-copy h1{font-family:var(--font-display);font-weight:700;font-size:clamp(46px,7vw,104px);line-height:.92;text-transform:uppercase;margin:10px 0 16px;letter-spacing:.005em}
+.h-copy h1 .thin{font-weight:200;display:block;font-size:.62em;line-height:1.05}
+.h-copy p{max-width:40ch;font-size:18px;margin:0 0 18px}
+.h-scroll{position:absolute;right:max(22px,calc(50vw - 560px));bottom:26px;z-index:3;font-family:var(--font-display);letter-spacing:.3em;text-transform:uppercase;font-size:11px;color:var(--ink-soft);writing-mode:vertical-rl;display:flex;align-items:center;gap:10px}
+.h-scroll i{width:1.5px;height:54px;background:linear-gradient(var(--red),transparent);animation:hs 1.8s infinite}
 @keyframes hs{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-/* teardown: static stack by default; html.motion pins it and scrubs */
-.h-tear{position:relative;padding:40px max(22px,calc(50vw - 560px))}
-.h-tear-head{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.24em;font-size:13px;color:var(--ink-soft);display:flex;align-items:baseline;gap:14px}
-.h-tear-head b{font-size:40px;letter-spacing:0;color:var(--red-hi);font-weight:700;font-variant-numeric:tabular-nums}
-.h-tear-head em{font-style:normal;color:var(--ink-faint)}
-.h-frames{display:none}
-.h-step{padding:26px 0;border-top:1px solid var(--line)}
-.h-step .k{font-family:var(--font-display);letter-spacing:.22em;text-transform:uppercase;font-size:13px;color:var(--red-hi)}
-.h-step h2{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(30px,4.4vw,60px);line-height:.98;margin:8px 0 10px}
-.h-step p{margin:0;max-width:40ch;color:var(--ink-soft);font-size:17px}
+/* "bring your own": a static list by default; html.motion pins it and flies each piece through */
+.h-kinds{position:relative;padding:50px max(22px,calc(50vw - 560px)) 10px}
+.h-kinds-head{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.24em;font-size:14px;color:var(--ink-soft);display:flex;align-items:baseline;gap:14px}
+.h-kinds-head b{font-size:44px;letter-spacing:0;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
+.h-kinds-head em{font-style:normal;color:var(--ink-faint)}
+.h-arts{display:none}
+.h-step{padding:24px 0;border-top:1.5px solid var(--line-hard)}
+.h-step .k{display:none}
+.h-step h2{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(40px,8.6vw,132px);line-height:.9;margin:0 0 12px;letter-spacing:.005em}
+.h-step p{margin:0 0 10px;max-width:38ch;font-size:18px}
+.h-step .how{font-family:var(--font-display);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);text-decoration:none}
 .h-rail{display:none}
-.h-more{margin-top:18px}
-html.motion .h-tear{height:520vh;padding-top:0;padding-bottom:0}
-html.motion .h-pin{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:auto 1fr auto;align-items:center;gap:0 20px;padding:22px 0 26px;overflow:hidden}
-html.motion .h-tear-head{grid-column:1/-1}
-html.motion .h-frames{display:block;grid-column:2;grid-row:2;position:relative;height:100%;min-height:0}
-html.motion .h-frame{position:absolute;left:50%;top:50%;width:min(118%,150vh);max-width:none;height:auto;translate:-50% -50%;opacity:0;will-change:opacity,transform;filter:drop-shadow(0 40px 34px rgba(0,0,0,.6))}
-html.motion .h-steps{grid-column:1;grid-row:2;position:relative;height:min(46vh,340px)}
-html.motion .h-step{position:absolute;inset:0;border:0;padding:0;opacity:0;display:flex;flex-direction:column;justify-content:center;will-change:opacity,transform}
-html.motion .h-rail{display:block;grid-column:1/-1;grid-row:3;height:2px;background:var(--line);position:relative}
+html.motion .h-kinds{height:540vh;padding-top:0;padding-bottom:0}
+html.motion .h-pin{position:sticky;top:0;height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:22px 0 26px;overflow:hidden}
+html.motion .h-arts{display:block;position:absolute;inset:0;z-index:1;pointer-events:none}
+html.motion .h-art{position:absolute;left:50%;top:50%;height:auto;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 22px 18px rgba(60,30,20,.2))}
+html.motion .a-plane{width:min(30vh,24vw)}
+html.motion .a-drone{width:min(62vh,46vw)}
+html.motion .a-heli{width:min(60vh,44vw)}
+html.motion .a-jet{width:min(84vh,62vw)}
+html.motion .a-jeep{width:min(78vh,52vw)}
+html.motion .h-steps{position:relative;z-index:2;align-self:end;height:min(46vh,380px)}
+html.motion .h-step{position:absolute;left:0;bottom:0;border:0;padding:0;opacity:0;will-change:opacity,transform}
+html.motion .h-step h2{text-shadow:0 0 22px var(--paper),0 0 22px var(--paper)}
+html.motion .h-rail{display:block;margin-top:18px;height:3px;background:var(--line);position:relative;z-index:2}
 html.motion .h-rail i{position:absolute;left:0;top:0;height:100%;width:100%;background:var(--grad);transform-origin:0 50%;scale:0 1}
-html.motion .h-more{position:absolute;right:0;bottom:44px;margin:0}
 
 /* big sections */
-.h-sec{position:relative;padding:90px 0 20px}
-.h-title{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(44px,8vw,120px);line-height:.9;margin:0 0 26px}
+.h-sec{position:relative;padding:80px 0 10px}
+.h-title{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(44px,8vw,116px);line-height:.9;margin:0 0 18px}
 .h-title .thin{font-weight:200}
-html.home .ladder{gap:20px}
-.h-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-hard)}
-.h-list li{display:grid;grid-template-columns:86px 1fr;align-items:baseline;gap:8px;padding:18px 0;border-bottom:1px solid var(--line);font-size:clamp(17px,2vw,23px);color:var(--ink-soft)}
-.h-list li i{font-style:normal;font-family:var(--font-display);font-weight:200;font-size:clamp(30px,4vw,52px);line-height:.9;color:var(--red-hi)}
+.h-lead{max-width:56ch;font-size:18px;margin:0 0 6px}
+.h-list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.h-list li{display:grid;grid-template-columns:86px 1fr;align-items:baseline;gap:8px;padding:16px 0;border-bottom:1.5px solid var(--line-hard);font-size:clamp(17px,2vw,22px);color:var(--ink-soft)}
+.h-list li i{font-style:normal;font-family:var(--font-display);font-weight:200;font-size:clamp(30px,4vw,52px);line-height:.9;color:var(--red)}
 .h-list li b{color:var(--ink);font-weight:600}
-.h-split{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:70px 0 30px}
-.h-tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:330px;padding:24px;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--ink);
-  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));transition:border-color .3s,transform .5s cubic-bezier(.2,.8,.2,1)}
-.h-tile:hover{border-color:var(--red-hi);color:var(--ink);transform:translateY(-6px)}
-.h-tile img{position:absolute;right:-6%;top:4%;width:74%;height:auto;transition:transform .7s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 26px 24px rgba(0,0,0,.6))}
-.h-tile:hover img{transform:scale(1.07) rotate(-2deg)}
-.h-tile b{position:relative;font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(28px,3.6vw,46px);line-height:1}
-.h-tile span{position:relative;color:var(--ink-soft);max-width:34ch;margin:6px 0 10px}
-.h-tile em{position:relative;font-style:normal;font-family:var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--red-hi);font-weight:600}
-html.home .jointoday{margin-top:60px}
+html.home .jointoday{margin-top:70px}
 html.home #you{margin-top:26px}
-html.home #curtain{background:#0d0b0b}
-html.home #curtain svg use{fill:#ee3d33}
+html.home .footart{width:min(760px,96%);margin-top:30px}
 
 @media (max-width:860px){
-  .h-hero{grid-template-columns:1fr;padding-bottom:150px;min-height:0}
-  .h-truck{grid-column:1;grid-row:1;width:112%;margin:0 -6% -4%}
-  .h-copy{grid-row:2}
-  .h-stats{grid-template-columns:repeat(2,1fr)}.h-stats li{padding-bottom:6px}
+  .h-hero{grid-template-columns:1fr;min-height:0;padding-bottom:30px}
+  .h-stage{width:86%;margin:8% auto 4%}
   .h-scroll{display:none}
-  html.motion .h-pin{grid-template-columns:1fr;grid-template-rows:auto 1.1fr auto auto}
-  html.motion .h-frames{grid-column:1;grid-row:2}
-  html.motion .h-frame{width:min(128%,96vh)}
-  html.motion .h-steps{grid-column:1;grid-row:3;height:210px}
-  html.motion .h-rail{grid-row:4}
-  html.motion .h-more{display:none}
-  .h-split{grid-template-columns:1fr}
+  html.motion .h-steps{height:230px}
+  html.motion .a-plane{width:34vw}html.motion .a-drone{width:70vw}html.motion .a-heli{width:66vw}html.motion .a-jet{width:88vw}html.motion .a-jeep{width:92vw}
   .h-list li{grid-template-columns:58px 1fr}
 }
