@@ -1,14 +1,13 @@
-/* Home page motion (2026-12-07, v3: the club poster, animated; Micah: "the assets from the poster
-   animated, not your model of the car ... rc club is for everything, people just have to bring their own
-   stuff"). anime.js v4 does the tweens (intro timeline, staggers, springs); the scroll engine below flies
-   each poster piece through the pinned "bring your own" section and scrubs the rest.
-   Everything here is extra: with no anime.js, or motion off, the page is a plain stacked page.
-   Scroll + pointer effects use the CSS `translate` / `rotate` / `scale` properties so they never
-   fight anime's `transform`. */
+/* Home page motion, 2026-12-07 v4: a watercolour journey (Micah: the poster's pieces, animated; things move the
+   way they face and take turns; one continuous scroll through the sky, a gate, a trail and a lake, ending in a
+   splash; everything enters from the page edges whatever the screen shape; almost nothing follows the cursor).
+   anime.js v4 does the intro tweens; a small path engine does the rest:
+     path keyframes [[u, x, y], ...]  u 0..1, x / y = fractions of the box, or 'L' 'R' 'T' 'B' = just off that
+     edge for THIS element (so entries and exits work at any aspect ratio). head = which way the art points
+     (deg, 0 = right): those pieces turn to follow their path. Without anime.js, or with motion off, the page is
+     a plain stacked page. */
 (function () {
   var A = window.anime;
-  /* Motion follows the device's "reduce motion" setting unless the visitor picks, with the footer
-     switch (kept in localStorage rc.motion) or ?motion=1 / ?motion=0. */
   var q = /[?&]motion=([01])/.exec(location.search), pick = null;
   try { if (q) localStorage.setItem('rc.motion', q[1]); pick = localStorage.getItem('rc.motion'); } catch (e) {}
   var on = pick ? pick === '1' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,12 +24,44 @@
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var root = document.documentElement;
   root.classList.add('motion');
-  var SPRING = spring ? spring({ stiffness: 120, damping: 11 }) : 'outBack';
+  var SPRING = spring ? spring({ stiffness: 120, damping: 12 }) : 'outBack';
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
-  var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
-  var hov = matchMedia('(hover:hover)').matches;
+  var sm = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  var ease = function (t) { return 1 - Math.pow(1 - clamp(t, 0, 1), 3); };
+  var D = 180 / Math.PI;
 
-  /* ---- split a heading into words > letters (keeps its inner spans) ---- */
+  /* ---- path engine ---- */
+  function edge(v, axis, el, W, H) {
+    if (typeof v === 'number') return v * (axis ? H : W);
+    var ew = el.offsetWidth || 200, eh = el.offsetHeight || 200;
+    return v === 'L' ? -ew * 0.62 : v === 'R' ? W + ew * 0.62 : v === 'T' ? -eh * 0.62 : H + eh * 0.62;
+  }
+  function at(kf, u, el, W, H) {             /* Catmull-Rom through the keyframes */
+    u = clamp(u, 0, 1);
+    var n = kf.length, i = 0;
+    while (i < n - 2 && u > kf[i + 1][0]) i++;
+    var P = function (k) { k = clamp(k, 0, n - 1); return [edge(kf[k][1], 0, el, W, H), edge(kf[k][2], 1, el, W, H)]; };
+    var p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+    var t = (u - kf[i][0]) / Math.max(1e-6, kf[i + 1][0] - kf[i][0]), t2 = t * t, t3 = t2 * t;
+    var c = function (a, b, cc, d) { return 0.5 * (2 * b + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - d) * t2 + (-a + 3 * b - 3 * cc + d) * t3); };
+    return [c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])];
+  }
+  /* put el at u along kf; returns {x, y, vx, vy} (px, and px per unit u) */
+  function fly(el, kf, u, W, H, rotFn) {
+    var a = at(kf, u, el, W, H), b = at(kf, Math.min(1, u + 0.003), el, W, H), a0 = at(kf, Math.max(0, u - 0.003), el, W, H);
+    var vx = (b[0] - a0[0]) / 0.006, vy = (b[1] - a0[1]) / 0.006;
+    var head = el.getAttribute('data-head'), r = 0;
+    if (head !== null && (Math.abs(vx) + Math.abs(vy)) > 1) r = Math.atan2(vy, vx) * D - (+head);
+    else if (head !== null) r = el._r || 0;
+    if (head !== null) { while (r - (el._r || 0) > 180) r -= 360; while (r - (el._r || 0) < -180) r += 360; }
+    if (rotFn) r = rotFn(r, vx, vy, u, a);
+    el._r = r;
+    el.style.transform = 'translate(' + a[0].toFixed(1) + 'px,' + a[1].toFixed(1) + 'px) translate(-50%,-50%) rotate(' + r.toFixed(2) + 'deg)';
+    return { x: a[0], y: a[1], vx: vx, vy: vy };
+  }
+  function show(el, o) { var v = o.toFixed(3); if (el._o !== v) { el.style.opacity = v; el._o = v; } }
+
+  /* ---- split a heading into words > letters ---- */
   function split(el) {
     var out = [];
     (function walk(node) {
@@ -52,7 +83,7 @@
     return out;
   }
 
-  /* ---- furniture: curtain, scroll bar, ticker ---- */
+  /* ---- curtain + scroll bar ---- */
   function mkCurtain(cls) {
     var c = document.createElement('div'); c.id = 'curtain'; if (cls) c.className = cls;
     c.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="#fff"/></svg>';
@@ -60,174 +91,183 @@
   }
   var curtain = mkCurtain();
   var bar = document.createElement('div'); bar.id = 'scrollbar'; document.body.appendChild(bar);
-  var tk = $('.ticker .tk');
-  if (tk) tk.innerHTML = new Array(5).join(tk.innerHTML);
 
-  /* ---- hero intro: the logo springs in and the poster's aircraft fly in around it ---- */
-  var hero = $('.h-hero'), logo = $('.h-logo'), copy = $('.h-copy'), chars = $('.h-copy h1') ? split($('.h-copy h1')) : [];
-  var tl = timeline({ defaults: { ease: 'outExpo' } });
-  tl.add('#curtain svg', { rotate: [0, 260], scale: [1, 0.15], duration: 640, ease: 'inOutQuad' }, 0)
+  /* ---- hero intro: curtain up, logo springs in, clouds slide in from the edges, title rises ---- */
+  var hero = $('#hero'), logo = $('.h-logo'), chars = $('.h-copy h1') ? split($('.h-copy h1')) : [];
+  timeline({ defaults: { ease: 'outExpo' } })
+    .add('#curtain svg', { rotate: [0, 260], scale: [1, 0.15], duration: 640, ease: 'inOutQuad' }, 0)
     .add('#curtain', { translateY: [0, '-102%'], duration: 780, ease: 'inOutExpo' }, 400)
+    .add('.h-sky .c1', { translateX: ['-60vw', 0], opacity: [0, 0.9], duration: 2200, ease: 'outQuart' }, 500)
+    .add('.h-sky .c2', { translateX: ['60vw', 0], opacity: [0, 0.9], duration: 2400, ease: 'outQuart' }, 600)
+    .add('.h-sky .c3', { translateY: ['40vh', 0], opacity: [0, 0.9], duration: 2000, ease: 'outQuart' }, 800)
     .add(logo, { opacity: [0, 1], scale: [0.5, 1], rotate: [-18, 0], duration: 1400, ease: SPRING }, 700)
-    .add('.h-hero .dots', { opacity: [0, function (el) { return el.classList.contains('d1') ? 0.85 : 0.7; }], scale: [0.4, 1], duration: 900, delay: stagger(140) }, 760)
     .add('.h-copy .kicker', { opacity: [0, 1], translateX: [-28, 0], duration: 700 }, 980)
     .add(chars, { translateY: ['115%', '0%'], rotate: [9, 0], duration: 860, delay: stagger(22) }, 1040)
-    .add('.h-copy > p, .h-copy .acts .btn', { opacity: [0, 1], translateY: [22, 0], duration: 760, delay: stagger(90) }, 1480)
-    .add('.h-scroll', { opacity: [0, 1], duration: 600 }, 2100);
+    .add('.h-copy > p, .h-copy .acts .btn', { opacity: [0, 1], translateY: [22, 0], duration: 760, delay: stagger(90) }, 1480);
   setTimeout(function () { if (curtain.parentNode) curtain.remove(); }, 1400);
-  /* ---- hero flights: the poster's aircraft take turns, each travelling the way it points ----
-     Positions are fractions of the hero's width / height. One cycle is CYCLE seconds, then it repeats.
-       jet    side view, nose right: rolls along the bottom, rotates and climbs out to the right
-       plane  top view, nose up-left (HEAD_PLANE): flies in, pulls one loop, leaves up-left
-       heli   side view, nose right: flies in nose-down, levels out and hovers, then leaves to the right
-       drone  no "front": drops in, slides sideways leaning into it, climbs away */
-  var sky = $('.h-sky'), F = { jet: $('.f-jet'), plane: $('.f-plane'), heli: $('.f-heli'), drone: $('.f-drone') };
-  var HEAD_PLANE = -122, CYCLE = 25, T0 = performance.now() + 2600;
-  var sm = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-  var FL = {
-    jet: { at: 0, dur: 5.4, pos: function (u) {
-      var x = -0.34 + 1.75 * u * u, lift = Math.max(0, u - 0.52) / 0.48;
-      return [x, 0.84 - 0.95 * Math.pow(lift, 1.7)];
-    }, rot: function (ang, u) { return clamp(ang, -26, 0) * sm((u - 0.44) / 0.2); } },
-    plane: { at: 4.6, dur: 7.2, pos: function (u, W, H) {
-      var cx = 0.60, cy = 0.44, R = 0.22 * H / W;           /* loop radius, in width fractions */
-      if (u < 0.28) { var a = u / 0.28; return [1.18 - (1.18 - cx) * a, cy + 0.22]; }
-      if (u < 0.74) { var th = (90 + 360 * sm((u - 0.28) / 0.46) ) * Math.PI / 180; return [cx + R * Math.cos(th), cy + 0.22 * Math.sin(th)]; }
-      var b = (u - 0.74) / 0.26; return [cx - (cx + 0.2) * b, cy + 0.22 - 0.75 * b * b];
-    }, rot: function (ang) { return ang - HEAD_PLANE; } },
-    heli: { at: 10.6, dur: 7.4, pos: function (u) {
-      if (u < 0.36) { var a = 1 - Math.pow(1 - u / 0.36, 2.4); return [-0.22 + 0.56 * a, 0.34 - 0.2 * a]; }
-      if (u < 0.6) return [0.34 + 0.012 * (u - 0.36) / 0.24, 0.14];
-      var b = Math.pow((u - 0.6) / 0.4, 2.2); return [0.352 + 0.95 * b, 0.14 - 0.12 * b];
-    }, rot: function (ang, u, sp) { return -9 + clamp(sp * 26, 0, 17); } },
-    drone: { at: 16.8, dur: 7.4, pos: function (u) {
-      if (u < 0.3) { var a = 1 - Math.pow(1 - u / 0.3, 2.2); return [0.10, -0.3 + 0.5 * a]; }
-      if (u < 0.68) { var m = sm((u - 0.3) / 0.38); return [0.10 + 0.16 * m, 0.20 + 0.07 * m]; }
-      var b = Math.pow((u - 0.68) / 0.32, 2); return [0.26 - 0.2 * b, 0.27 - 0.7 * b];
-    }, rot: function (ang, u, sp, vx) { return clamp(vx * 70, -12, 12); } }
-  };
-  window.__rcFlightAt = function (sec) { T0 = performance.now() - sec * 1000; flights(performance.now()); };   /* for testing a moment of the cycle */
-  function flights(now) {
-    if (!sky) return;
-    var W = sky.offsetWidth, H = sky.offsetHeight, t = (now - T0) / 1000;
-    if (t < 0) return;
-    t = t % CYCLE;
-    for (var k in FL) {
-      var f = FL[k], el = F[k]; if (!el) continue;
-      var u = (t - f.at) / f.dur;
-      if (u < 0 || u > 1) { if (el.style.opacity !== '0') el.style.opacity = 0; continue; }
-      var a = f.pos(u, W, H), b = f.pos(Math.min(1, u + 0.004), W, H);
-      var dx = (b[0] - a[0]) * W, dy = (b[1] - a[1]) * H, sp = Math.sqrt(dx * dx + dy * dy) / (0.004 * f.dur) / W;
-      var ang = Math.atan2(dy, dx) * 180 / Math.PI;
-      if (dx === 0 && dy === 0) ang = el._ang || 0; else el._ang = ang;
-      var r = f.rot(ang, u, sp, dx / (0.004 * f.dur) / W);
-      el.style.opacity = 1;
-      el.style.transform = 'translate(' + (a[0] * W).toFixed(1) + 'px,' + (a[1] * H).toFixed(1) + 'px) translate(-50%,-50%) rotate(' + r.toFixed(2) + 'deg)';
-    }
-  }
 
-  /* ---- pointer: the hero drifts with the mouse ---- */
-  var px = 0, py = 0, tx = 0, ty = 0;
-  var drift = [[logo, 14], [$('.h-hero .dots.d1'), -22], [$('.h-hero .dots.d2'), 26]].filter(function (p) { return p[0]; });
-  if (hero && hov) {
-    hero.addEventListener('pointermove', function (e) {
-      var r = hero.getBoundingClientRect();
-      tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5;
+  /* ---- hero flights: one at a time, each the way it points (cycle CYC s) ---- */
+  var F = { jet: $('.f-jet'), plane: $('.f-plane'), drone: $('.f-drone'), car: $('.f-car'), heli: $('.f-heli') };
+  var CYC = 32, T0 = performance.now() + 2400;
+  function logoC() {                         /* the logo's centre and an orbit radius, in hero px */
+    var hr = hero.getBoundingClientRect(), r = logo.getBoundingClientRect();
+    return [r.left - hr.left + r.width / 2, r.top - hr.top + r.height / 2, r.width * 0.56, r.height * 0.6];
+  }
+  var HERO = [
+    { el: 'jet', at: 0, dur: 6, kf: function () { return [[0, 'L', 0.9], [0.42, 0.42, 0.9], [0.62, 0.66, 0.74], [1, 'R', 0.06]]; },
+      rot: function (r) { return clamp(r, -32, 0); } },
+    { el: 'plane', at: 5.6, dur: 8, kf: function (W, H) {
+      var cx = 0.6, cy = 0.22, rx = 0.15 * H / W, ry = 0.15, k = [[0, 'R', cy + ry]];
+      for (var j = 0; j <= 16; j++) { var ph = (90 + 360 * j / 16) / D; k.push([0.22 + 0.5 * j / 16, cx + rx * Math.cos(ph), cy + ry * Math.sin(ph)]); }
+      k.push([0.86, cx - 0.2, cy + ry - 0.08]); k.push([1, 'L', 0.06]); return k; } },
+    { el: 'drone', at: 13.2, dur: 8, kf: function (W, H) {
+      var L = logoC(), k = [[0, L[0] / W, 'T']];
+      for (var j = 0; j <= 14; j++) { var ph = (-90 - 360 * j / 14) / D; k.push([0.18 + 0.64 * j / 14, (L[0] + L[2] * Math.cos(ph)) / W, (L[1] + L[3] * Math.sin(ph)) / H]); }
+      k.push([1, 'L', 0.15]); return k; },
+      rot: function (r, vx) { return clamp(vx / 300, -1, 1) * 10; } },
+    { el: 'car', at: 20.6, dur: 5.4, kf: function () { return [[0, 'L', 0.9], [1, 'R', 0.9]]; }, rot: function () { return 0; } },
+    { el: 'heli', at: 25.4, dur: 6.6, kf: function () { return [[0, 'L', 0.36], [0.38, 0.46, 0.2], [0.62, 0.5, 0.18], [1, 'R', 0.08]]; },
+      rot: function (r, vx) { return 4 + clamp(vx / 260, 0, 1) * 12; } }
+  ];
+  var tx = 0, ty = 0, lx = 0, ly = 0;
+  function heroFrame(now) {
+    if (!hero) return;
+    var W = hero.offsetWidth, H = hero.offsetHeight, t = (now - T0) / 1000;
+    $$('.h-sky .cl').forEach(function (c, i) { c.style.translate = (Math.sin(now / (26000 + i * 7000) + i * 2) * 36).toFixed(1) + 'px 0'; });
+    lx += (tx - lx) * 0.06; ly += (ty - ly) * 0.06;       /* only the logo answers the cursor */
+    if (logo) logo.style.translate = (lx * 14).toFixed(2) + 'px ' + (ly * 14).toFixed(2) + 'px';
+    if (t < 0) return;
+    t %= CYC;
+    HERO.forEach(function (h) {
+      var el = F[h.el]; if (!el) return;
+      var u = (t - h.at) / h.dur;
+      if (u < 0 || u > 1) { show(el, 0); return; }
+      show(el, 1);
+      fly(el, h.kf(W, H), u, W, H, h.rot);
     });
+  }
+  if (hero && matchMedia('(hover:hover)').matches) {
+    hero.addEventListener('pointermove', function (e) { var r = hero.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5; });
     hero.addEventListener('pointerleave', function () { tx = ty = 0; });
   }
 
-  /* ---- magnetic buttons, tilting cards ---- */
-  if (hov) {
-    $$('.h-copy .btn, .stamp').forEach(function (b) {
-      b.classList.add('magnet');
-      b.addEventListener('pointermove', function (e) {
-        var r = b.getBoundingClientRect();
-        b.style.translate = ((e.clientX - r.left - r.width / 2) * 0.28).toFixed(1) + 'px ' + ((e.clientY - r.top - r.height / 2) * 0.34).toFixed(1) + 'px';
-      });
-      b.addEventListener('pointerleave', function () { b.style.translate = ''; });
+  /* ---- the journey: one pinned scene, p 0..1 ---- */
+  var jr = $('#journey'), pin = jr && $('.h-pin', jr), wave = jr && $('.h-wave', jr);
+  var steps = jr ? $$('.h-step', jr) : [], NS = steps.length, kindN = $('#kindN'), kindBar = $('#kindBar');
+  var far = jr ? $$('.lay.far .w-obj', jr) : [], near = jr ? $$('.lay.near .w-obj', jr) : [], gate = jr && $('.w-gate', jr);
+  var ACT = {};
+  if (jr) $$('.act', jr).forEach(function (a) { var c = a.className.split(' ').filter(function (x) { return /^a-/.test(x); })[0]; if (c) ACT[c.slice(2)] = a; });
+  var fill = null;
+  if (wave) {
+    fill = document.createElement('div'); fill.className = 'h-wavefill';
+    fill.style.cssText = 'position:absolute;left:0;top:0;right:0;height:130vh;background:linear-gradient(#577991 0,#6d8ea2 8vh,var(--paper) 46vh);z-index:5;will-change:transform;transform:translateY(200vh)';
+    wave.parentNode.appendChild(fill);
+  }
+  var PAN = 3.4;                               /* the camera travels PAN screen-widths, left to right */
+  function size(W, H) {                       /* world pieces are sized against the screen, any aspect ratio */
+    var base = Math.min(W, H * 1.7);
+    far.concat(near).forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * base).toFixed(0) + 'px'; });
+  }
+  function world(p, W, H) {
+    var cam = p * PAN * W, dg = (1 - sm(p / 0.2)) * H * 0.8, dc = -sm(p / 0.3) * H * 0.18;
+    far.forEach(function (o) {
+      var x = +o.getAttribute('data-x') * W - cam * 0.35, y = +o.getAttribute('data-y') * H + dc;
+      o.style.transform = 'translate(' + (x - o.offsetWidth / 2).toFixed(1) + 'px,' + (y - o.offsetHeight / 2).toFixed(1) + 'px)';
     });
-    $$('.rung').forEach(function (c) {
-      c.addEventListener('pointermove', function (e) {
-        var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        c.style.transform = 'perspective(900px) rotateY(' + (x * 7).toFixed(2) + 'deg) rotateX(' + (-y * 7).toFixed(2) + 'deg) translateY(-4px)';
-      });
-      c.addEventListener('pointerleave', function () { c.style.transform = ''; });
+    near.forEach(function (o) {
+      var x = +o.getAttribute('data-x') * W - cam, yb = +o.getAttribute('data-y') * H + dg;
+      o.style.transform = 'translate(' + (x - o.offsetWidth / 2).toFixed(1) + 'px,' + (yb - o.offsetHeight).toFixed(1) + 'px)';
     });
   }
-
-  /* ---- "bring your own": scroll flies each poster piece in, lets it hover, and flies it out ----
-     per piece: [x vw, y vh, rotate deg, scale] coming in, holding, and leaving */
-  var kinds = $('#kinds'), arts = $$('.h-art'), steps = $$('.h-step'), kindN = $('#kindN'), kindBar = $('#kindBar'), NS = steps.length;
-  var PATH = [                             /* head = which way the art points (deg, 0 = right); set = it turns to follow its path */
-    { a: [82, 78, 0, 0.7], b: [22, -8, 0, 1], c: [-72, -88, 0, 0.8], head: -122 },      /* plane: flies up-left, the way it points */
-    { a: [14, -95, 0, 0.8], b: [22, -12, 0, 1], c: [-85, -34, -10, 0.9] },              /* drone: drops in, slides away */
-    { a: [-95, -4, 8, 0.9], b: [20, -12, -8, 1], c: [100, -40, 9, 0.9] },               /* heli: nose right, flies through left to right */
-    { a: [-125, 16, 0, 1], b: [14, -8, -4, 1], c: [130, -56, -20, 1.06] },              /* jet: nose right, climbs out */
-    { a: [-70, 60, 10, 0.9], b: [14, -6, 0, 1], c: [14, -6, 0, 1] }                     /* jeep: crawls up from the left and stays */
+  function win(p, a, b) { return (p - a) / (b - a); }
+  /* each actor: its window in p, its path, and an optional rotation rule */
+  var J = [
+    { a: 'plane', w: [0.0, 0.2], kf: [[0, 0.86, 'B'], [0.5, 0.58, 0.42], [1, 0.22, 'T']] },
+    { a: 'prop', w: [0.02, 0.22], kf: [[0, 'L', 0.66], [0.3, 0.2, 0.64], [0.72, 0.22, 0.64], [1, 'L', 0.6]], rot: function (r, vx, vy, u) { return u * 4200; } },
+    { a: 'jet', w: [0.06, 0.26], kf: [[0, 'L', 0.86], [0.45, 0.48, 0.6], [1, 'R', 0.12]], rot: function (r) { return clamp(r, -30, 4); } },
+    { a: 'drone', w: [0.2, 0.42], kf: null, rot: function (r, vx) { return clamp(vx / 400, -1, 1) * 12; } },
+    { a: 'car', w: [0.38, 0.6], kf: [[0, 'L', 0.84], [1, 'R', 0.84]], rot: function () { return 0; } },
+    { a: 'wheel', w: [0.4, 0.6], kf: [[0, 'R', 0.88], [1, 'L', 0.88]], rot: function (r, vx, vy, u, pos) { return pos[0] / ((ACT.wheel.offsetWidth || 120) / 2) * D; } },
+    { a: 'jeep', w: [0.46, 0.68], kf: [[0, 'L', 0.88], [0.55, 0.48, 0.7], [1, 'R', 0.58]], rot: function (r) { return clamp(r, -14, 6); } },
+    { a: 'gear', w: [0.42, 0.6], kf: [[0, 0.78, 'T'], [0.3, 0.78, 0.3], [0.7, 0.78, 0.3], [1, 0.78, 'T']], rot: function (r, vx, vy, u) { return u * 720; } },
+    { a: 'shock', w: [0.44, 0.62], kf: [[0, 0.9, 'B'], [0.3, 0.9, 0.5], [0.7, 0.9, 0.5], [1, 0.9, 'B']], rot: function () { return 0; } },
+    { a: 'boat', w: [0.62, 0.84], kf: [[0, 'L', 0.86], [1, 'R', 0.84]], rot: function () { return 0; } },
+    { a: 'heli', w: [0.8, 0.98], kf: [[0, 'L', 0.42], [0.4, 0.5, 0.3], [0.62, 0.54, 0.28], [1, 'R', 0.1]], rot: function (r, vx) { return 4 + clamp(vx / 260, 0, 1) * 12; } }
   ];
-  var mix = function (p, q, t) { return p + (q - p) * t; }, io2 = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-  function kindsAt(p, now) {                 /* p: 0..1 through the section */
-    var f = clamp(p, 0, 0.9999) * NS, i = Math.floor(f), u = f - i;
+  function journey(p, W, H) {
+    world(p, W, H);
+    J.forEach(function (j) {
+      var el = ACT[j.a]; if (!el) return;
+      var u = win(p, j.w[0], j.w[1]);
+      if (u <= 0 || u >= 1) { show(el, 0); return; }
+      show(el, 1);
+      var kf = j.kf;
+      if (j.a === 'drone') {                /* the drone flies through the gate, wherever the gate is right now */
+        var g = gate.getBoundingClientRect(), pr = pin.getBoundingClientRect();
+        var gx = (g.left - pr.left + g.width / 2) / W, gy = (g.top - pr.top + g.height * 0.42) / H;
+        kf = [[0, 'R', 0.2], [0.4, gx + 0.16, gy - 0.04], [0.55, gx, gy], [0.7, gx - 0.16, gy - 0.02], [1, 'L', 0.22]];
+      }
+      var pos = fly(el, kf, u, W, H, j.rot);
+      if (j.a === 'boat' && ACT.bsplash) {  /* spray at the stern */
+        show(ACT.bsplash, 0.9);
+        ACT.bsplash.style.transform = 'translate(' + (pos.x - el.offsetWidth * 0.46).toFixed(1) + 'px,' + (pos.y + el.offsetHeight * 0.08).toFixed(1) + 'px) translate(-50%,-50%) scaleX(-1)';
+      }
+    });
+    if (ACT.bsplash && !(p > 0.62 && p < 0.84)) show(ACT.bsplash, 0);
+    /* text: each step fades in over the end of the one before (they overlap) */
+    var span = 1 / NS;
+    steps.forEach(function (st, k) {
+      var a = k * span - 0.03, b = (k + 1) * span + 0.03, last = k === NS - 1;
+      var o = sm(win(p, a, a + 0.06)) * (last ? 1 - sm(win(p, 0.9, 0.95)) : 1 - sm(win(p, b - 0.06, b)));
+      if (k === 0 && p <= 0.01) o = 1;
+      show(st, o);
+      st.style.transform = 'translateY(' + ((1 - o) * 30).toFixed(1) + 'px)';
+    });
+    if (kindN) kindN.textContent = ('0' + Math.min(NS, Math.floor(clamp(p, 0, 0.999) * NS) + 1)).slice(-2);
     if (kindBar) kindBar.style.scale = clamp(p, 0, 1).toFixed(4) + ' 1';
-    if (kindN) kindN.textContent = ('0' + (i + 1)).slice(-2);
-    for (var k = 0; k < NS; k++) {
-      var art = arts[k], st = steps[k];
-      if (k !== i) { art.style.opacity = 0; st.style.opacity = 0; st.style.pointerEvents = 'none'; continue; }
-      var P = PATH[k], last = k === NS - 1;
-      var tin = io2(clamp(u / 0.34, 0, 1)), tout = last ? 0 : io2(clamp((u - 0.7) / 0.3, 0, 1));
-      var from = tout > 0 ? P.b : P.a, to = tout > 0 ? P.c : P.b, t = tout > 0 ? tout : tin;
-      var x = mix(from[0], to[0], t), y = mix(from[1], to[1], t), r = mix(from[2], to[2], t), sc = mix(from[3], to[3], t);
-      if (P.head !== undefined) r = Math.atan2((to[1] - from[1]) * innerHeight, (to[0] - from[0]) * innerWidth) * 180 / Math.PI - P.head;
-      art.style.opacity = clamp(Math.min(u / 0.08, last ? 1 : (1 - u) / 0.06), 0, 1).toFixed(3);
-      art.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(2) + 'vw,' + y.toFixed(2) + 'vh) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
-      var a = k === 0 && p <= 0 ? 1 : ease(clamp((u - 0.06) / 0.2, 0, 1)), b = last ? 0 : clamp((u - 0.84) / 0.16, 0, 1), o = a * (1 - b);
-      st.style.opacity = o.toFixed(3);
-      st.style.transform = 'translateY(' + ((1 - a) * 60 - b * 60).toFixed(1) + 'px)';
-      st.style.pointerEvents = o > 0.5 ? 'auto' : 'none';
+    /* the splash: a wave rises and covers the scene, then the page carries on below it */
+    if (wave) {
+      var w = sm(win(p, 0.86, 1)), wh = wave.offsetHeight, top = H - w * (H + wh * 0.35);
+      wave.style.transform = 'translateY(' + (top - (H - wh)).toFixed(1) + 'px)';
+      fill.style.transform = 'translateY(' + (top + wh * 0.9).toFixed(1) + 'px)';
     }
   }
 
-  /* ---- scroll engine ---- */
+  /* ---- scroll-driven bits below ---- */
   function rest(el) { var y = 0, n = el; while (n) { y += n.offsetTop || 0; n = n.offsetParent; } return y - scrollY; }
   var scrubs = [];
   function scrub(el, fn) { if (el) scrubs.push([el, fn]); }
   var words = $$('.jointoday .w');
-  scrub(words[0], function (p, el) { var k = 1 - ease(clamp(p / 0.42, 0, 1)); el.style.translate = (-46 * k) + 'vw 0'; el.style.opacity = 1 - k; });
-  scrub(words[1], function (p, el) { var k = 1 - ease(clamp(p / 0.42, 0, 1)); el.style.translate = (46 * k) + 'vw 0'; el.style.opacity = 1 - k; });
-  scrub($('.stamp'), function (p, el) { var k = 1 - ease(clamp(p / 0.42, 0, 1)); el.style.rotate = (-200 * k) + 'deg'; el.style.scale = 1 - 0.6 * k; });
-  $$('.h-title').forEach(function (t) { scrub(t, function (p, el) { el.style.translate = ((0.5 - p) * 16).toFixed(2) + 'vw 0'; }); });
-  scrub($('.footart'), function (p, el) { var k = 1 - ease(clamp(p / 0.4, 0, 1)); el.style.translate = (-70 * k) + 'vw 0'; el.style.rotate = (-6 * Math.sin(k * Math.PI)) + 'deg'; });
+  scrub(words[0], function (p, el) { var k = 1 - ease(p / 0.42); el.style.translate = (-46 * k) + 'vw 0'; el.style.opacity = 1 - k; });
+  scrub(words[1], function (p, el) { var k = 1 - ease(p / 0.42); el.style.translate = (46 * k) + 'vw 0'; el.style.opacity = 1 - k; });
+  scrub($('.stamp'), function (p, el) { var k = 1 - ease(p / 0.42); el.style.rotate = (-200 * k) + 'deg'; el.style.scale = 1 - 0.6 * k; });
+  scrub($('.footart'), function (p, el) { var k = 1 - ease(p / 0.4); el.style.translate = (-70 * k) + 'vw 0'; });
   var gears = $$('.rung .gear svg');
 
-  var raf = 0, last = scrollY, vel = 0, tkx = 0;
-  function frame() {
+  var lastW = 0, lastH = 0, raf = 0;
+  function frame(now) {
     var vh = innerHeight, y = scrollY, max = Math.max(1, root.scrollHeight - vh);
-    vel += ((y - last) - vel) * 0.2; last = y;
     bar.style.scale = (y / max).toFixed(4) + ' 1';
-    px += (tx - px) * 0.08; py += (ty - py) * 0.08;
-    if (hero) {                              /* the hero pieces drift with the mouse and scatter as you leave */
-      var hp = clamp(y / Math.max(1, hero.offsetHeight), 0, 1);
-      drift.forEach(function (h, n) {
-        h[0].style.translate = (px * h[1]).toFixed(2) + 'px ' + (py * h[1]).toFixed(2) + 'px';
-      });
-      if (logo) { logo.style.scale = (1 - hp * 0.12).toFixed(4); logo.style.rotate = (-hp * 10).toFixed(2) + 'deg'; }
+    if (hero && hero.getBoundingClientRect().bottom > 0) heroFrame(now);
+    if (jr) {
+      var W = pin.offsetWidth, H = pin.offsetHeight;
+      if (W !== lastW || H !== lastH) { size(W, H); lastW = W; lastH = H; }
+      var top = rest(jr);
+      if (top < vh && top + jr.offsetHeight > 0) journey(clamp(-top / Math.max(1, jr.offsetHeight - vh), 0, 1), W, H);
     }
-    flights(performance.now());
-    if (kinds) kindsAt(-rest(kinds) / Math.max(1, kinds.offsetHeight - vh), performance.now());
     scrubs.forEach(function (s) {
       var t = rest(s[0]), own = s[0].offsetHeight;
       if (t > vh + 300 || t + own < -300) return;
       s[1](clamp((vh - t) / (vh + own), 0, 1), s[0]);
     });
     gears.forEach(function (g, i) { g.style.rotate = ((i % 2 ? -1 : 1) * y * 0.22) + 'deg'; });
-    tkx -= 0.5 + Math.abs(vel) * 0.35;
-    if (tk) { var w = tk.scrollWidth / 4; if (-tkx > w) tkx += w; tk.style.translate = tkx.toFixed(1) + 'px 0'; tk.style.transform = 'skewX(' + clamp(-vel * 0.5, -14, 14).toFixed(2) + 'deg)'; }
-    raf = requestAnimationFrame(frame);     /* the ticker keeps drifting, so this runs while the tab is visible */
+    raf = requestAnimationFrame(frame);
   }
-  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick(); });
-  kick();
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) raf = requestAnimationFrame(frame); });
+  raf = requestAnimationFrame(frame);
+  /* testing hooks: jump to a moment of the hero cycle, or a point in the journey */
+  window.__rcHero = function (sec) { T0 = performance.now() - sec * 1000; heroFrame(performance.now()); };
+  window.__rcJourney = function (p) { size(pin.offsetWidth, pin.offsetHeight); journey(p, pin.offsetWidth, pin.offsetHeight); };
 
   /* ---- reveals: each block plays once as it comes into view ---- */
   var plays = [];
@@ -247,11 +287,11 @@
   });
   $$('.h-list li').forEach(function (li) {
     reveal(li, function () { li.style.opacity = 0; },
-      function () { animate(li, { opacity: [0, 1], translateX: [-60, 0], duration: 800, ease: 'outExpo' }); animate($('i', li), { scale: [0.3, 1], duration: 900, ease: SPRING }); });
+      function () { animate(li, { opacity: [0, 1], translateX: [-60, 0], duration: 800, ease: 'outExpo' }); });
   });
-  $$('.h-tile, #you').forEach(function (c, i) {
+  $$('#you, .h-form').forEach(function (c) {
     reveal(c, function () { c.style.opacity = 0; },
-      function () { animate(c, { opacity: [0, 1], translateY: [70, 0], duration: 1000, delay: (i % 2) * 120, ease: 'outExpo', onComplete: function () { c.style.transform = ''; } }); });
+      function () { animate(c, { opacity: [0, 1], translateY: [70, 0], duration: 1000, ease: 'outExpo', onComplete: function () { c.style.transform = ''; } }); });
   });
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
@@ -259,7 +299,7 @@
       io.unobserve(e.target);
       plays.forEach(function (p) { if (p[0] === e.target) p[1](); });
     });
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
   plays.forEach(function (p) { io.observe(p[0]); });
 
   /* ---- leaving the page: the curtain comes back up, then we go ---- */
