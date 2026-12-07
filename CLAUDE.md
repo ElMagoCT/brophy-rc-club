@@ -54,7 +54,9 @@ sessions); `remote/` redirects there. `design/build_car_page.py` built car/ from
   eleven_v4. Pipeline: `tools/align.py`, `tools/timing.py . 0.4 1.8 "RC cars"`,
   `tools/render.js film.html light out/... vo/take.mp3 0.4`.
 - Every quiz question is answered in the video: change the script and the quiz together.
-- The quiz opens after 90 % of the video (localStorage `rc.watched.v1`) or "Already watched it?".
+- The quiz is its own page, `level-1/quiz/` (the Driver Path page links to it). It opens after 90 % of
+  the video (localStorage `rc.watched.v1`, set on the Driver Path page) or "Already watched it?".
+- Nav: "Home" and "Driver Path" (= `level-1/`, the video + quiz that earn Level 1). Ranks stay Level 1/2/3.
 
 ## Local testing
 - Serve the folder (launch.json `rc-club-site`, 127.0.0.1:5194). On localhost the FPV

@@ -30,8 +30,8 @@
   bar.innerHTML =
     '<nav class="sitenav" aria-label="Site">' +
       '<a class="mark" href="' + BASE + '"><img src="' + BASE + 'img/mark.svg" alt=""><span>Brophy RC</span></a>' +
-      link('', 'home', 'Levels') +
-      link('level-1/', 'l1', 'Level 1') +
+      link('', 'home', 'Home') +
+      link('level-1/', 'l1', 'Driver Path') +
       link('car/', 'car', 'The car') +
       link('skills/', 'skills', 'Other skills') +
       /* only Level 3s see it (and the page itself says so to anyone else) */
@@ -95,7 +95,7 @@
   function drawPanel() {
     var m = RC.me();
     if (!m) { close(); return; }
-    var next = m.level === 0 ? '<a class="mgo" href="' + BASE + 'level-1/">Start Level 1 &rarr;</a>'
+    var next = m.level === 0 ? '<a class="mgo" href="' + BASE + 'level-1/">Start the Driver Path &rarr;</a>'
       : m.level === 1 ? '<div class="mhint">You drive at 70%, set by a Level 3. Next: show a Level 3 you can drive, and do a build session (a repair or rebuild). That&rsquo;s Level 2.</div>'
       : m.level === 2 ? '<div class="mhint">You set your own speed. Next: drive in two races. A Level 3 ticks each one; two makes you Level 3.</div>'
       : '<a class="mgo" href="' + BASE + 'mentors/">Check people off &rarr;</a>';

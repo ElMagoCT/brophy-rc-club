@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Level 1 · Brophy RC</title>
-<meta name="description" content="Brophy RC Level 1: the how-to video and the quiz.">
+<title>Driver Path · Brophy RC</title>
+<meta name="description" content="Brophy RC Driver Path: the how-to video and the quiz that make you Level 1.">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#efe8dc">
 <meta name="robots" content="noindex, nofollow">
@@ -22,10 +22,10 @@
   <header class="title">
     <div class="dots"></div>
     <div>
-      <h1>Level <span class="a">1</span></h1>
+      <h1>Driver <span class="a">Path</span></h1>
       <div class="sub">Video + quiz &middot; about 10 minutes</div>
-      <p>Watch how the car works and how to drive it, then pass the quiz (8 of 10). Then you drive,
-        limited to 70% power, with a Level 3 setting your speed.</p>
+      <p>Watch how the car works and how to drive it, then pass the quiz (8 of 10). That makes you <b>Level 1</b>:
+        you drive, limited to 70% power, with a Level 3 setting your speed.</p>
       <div class="acts" style="margin-top:14px"><a class="btn" href="../car/">How the car works</a></div>
     </div>
     <img class="art" src="../img/art/plane.webp" alt="" width="310" height="495" style="width:min(170px,26vw)">
@@ -39,17 +39,12 @@
   <div class="card" id="quizCard">
     <h2><span class="n">2</span> Quiz</h2>
     <div id="done" class="qres pass" hidden></div>
-    <p class="note gate" id="gate" hidden>The quiz opens when you've watched the video to the end.
-      <button type="button" class="mlink" id="skip">Already watched it?</button></p>
-    <form id="quiz" novalidate></form>
-    <div class="acts" style="margin-top:12px">
-      <button class="btn primary" id="submit" type="submit" form="quiz">Check my answers</button>
-    </div>
-    <div class="msg" id="qmsg" role="status" aria-live="polite"></div>
-    <div id="qres" class="qres" hidden></div>
+    <p>Ten questions, all answered in the video. Get 8 right and you're <b>Level 1</b>.</p>
+    <p class="note gate" id="gate" hidden>The quiz opens when you've watched the video to the end.</p>
+    <div class="acts" style="margin-top:12px"><a class="btn primary" href="quiz/">Take the quiz &rarr;</a></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="drive">
     <h2><span class="n">3</span> Drive</h2>
     <p>Passed? Find a <b>Level 3</b>. On Level 1 you're <b>limited to 70% power</b>: the Level 3 sets your car's speed
       (the remote's 70% / 100% switch) and you leave every switch and trim alone. Drive only in the area they set up.</p>
@@ -65,81 +60,28 @@
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
 <script src="../js/rc.js"></script>
 <script src="../js/videos.js"></script>
-<script src="../js/quiz.js"></script>
 <script>
 (function () {
-  var KEY = 'rc.watched.v1', form = document.getElementById('quiz'), esc = RC.esc;
+  var KEY = 'rc.watched.v1';
   GS_VIDEOS.mount(document);
   var hasVideo = GS_VIDEOS.ready('rc-driving');
   function watched() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
-  function unlock() {
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
-    lockUI();
+  function draw() {
+    var m = RC.me(), box = document.getElementById('done');
+    var l1 = m && RC.board && (RC.board.drivers || []).filter(function (d) { return d.slug === m.slug; })[0];
+    box.hidden = !(m && m.level);
+    if (!box.hidden) box.innerHTML = '<b>Level 1 done.</b> ' + (l1 && l1.l1 && l1.l1.score ? 'You passed with ' + l1.l1.score + ' of 10.' : '');
+    document.getElementById('gate').hidden = !(hasVideo && !watched() && !(m && m.level));
   }
-  function lockUI() {
-    var lock = hasVideo && !watched() && !(RC.me() && RC.me().level);
-    document.getElementById('gate').hidden = !lock;
-    form.classList.toggle('locked', lock);
-    document.getElementById('submit').disabled = lock;
-  }
+  function unlock() { if (watched()) return; try { localStorage.setItem(KEY, '1'); } catch (e) {} draw(); }
   /* the video reached 90 % (media events do not bubble: listen while capturing) */
   document.addEventListener('timeupdate', function (e) {
     var v = e.target;
-    if (v && v.duration && v.currentTime / v.duration > 0.9 && !watched()) unlock();
+    if (v && v.duration && v.currentTime / v.duration > 0.9) unlock();
   }, true);
-  document.addEventListener('ended', function () { if (!watched()) unlock(); }, true);
-  document.getElementById('skip').onclick = unlock;
-
-  RC_QUIZ.forEach(function (q, i) {
-    var d = document.createElement('fieldset');
-    d.className = 'q'; d.id = 'f-' + q.id;
-    d.style.border = '0'; d.style.margin = '0';
-    d.innerHTML = '<legend class="qt"><span class="num">' + (i + 1) + '</span>' + esc(q.q) + '</legend>' +
-      q.a.map(function (a, k) {
-        return '<label><input type="radio" name="' + q.id + '" value="' + k + '"> <span>' + esc(a) + '</span></label>';
-      }).join('');
-    form.appendChild(d);
-  });
-
-  function drawDone() {
-    var m = RC.me(), box = document.getElementById('done');
-    var l1 = m && RC.board && (RC.board.drivers || []).filter(function (d) { return d.slug === m.slug; })[0];
-    if (m && m.level) {
-      box.hidden = false;
-      box.innerHTML = '<b>Level 1 done.</b> ' + (l1 && l1.l1 && l1.l1.score ? 'You passed with ' + l1.l1.score + ' of 10. ' : '') +
-        'You can take the quiz again to practise; your level stays.';
-    } else box.hidden = true;
-    lockUI();
-  }
-  document.addEventListener('rc:board', drawDone);
-  drawDone();
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var answers = {}, missing = 0, msg = document.getElementById('qmsg'), res = document.getElementById('qres');
-    RC_QUIZ.forEach(function (q) {
-      var c = form.querySelector('input[name="' + q.id + '"]:checked');
-      if (c) answers[q.id] = +c.value; else missing++;
-      document.getElementById('f-' + q.id).classList.remove('miss');
-    });
-    res.hidden = true;
-    if (missing) { msg.className = 'msg bad'; msg.textContent = 'Answer all ' + RC_QUIZ.length + ' questions (' + missing + ' to go).'; return; }
-    msg.className = 'msg'; msg.textContent = RC.me() ? 'Checking...' : 'Sign in to save your result...';
-    var b = document.getElementById('submit'); b.disabled = true;
-    RC.post({ op: 'quiz', answers: answers }).then(function (j) {
-      msg.textContent = '';
-      if (!j || !j.ok) { msg.className = 'msg bad'; msg.textContent = (j && j.error) || 'That did not go through. Try again.'; return; }
-      (j.wrong || []).forEach(function (id) { var f = document.getElementById('f-' + id); if (f) f.classList.add('miss'); });
-      res.hidden = false;
-      res.className = 'qres ' + (j.pass ? 'pass' : 'fail');
-      res.innerHTML = j.pass
-        ? '<b>Passed: ' + j.right + ' of ' + j.of + '.</b> You\'re Level 1. Find a Level 3 to set your car to 70%, and drive.'
-        : '<b>' + j.right + ' of ' + j.of + '.</b> You need ' + (RC.board && RC.board.pass || 8) + '. The ones to look at again are marked; the video covers every one.';
-      if (j.pass) RC.load();
-    }, function (err) {
-      msg.className = 'msg bad'; msg.textContent = (err && err.message) || 'Could not reach the club server. Try again in a minute.';
-    }).then(function () { b.disabled = false; lockUI(); });
-  });
+  document.addEventListener('ended', unlock, true);
+  document.addEventListener('rc:board', draw);
+  draw();
 })();
 </script>
 </body>

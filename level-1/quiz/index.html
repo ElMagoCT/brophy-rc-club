@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz · Driver Path · Brophy RC</title>
+<meta name="description" content="Brophy RC Driver Path quiz: 10 questions on the how-to video, 8 to pass and you're Level 1.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe8dc">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/rc.css">
+<link rel="stylesheet" href="../../css/signin.css">
+</head>
+<body>
+<div id="paper-bg" aria-hidden="true"><div class="vignette"></div></div>
+<div class="wrap">
+
+  <header class="title">
+    <div class="dots"></div>
+    <div>
+      <h1>The <span class="a">Quiz</span></h1>
+      <div class="sub">Driver Path &middot; 10 questions &middot; 8 to pass</div>
+      <p>Every question is answered in the video. Get 8 of 10 right and you're <b>Level 1</b>. Sign in first so
+        your result saves.</p>
+      <div class="acts" style="margin-top:14px"><a class="btn" href="../">&larr; Back to the video</a></div>
+    </div>
+    <img class="art" src="../../img/art/plane.webp" alt="" width="310" height="495" style="width:min(170px,26vw)">
+  </header>
+
+  <div class="card" id="quizCard">
+    <h2>Questions</h2>
+    <div id="done" class="qres pass" hidden></div>
+    <p class="note gate" id="gate" hidden>The quiz opens when you've watched <a href="../">the video</a> to the end.
+      <button type="button" class="mlink" id="skip">Already watched it?</button></p>
+    <form id="quiz" novalidate></form>
+    <div class="acts" style="margin-top:12px">
+      <button class="btn primary" id="submit" type="submit" form="quiz">Check my answers</button>
+    </div>
+    <div class="msg" id="qmsg" role="status" aria-live="polite"></div>
+    <div id="qres" class="qres" hidden></div>
+  </div>
+
+  <footer>
+    <span>Questions: ask a Level 3.</span>
+  </footer>
+</div>
+<!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
+<script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
+<script src="../../js/rc.js"></script>
+<script src="../../js/videos.js"></script>
+<script src="../../js/quiz.js"></script>
+<script>
+(function () {
+  var KEY = 'rc.watched.v1', form = document.getElementById('quiz'), esc = RC.esc;
+  var hasVideo = GS_VIDEOS.ready('rc-driving');
+  function watched() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function lockUI() {
+    var lock = hasVideo && !watched() && !(RC.me() && RC.me().level);
+    document.getElementById('gate').hidden = !lock;
+    form.classList.toggle('locked', lock);
+    document.getElementById('submit').disabled = lock;
+  }
+  document.getElementById('skip').onclick = function () {
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    lockUI();
+  };
+
+  RC_QUIZ.forEach(function (q, i) {
+    var d = document.createElement('fieldset');
+    d.className = 'q'; d.id = 'f-' + q.id;
+    d.style.border = '0'; d.style.margin = '0';
+    d.innerHTML = '<legend class="qt"><span class="num">' + (i + 1) + '</span>' + esc(q.q) + '</legend>' +
+      q.a.map(function (a, k) {
+        return '<label><input type="radio" name="' + q.id + '" value="' + k + '"> <span>' + esc(a) + '</span></label>';
+      }).join('');
+    form.appendChild(d);
+  });
+
+  function drawDone() {
+    var m = RC.me(), box = document.getElementById('done');
+    var l1 = m && RC.board && (RC.board.drivers || []).filter(function (d) { return d.slug === m.slug; })[0];
+    if (m && m.level) {
+      box.hidden = false;
+      box.innerHTML = '<b>Level 1 done.</b> ' + (l1 && l1.l1 && l1.l1.score ? 'You passed with ' + l1.l1.score + ' of 10. ' : '') +
+        'You can take the quiz again to practise; your level stays.';
+    } else box.hidden = true;
+    lockUI();
+  }
+  document.addEventListener('rc:board', drawDone);
+  drawDone();
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var answers = {}, missing = 0, msg = document.getElementById('qmsg'), res = document.getElementById('qres');
+    RC_QUIZ.forEach(function (q) {
+      var c = form.querySelector('input[name="' + q.id + '"]:checked');
+      if (c) answers[q.id] = +c.value; else missing++;
+      document.getElementById('f-' + q.id).classList.remove('miss');
+    });
+    res.hidden = true;
+    if (missing) { msg.className = 'msg bad'; msg.textContent = 'Answer all ' + RC_QUIZ.length + ' questions (' + missing + ' to go).'; return; }
+    msg.className = 'msg'; msg.textContent = RC.me() ? 'Checking...' : 'Sign in to save your result...';
+    var b = document.getElementById('submit'); b.disabled = true;
+    RC.post({ op: 'quiz', answers: answers }).then(function (j) {
+      msg.textContent = '';
+      if (!j || !j.ok) { msg.className = 'msg bad'; msg.textContent = (j && j.error) || 'That did not go through. Try again.'; return; }
+      (j.wrong || []).forEach(function (id) { var f = document.getElementById('f-' + id); if (f) f.classList.add('miss'); });
+      res.hidden = false;
+      res.className = 'qres ' + (j.pass ? 'pass' : 'fail');
+      res.innerHTML = j.pass
+        ? '<b>Passed: ' + j.right + ' of ' + j.of + '.</b> You\'re Level 1. Find a Level 3 to set your car to 70%, and drive. ' +
+          '<a href="../#drive">What\'s next &rarr;</a>'
+        : '<b>' + j.right + ' of ' + j.of + '.</b> You need ' + (RC.board && RC.board.pass || 8) + '. The ones to look at again are marked; ' +
+          '<a href="../">the video</a> covers every one.';
+      res.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (j.pass) RC.load();
+    }, function (err) {
+      msg.className = 'msg bad'; msg.textContent = (err && err.message) || 'Could not reach the club server. Try again in a minute.';
+    }).then(function () { b.disabled = false; lockUI(); });
+  });
+})();
+</script>
+</body>
+</html>
