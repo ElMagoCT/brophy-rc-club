@@ -43,6 +43,15 @@ The watercolour pieces in `img/art/` were cut from the poster by `design/extract
 found on this PC; swap one in if Micah has it). `img/mark.svg` = steering wheel on a red gear (favicon
 and site bar). New pages: copy the head from `design/head.txt`.
 
+## Home page motion (2026-12-06)
+Micah asked for a dynamic home page in the style of animejs.com / motion.dev. `js/home.js` + anime.js
+4.0.2 (jsdelivr, global `anime`): curtain + hero intro timeline, split-letter headings, ticker, scroll-scrubbed
+"DRIVE [start] TODAY", gears that turn with the scroll, art that flies/drives in, magnetic buttons, curtain on
+leaving. It is extra: no anime.js = the static page. It follows the device's reduce-motion setting unless the
+visitor uses the footer "Motion" switch (localStorage `rc.motion`) or `?motion=1`. Micah's own PC has Windows
+animations off, so test with `?motion=1`. Scroll/pointer effects use the CSS `translate`/`rotate`/`scale`
+properties so they don't fight anime's `transform`.
+
 ## The car
 Jyscend 1/14 brushless 4x4 truggy (Amazon B0FKG62FT2): 3S LiPo, rated ~50 mph, splash-resistant,
 2.4 GHz pistol-grip remote with ST/TH trims, a 70%/100% throttle switch and a light button.

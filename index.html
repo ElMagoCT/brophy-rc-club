@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/rc.css">
+<link rel="stylesheet" href="css/rc.css?v=4">
 <link rel="stylesheet" href="css/signin.css">
 </head>
 <body>
@@ -37,6 +37,8 @@
       </div>
     </div>
   </section>
+
+  <div class="ticker" aria-hidden="true"><div class="tk"><span>Watch</span><i></i><span>Quiz</span><i></i><span>Drive</span><i></i><span>Build</span><i></i><span>Race</span><i></i></div></div>
 
   <div class="jointoday" aria-label="Drive today: start the Driver Path">
     <span class="w" aria-hidden="true">Drive</span>
@@ -112,6 +114,8 @@
 <!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
 <script src="js/rc.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@4.0.2/lib/anime.iife.min.js"></script>
+<script src="js/home.js"></script>
 <script>
 (function () {
   function draw() {
