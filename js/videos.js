@@ -52,6 +52,12 @@
    =========================================================================== */
 (function(){
   var V = {
+    /* Other RC skills (2026-12-06): general RC how-tos on skills/, not part of the levels */
+    'rc-skill-drones': { src:'media/rc-skill-drones.mp4', poster:'media/rc-skill-drones.jpg', srcLight:'media/rc-skill-drones.mp4', posterLight:'media/rc-skill-drones.jpg', captions:'media/rc-skill-drones.vtt', len:'2:43', title:'How to fly a drone' },
+    'rc-skill-planes': { src:'media/rc-skill-planes.mp4', poster:'media/rc-skill-planes.jpg', srcLight:'media/rc-skill-planes.mp4', posterLight:'media/rc-skill-planes.jpg', captions:'media/rc-skill-planes.vtt', len:'2:46', title:'How to fly an RC plane' },
+    'rc-skill-helicopters': { src:'media/rc-skill-helicopters.mp4', poster:'media/rc-skill-helicopters.jpg', srcLight:'media/rc-skill-helicopters.mp4', posterLight:'media/rc-skill-helicopters.jpg', captions:'media/rc-skill-helicopters.vtt', len:'2:18', title:'How to fly an RC helicopter' },
+    'rc-skill-boats': { src:'media/rc-skill-boats.mp4', poster:'media/rc-skill-boats.jpg', srcLight:'media/rc-skill-boats.mp4', posterLight:'media/rc-skill-boats.jpg', captions:'media/rc-skill-boats.vtt', len:'2:02', title:'How to drive an RC boat' },
+    'rc-skill-crawling': { src:'media/rc-skill-crawling.mp4', poster:'media/rc-skill-crawling.jpg', srcLight:'media/rc-skill-crawling.mp4', posterLight:'media/rc-skill-crawling.jpg', captions:'media/rc-skill-crawling.vtt', len:'2:12', title:'How to rock crawl' },
     /* Brophy RC (2026-12-04): the Level 1 how-to, made like the FPV ground-school remakes */
     'rc-driving': { src:'media/rc-driving.mp4', poster:'media/rc-driving.jpg', srcLight:'media/rc-driving.mp4', posterLight:'media/rc-driving.jpg', captions:'media/rc-driving.vtt', len:'1:50', title:'How to drive the club RC cars' }
   };

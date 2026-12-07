@@ -20,7 +20,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   var path = location.pathname;
-  var page = /\/level-1\//.test(path) ? 'l1' : /\/(car|remote)\//.test(path) ? 'car' : /\/mentors\//.test(path) ? 'mentors' : 'home';
+  var page = /\/level-1\//.test(path) ? 'l1' : /\/(car|remote)\//.test(path) ? 'car' : /\/mentors\//.test(path) ? 'mentors' : /\/skills\//.test(path) ? 'skills' : 'home';
 
   var bar = document.createElement('header');
   bar.className = 'sitebar';
@@ -33,6 +33,7 @@
       link('', 'home', 'Levels') +
       link('level-1/', 'l1', 'Level 1') +
       link('car/', 'car', 'The car') +
+      link('skills/', 'skills', 'Other skills') +
       /* only Level 3s see it (and the page itself says so to anyone else) */
       link('mentors/', 'mentors', 'Check-offs', ' id="rcMentors" hidden') +
     '</nav>' +
