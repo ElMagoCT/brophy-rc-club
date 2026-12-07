@@ -269,3 +269,13 @@ a.how:hover{text-decoration:underline}
 .motion .rung .gear svg{transition:scale .5s cubic-bezier(.2,1.7,.4,1)}
 .motion .rung:hover .gear svg{scale:1.14}
 html.motion{overflow-x:clip}
+
+/* quiz: one question at a time */
+form.one .q{display:none}
+form.one .q.cur{display:block;animation:qin .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes qin{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.qprog{height:5px;background:var(--line-hard);border-radius:3px;overflow:hidden;margin:2px 0 8px}
+.qprog i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.qcount{font-family:var(--font-display);font-weight:600;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+form.one .q.cur label{font-size:17px;padding-top:9px;padding-bottom:9px}
+.btn[hidden]{display:none!important}

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/rc.css">
+<link rel="stylesheet" href="../../css/rc.css?v=6">
 <link rel="stylesheet" href="../../css/signin.css">
 </head>
 <body>
@@ -36,9 +36,13 @@
     <div id="done" class="qres pass" hidden></div>
     <p class="note gate" id="gate" hidden>The quiz opens when you've watched <a href="../">the video</a> to the end.
       <button type="button" class="mlink" id="skip">Already watched it?</button></p>
-    <form id="quiz" novalidate></form>
+    <div class="qprog" id="qprog" aria-hidden="true"><i></i></div>
+    <div class="qcount" id="qcount"></div>
+    <form id="quiz" class="one" novalidate></form>
     <div class="acts" style="margin-top:12px">
-      <button class="btn primary" id="submit" type="submit" form="quiz">Check my answers</button>
+      <button class="btn" id="back" type="button">&larr; Back</button>
+      <button class="btn primary" id="next" type="button">Next &rarr;</button>
+      <button class="btn primary" id="submit" type="submit" form="quiz" hidden>Check my answers</button>
     </div>
     <div class="msg" id="qmsg" role="status" aria-live="polite"></div>
     <div id="qres" class="qres" hidden></div>
@@ -80,6 +84,28 @@
     form.appendChild(d);
   });
 
+  /* one question at a time */
+  var cur = 0, N = RC_QUIZ.length, qs = [].slice.call(form.querySelectorAll('.q'));
+  function picked(i) { return !!form.querySelector('input[name="' + RC_QUIZ[i].id + '"]:checked'); }
+  function show(i) {
+    cur = Math.max(0, Math.min(N - 1, i));
+    qs.forEach(function (f, k) { f.classList.toggle('cur', k === cur); });
+    document.getElementById('qcount').textContent = 'Question ' + (cur + 1) + ' of ' + N;
+    document.querySelector('#qprog i').style.width = ((cur + 1) / N * 100) + '%';
+    document.getElementById('back').disabled = cur === 0;
+    document.getElementById('next').hidden = cur === N - 1;
+    document.getElementById('next').disabled = !picked(cur);
+    document.getElementById('submit').hidden = cur !== N - 1;
+  }
+  document.getElementById('back').onclick = function () { show(cur - 1); };
+  document.getElementById('next').onclick = function () { if (picked(cur)) show(cur + 1); };
+  form.addEventListener('change', function () {
+    document.getElementById('next').disabled = !picked(cur);
+    var at = cur;                       /* picking an answer moves on by itself after a beat */
+    if (at < N - 1) setTimeout(function () { if (cur === at && picked(at)) show(at + 1); }, 380);
+  });
+  show(0);
+
   function drawDone() {
     var m = RC.me(), box = document.getElementById('done');
     var l1 = m && RC.board && (RC.board.drivers || []).filter(function (d) { return d.slug === m.slug; })[0];
@@ -90,6 +116,9 @@
     } else box.hidden = true;
     lockUI();
   }
+  document.getElementById('qres').addEventListener('click', function (e) {
+    var b = e.target.closest('.qjump'); if (b) { show(+b.getAttribute('data-i')); form.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  });
   document.addEventListener('rc:board', drawDone);
   drawDone();
 
@@ -102,7 +131,11 @@
       document.getElementById('f-' + q.id).classList.remove('miss');
     });
     res.hidden = true;
-    if (missing) { msg.className = 'msg bad'; msg.textContent = 'Answer all ' + RC_QUIZ.length + ' questions (' + missing + ' to go).'; return; }
+    if (missing) {
+      msg.className = 'msg bad'; msg.textContent = 'Answer all ' + RC_QUIZ.length + ' questions (' + missing + ' to go).';
+      for (var i = 0; i < N; i++) if (!picked(i)) { show(i); break; }
+      return;
+    }
     msg.className = 'msg'; msg.textContent = RC.me() ? 'Checking...' : 'Sign in to save your result...';
     var b = document.getElementById('submit'); b.disabled = true;
     RC.post({ op: 'quiz', answers: answers }).then(function (j) {
@@ -114,8 +147,12 @@
       res.innerHTML = j.pass
         ? '<b>Passed: ' + j.right + ' of ' + j.of + '.</b> You\'re Level 1. Find a Level 3 to set your car to 70%, and drive. ' +
           '<a href="../#drive">What\'s next &rarr;</a>'
-        : '<b>' + j.right + ' of ' + j.of + '.</b> You need ' + (RC.board && RC.board.pass || 8) + '. The ones to look at again are marked; ' +
-          '<a href="../">the video</a> covers every one.';
+        : '<b>' + j.right + ' of ' + j.of + '.</b> You need ' + (RC.board && RC.board.pass || 8) + '. Look again at ' +
+          (j.wrong || []).map(function (id) {
+            var k = RC_QUIZ.map(function (q) { return q.id; }).indexOf(id);
+            return '<button type="button" class="mlink qjump" data-i="' + k + '">question ' + (k + 1) + '</button>';
+          }).join(', ') + '. <a href="../">The video</a> covers every one.';
+      if (!j.pass && j.wrong && j.wrong.length) show(RC_QUIZ.map(function (q) { return q.id; }).indexOf(j.wrong[0]));
       res.scrollIntoView({ block: 'center', behavior: 'smooth' });
       if (j.pass) RC.load();
     }, function (err) {
