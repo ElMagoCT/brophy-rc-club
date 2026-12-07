@@ -57,7 +57,7 @@
         <div class="k">Level 1</div>
         <div class="n">Driver Path: video + quiz</div>
         <p>Watch how the car works and how to drive it, then pass the quiz: 8 of 10.</p>
-        <p>Then you drive, <b>limited to 70% power</b>. A Level 3 sets your speed, and you leave the remote's switches alone.</p>
+        <p>Then you drive, <b>limited to 70% power</b>. A Level 3 sets your speed, and you leave the remote's switches alone. <b>You can race</b> at Level 1 too.</p>
         <a class="how" href="level-1/">Start &rarr;</a>
       </div>
       <div class="rung" data-l="2">
@@ -65,19 +65,19 @@
         <div class="k">Level 2</div>
         <div class="n">Your own speed</div>
         <ul>
-          <li><b>Prove you can drive:</b> smooth, in the area, stopping for people, with a Level 3 watching.</li>
+          <li><b>Show skill and responsibility:</b> place well in a race, or just drive well and look after the cars and the people around you.</li>
           <li><b>Do a build session:</b> a repair or a rebuild on one of the club's cars.</li>
         </ul>
-        <p>A Level 3 checks off both. Then you <b>set your own speed</b>.</p>
+        <p>A Level 3 checks off both. Then you <b>set your own speed</b>. Most drivers stay at Level 2, and that's fine.</p>
         <div class="how">A Level 3 checks you off</div>
       </div>
       <div class="rung mentor" data-l="mentor">
         <div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>3</b></div>
         <div class="k">Level 3</div>
         <div class="n">Help run the club</div>
-        <p>Drive in two races; a Level 3 ticks each one.</p>
-        <p>Level 3s <b>help others through the levels</b>: they set Level 1 speeds, check people off and <b>help manage the club</b>. Micah T. and Ben H. start here.</p>
-        <div class="how">Two races</div>
+        <p>There's no checklist for this one. Level 3 is for people who show <b>particular passion and skill</b>, put <b>time</b> into the club and are <b>willing to share resources</b>.</p>
+        <p>It comes with some responsibility: Level 3s <b>help others through the levels</b>, set Level 1 speeds, check people off and <b>help manage the club</b>. There are only a few. Micah T. and Ben H. start here.</p>
+        <div class="how">Picked by the Level 3s</div>
       </div>
     </div>
   </div>
@@ -131,8 +131,8 @@
     }
     box.className = '';
     var next = lv === 0 ? 'Next: <a href="level-1/">watch the video and take the quiz</a>.'
-      : lv === 1 ? 'You can drive at 70% power; a Level 3 sets your speed. Next: show a Level 3 you can drive, and do a build session (a repair or rebuild). That\'s Level 2.'
-      : lv === 2 ? 'You set your own speed. Next: drive in two races; a Level 3 ticks each one.'
+      : lv === 1 ? 'You can drive at 70% power (a Level 3 sets your speed), and you can race. Next: show skill and responsibility (placing well in a race counts) and do a build session (a repair or rebuild). That\'s Level 2.'
+      : lv === 2 ? 'You set your own speed. Level 3 has no checklist: it\'s for people who show particular passion and skill, put time into the club and are willing to share resources. The Level 3s pick.'
       : 'You help people through the levels and check them off on the <a href="mentors/">Check-offs</a> page.';
     box.innerHTML = '<div class="status"><b>' + esc(m.name) + '</b>' + RC.chip(lv) + '</div><p class="muted" style="margin:10px 0 0">' + next + '</p>';
   }

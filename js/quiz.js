@@ -23,5 +23,5 @@ window.RC_QUIZ = [
   { id: 'q9', q: 'A LiPo battery looks puffy or swollen. You...',
     a: ['Use it, but gently', "Don't use or charge it: give it to a Level 3", 'Press it flat and plug it in'] },
   { id: 'q10', q: 'To finish Level 2 you...',
-    a: ['Drive well with a Level 3 watching, and do a build session (a repair or rebuild)', 'Take this quiz again', 'Win two races'] }
+    a: ['Show skill and responsibility (placing well in a race counts) and do a build session (a repair or rebuild)', 'Take this quiz again', 'Just ask a Level 3 to move you up'] }
 ];

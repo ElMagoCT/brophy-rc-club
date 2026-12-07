@@ -10,9 +10,13 @@ finish level two by proving competency and doing a build session, you can set it
 level 3 you can help others through the process and help manage the club." x = **70%**, the remote's
 70% / 100% speed switch.
 - **Level 1**: watch the how-to video, pass the quiz (8 of 10). Drives at 70%, set by a Level 3.
-- **Level 2**: a Level 3 ticks **Drive** (watched them drive well) and **Build** (a build session: a
-  repair or rebuild on a club car). Then they set their own speed.
-- **Level 3** (the API's `mentor`): two races, each ticked by a Level 3. Level 3s check everyone else
+  Anyone Level 1 can race.
+- **Level 2**: a Level 3 ticks **Skill** (API box `l2`: placed well in a race, or drove with skill and
+  responsibility) and **Build** (a build session: a repair or rebuild on a club car). Then they set
+  their own speed. Micah: "its chill for people to be level 2 for now".
+- **Level 3** (the API's `mentor`, box `l3`), Micah 2026-12-06: "show particular passion and skill",
+  gives time, and a *willingness* to share resources (not necessarily providing them); "a little
+  responsibility and don't want too many L3's". No checklist: a Level 3 ticks it. Level 3s check everyone else
   off (`mentors/`, shown as "Check-offs") and help run the club. Micah T. (`micah-t`) and Ben H.
   (`ben-h`) are Level 3 from the start.
 
@@ -25,8 +29,8 @@ level 3 you can help others through the process and help manage the club." x = *
 - Levels live on the club API (brophy-fpv-club-api, Netlify), endpoint `/api/rc`, file
   `netlify/functions/rc.mjs`; state in the control repo at `rc/drivers.json`.
   GET = board + me; POST `{op:'quiz', answers}` grades and files Level 1;
-  POST `{op:'check', driver, box, on}`, box `l1|l2|build|race1|race2` (Level 3s only; no self-ticks;
-  l2 and build need l1, races need l1 + l2 + build). The API still calls Level 3 "mentor".
+  POST `{op:'check', driver, box, on}`, box `l1|l2|build|l3` (Level 3s only; no self-ticks;
+  l2 and build need l1, l3 needs l1 + l2 + build). The API still calls Level 3 "mentor".
 - The quiz's right answers are only on the API (`KEY` in rc.mjs). `js/quiz.js` holds the
   questions in the same order: an option's position is its answer index. Change both together,
   and deploy the API when the site goes live (an old KEY grades the new questions wrong).

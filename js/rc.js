@@ -6,7 +6,7 @@
    signed in on one is signed in on the other, and Sign out here signs out there too.
 
    The RC levels come from the club API, GET/POST /api/rc (brophy-fpv-club-api, rc.mjs):
-     RC.board  { drivers:[{slug,name,level,l1,l2,build,race1,race2,auto}], me, pass, of }
+     RC.board  { drivers:[{slug,name,level,l1,l2,build,l3,auto}], me, pass, of }
      RC.me()   this browser's driver ({slug,name,level}) or null when signed out
      RC.load() re-reads the board (fires 'rc:board' on document)
      RC.post(body) -> the API's JSON (FPV.post: a refused sign-in opens the sheet and resends)
@@ -96,8 +96,8 @@
     var m = RC.me();
     if (!m) { close(); return; }
     var next = m.level === 0 ? '<a class="mgo" href="' + BASE + 'level-1/">Start the Driver Path &rarr;</a>'
-      : m.level === 1 ? '<div class="mhint">You drive at 70%, set by a Level 3. Next: show a Level 3 you can drive, and do a build session (a repair or rebuild). That&rsquo;s Level 2.</div>'
-      : m.level === 2 ? '<div class="mhint">You set your own speed. Next: drive in two races. A Level 3 ticks each one; two makes you Level 3.</div>'
+      : m.level === 1 ? '<div class="mhint">You drive at 70%, set by a Level 3, and you can race. Next: show skill and responsibility (placing well in a race counts) and do a build session (a repair or rebuild). That&rsquo;s Level 2.</div>'
+      : m.level === 2 ? '<div class="mhint">You set your own speed. Level 3 has no checklist: the Level 3s pick people who show particular passion and skill, put time into the club and are willing to share resources.</div>'
       : '<a class="mgo" href="' + BASE + 'mentors/">Check people off &rarr;</a>';
     panel.innerHTML =
       '<div class="mh">Brophy RC</div>' +
