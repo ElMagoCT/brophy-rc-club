@@ -41,7 +41,7 @@
       <li><b data-n="50">50</b><span>mph, flat out</span></li>
       <li><b data-n="14" data-pre="1/">1/14</b><span>scale</span></li>
       <li><b data-n="4" data-post="WD">4WD</b><span>brushless</span></li>
-      <li><b data-n="70" data-post="%">70%</b><span>power on Level 1</span></li>
+      <li><b data-n="50" data-post="%">50%</b><span>power on Level 1</span></li>
     </ul>
     <div class="h-scroll" aria-hidden="true"><i></i>Scroll</div>
   </section>
@@ -78,7 +78,7 @@
         <div class="k">Level 1</div>
         <div class="n">Driver Path: video + quiz</div>
         <p>Watch how the car works and how to drive it, then pass the quiz: 8 of 10.</p>
-        <p>Then you drive, <b>limited to 70% power</b>. A Level 3 sets your speed, and you leave the remote's switches alone. <b>You can race</b> at Level 1 too.</p>
+        <p>Then you drive, <b>limited to 50% power</b>. A Level 3 sets your speed, and you leave the remote's dial and trims alone. <b>You can race</b> at Level 1 too.</p>
         <a class="how" href="level-1/">Start &rarr;</a>
       </div>
       <div class="rung" data-l="2">
@@ -160,7 +160,7 @@
     }
     box.className = '';
     var next = lv === 0 ? 'Next: <a href="level-1/">watch the video and take the quiz</a>.'
-      : lv === 1 ? 'You can drive at 70% power (a Level 3 sets your speed), and you can race. Next: show skill and responsibility (placing well in a race counts) and do a build session (a repair or rebuild). That\'s Level 2.'
+      : lv === 1 ? 'You can drive at 50% power (a Level 3 sets your speed), and you can race. Next: show skill and responsibility (placing well in a race counts) and do a build session (a repair or rebuild). That\'s Level 2.'
       : lv === 2 ? 'You set your own speed. Level 3 has no checklist: it\'s for people who show particular passion and skill, put time into the club and are willing to share resources. The Level 3s pick.'
       : 'You help people through the levels and check them off on the <a href="mentors/">Check-offs</a> page.';
     box.innerHTML = '<div class="status"><b>' + esc(m.name) + '</b>' + RC.chip(lv) + '</div><p class="muted" style="margin:10px 0 0">' + next + '</p>';

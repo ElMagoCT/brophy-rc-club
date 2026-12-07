@@ -4,8 +4,8 @@
    pass (8 of 10). Change the two together: an option's position is its answer index. Every
    question is answered in the how-to video. */
 window.RC_QUIZ = [
-  { id: 'q1', q: 'On Level 1, the speed switch on the remote is...',
-    a: ['Set to 70% by a Level 3, and you leave it there', 'Up to you once you feel ready', 'Set to 100% so the car can climb'] },
+  { id: 'q1', q: 'On Level 1, the speed dial on the remote is...',
+    a: ['Set to 50% by a Level 3, and you leave it there', 'Up to you once you feel ready', 'Turned all the way up so the car can climb'] },
   { id: 'q2', q: 'What do you switch on first?',
     a: ['The car, then the remote', 'The remote, then the car', 'Either order is fine'] },
   { id: 'q3', q: 'You pull the trigger toward you. The car...',

@@ -96,7 +96,7 @@
     var m = RC.me();
     if (!m) { close(); return; }
     var next = m.level === 0 ? '<a class="mgo" href="' + BASE + 'level-1/">Start the Driver Path &rarr;</a>'
-      : m.level === 1 ? '<div class="mhint">You drive at 70%, set by a Level 3, and you can race. Next: show skill and responsibility (placing well in a race counts) and do a build session (a repair or rebuild). That&rsquo;s Level 2.</div>'
+      : m.level === 1 ? '<div class="mhint">You drive at 50%, set by a Level 3, and you can race. Next: show skill and responsibility (placing well in a race counts) and do a build session (a repair or rebuild). That&rsquo;s Level 2.</div>'
       : m.level === 2 ? '<div class="mhint">You set your own speed. Level 3 has no checklist: the Level 3s pick people who show particular passion and skill, put time into the club and are willing to share resources.</div>'
       : '<a class="mgo" href="' + BASE + 'mentors/">Check people off &rarr;</a>';
     panel.innerHTML =

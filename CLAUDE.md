@@ -7,9 +7,9 @@ https://elmagoct.github.io/brophy-rc-club/. Made 2026-12-04.
 ## Levels (Micah's rules, 2026-12-06 wording)
 "While you're level one, you'll be limited to x power and a level 3 person will set the speed. Once you
 finish level two by proving competency and doing a build session, you can set it yourself, and then
-level 3 you can help others through the process and help manage the club." x = **70%**, the remote's
-70% / 100% speed switch.
-- **Level 1**: watch the how-to video, pass the quiz (8 of 10). Drives at 70%, set by a Level 3.
+level 3 you can help others through the process and help manage the club." x was 70%; Micah 2026-12-07: "our remotes have a dial, not a switch. make it 50% speed for L1", so x = **50%** on the
+remote's speed dial.
+- **Level 1**: watch the how-to video, pass the quiz (8 of 10). Drives at 50%, set by a Level 3 on the remote's speed dial.
   Anyone Level 1 can race.
 - **Level 2**: a Level 3 ticks **Skill** (API box `l2`: placed well in a race, or drove with skill and
   responsibility) and **Build** (a build session: a repair or rebuild on a club car). Then they set
@@ -54,7 +54,7 @@ properties so they don't fight anime's `transform`.
 
 ## The car
 Jyscend 1/14 brushless 4x4 truggy (Amazon B0FKG62FT2): 3S LiPo, rated ~50 mph, splash-resistant,
-2.4 GHz pistol-grip remote with ST/TH trims, a 70%/100% throttle switch and a light button.
+2.4 GHz pistol-grip remote with ST/TH trims, a speed DIAL (not a 70/100% switch) and a light button.
 `car/` explains it (parts, how it works, the remote, who sets what by level, LiPo care, water, build
 sessions); `remote/` redirects there. `design/build_car_page.py` built car/ from `design/car.body.html`.
 
