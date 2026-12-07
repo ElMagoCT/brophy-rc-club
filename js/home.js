@@ -114,7 +114,7 @@
 
   /* ---- the scene ---- */
   var jr = $('#journey'), pin = jr && $('.h-pin', jr);
-  var frameEl = $('.h-skyframe'), far = $$('.far-cl'), ground = $('.h-ground'), tree = $('.h-tree');
+  var skyB = $('.sky-back'), skyF = $('.sky-front'), frameEl = $('.h-skyframe'), far = $$('.far-cl'), ground = $('.h-ground'), tree = $('.h-tree');
   var copy = $('.h-copy'), hint = $('.h-scroll'), wave = $('.h-wave');
   var ACT = {};
   $$('.act').forEach(function (a) { var c = a.className.split(' ').filter(function (x) { return /^a-/.test(x); })[0]; if (c) ACT[c.slice(2)] = a; });
@@ -143,20 +143,28 @@
     far.forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * Math.min(W, H * 1.7)) + 'px'; });
   }
   var J = [                                      /* sky actors, in screen space */
-    { a: 'plane', w: [0.06, 0.3], kf: [[0, 0.82, 'B'], [0.5, 0.56, 0.42], [1, 0.2, 'T']] },
-    { a: 'jet', w: [0.14, 0.36], kf: [[0, 'L', 0.78], [0.5, 0.5, 0.56], [1, 'R', 0.2]], rot: function (r) { return clamp(r, -26, 4); } },
-    { a: 'drone', w: [0.2, 0.46], kf: [[0, 'R', 0.3], [0.5, 0.58, 0.42], [1, 'L', 0.56]], rot: function (r, vx) { return clamp(vx / 500, -1, 1) * 9; } },
-    { a: 'heli', w: [0.3, 0.5], kf: [[0, 'L', 0.36], [0.45, 0.42, 0.28], [0.6, 0.46, 0.27], [1, 'R', 0.14]], rot: function (r, vx) { return 4 + clamp(vx / 300, 0, 1) * 10; } }
+    { a: 'plane', w: [0.28, 0.44], kf: [[0, 0.86, 'B'], [0.5, 0.78, 0.5], [1, 0.62, 'T']] },
+    { a: 'jet', w: [0.31, 0.47], kf: [[0, 'L', 0.7], [0.5, 0.48, 0.62], [1, 'R', 0.46]], rot: function (r) { return clamp(r, -20, 4); } },
+    { a: 'drone', w: [0.36, 0.54], kf: [[0, 'L', 0.32], [0.5, 0.22, 0.26], [1, 0.3, 'T']], rot: function (r, vx) { return clamp(vx / 500, -1, 1) * 9; } },
+    { a: 'heli', w: [0.42, 0.58], kf: [[0, 'L', 0.14], [0.5, 0.56, 0.11], [1, 'R', 0.07]], rot: function (r, vx) { return 4 + clamp(vx / 300, 0, 1) * 10; } }
   ];
   function scene(p) {
     var W = G.W, H = G.H, cam = sm(win(p, 0.02, 0.86)) * DROP * H;
     /* opening frame + far clouds */
     frameEl.style.transform = 'translate(' + G.fx.toFixed(1) + 'px,' + (G.fy - cam * 1.05).toFixed(1) + 'px)';
+    var now = performance.now();
+    if (skyB) skyB.style.translate = (Math.sin(now / 9000) * G.fw * 0.008).toFixed(1) + 'px ' + (Math.sin(now / 7000) * G.fh * 0.004).toFixed(1) + 'px';
+    if (skyF) skyF.style.translate = (Math.sin(now / 6500 + 1) * -G.fw * 0.012).toFixed(1) + 'px ' + (Math.cos(now / 8000) * G.fh * 0.005).toFixed(1) + 'px';
+    var p0 = ACT.plane0, u0 = win(p, 0.04, 0.22);
+    if (p0) {
+      if (u0 <= 0 || u0 >= 1) show(p0, 0);
+      else { show(p0, 1); fly(p0, [[0, 0.66, 1.0], [0.35, 0.74, 0.72], [0.7, 0.9, 0.42], [1, 1.12, 0.16]], u0, G.fw, G.fh); }
+    }
     var c = sm(win(p, 0, 0.06));
     show(copy, 1 - c); copy.style.translate = '0 ' + (-c * 60).toFixed(1) + 'px';
     show(hint, 1 - sm(win(p, 0, 0.03)));
     far.forEach(function (o, i) {
-      var x = +o.getAttribute('data-x') * W + (i % 2 ? -1 : 1) * p * W * 0.12, y = +o.getAttribute('data-y') * H - cam * 0.72;
+      var x = +o.getAttribute('data-x') * W + (i % 2 ? -1 : 1) * (p * W * 0.12 + Math.sin(now / (11000 + i * 1700) + i) * W * 0.02), y = +o.getAttribute('data-y') * H - cam * 0.72;
       o.style.transform = 'translate(' + (x - o.offsetWidth / 2).toFixed(1) + 'px,' + (y - o.offsetHeight / 2).toFixed(1) + 'px)';
     });
     /* sky actors */
@@ -169,11 +177,11 @@
     /* the ground: rises into view, then drifts right toward the lake */
     var gTop = (DROP + 1) * H - G.gh - cam, pan = lerp(G.pan0, Math.max(G.pan0, G.gw - W), sm(win(p, 0.78, 0.9)));
     ground.style.transform = 'translate(' + (-pan).toFixed(1) + 'px,' + gTop.toFixed(1) + 'px)';
-    var tb = G.hz + G.gh * 0.05, tw = tree.offsetWidth, sway = Math.sin(performance.now() / 2300) * 0.7;
+    var tb = G.hz + G.gh * 0.05, tw = tree.offsetWidth, sway = Math.sin(now / 2300) * 1.1 + Math.sin(now / 900) * 0.25;
     tree.style.transformOrigin = '28% 100%';
     tree.style.transform = 'translate(' + (G.tx - tw * 0.28).toFixed(1) + 'px,' + (tb - G.th).toFixed(1) + 'px) rotate(' + sway.toFixed(2) + 'deg)';
     /* the FPV drone weaves round the crown: behind the tree on the far half of each lap */
-    var f = ACT.fpv, uf = win(p, 0.4, 0.7);
+    var f = ACT.fpv, uf = win(p, 0.46, 0.72);
     if (f) {
       if (uf <= 0 || uf >= 1) show(f, 0);
       else {

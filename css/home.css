@@ -36,6 +36,8 @@ html.motion .h-skyframe,html.motion .h-ground{will-change:transform}
 .h-pano{height:100%;width:auto}
 .act{opacity:0}
 .a-plane{width:min(14vmax,190px)}
+.h-skyframe .a-plane0{position:absolute;left:0;top:0;width:9%;height:auto;opacity:0}
+.sky-back,.sky-front{will-change:transform}
 .a-jet{width:min(36vmax,500px)}
 .a-drone{width:min(20vmax,270px)}
 .a-heli{width:min(28vmax,380px)}
