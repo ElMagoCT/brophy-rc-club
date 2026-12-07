@@ -59,6 +59,7 @@
     else if (head !== null) r = el._r || 0;
     if (head !== null) { while (r - (el._r || 0) > 180) r -= 360; while (r - (el._r || 0) < -180) r += 360; }
     if (rotFn) r = rotFn(r, vx, vy, u);
+    if (el._r !== undefined && Math.abs(r - el._r) < 90) r = el._r + (r - el._r) * 0.25;
     el._r = r;
     put(el, a[0], a[1], r);
     return { x: a[0], y: a[1], vx: vx, vy: vy };
@@ -118,6 +119,13 @@
   var copy = $('.h-copy'), hint = $('.h-scroll'), wave = $('.h-wave');
   var ACT = {};
   $$('.act').forEach(function (a) { var c = a.className.split(' ').filter(function (x) { return /^a-/.test(x); })[0]; if (c) ACT[c.slice(2)] = a; });
+  var dust = [];
+  if (ground) for (var di = 0; di < 28; di++) {
+    var sp = document.createElement('span'), sz = 12 + (di * 7) % 20, col = ['#b98a5c', '#d2a679', '#8c6a4a', '#c79b6b'][di % 4];
+    sp.style.cssText = 'position:absolute;left:0;top:0;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;opacity:0;z-index:5;' +
+      'background:radial-gradient(circle,' + col + ' 0 45%,' + col + '00 72%);will-change:transform,opacity';
+    ground.appendChild(sp); dust.push(sp);
+  }
   var fill = null;
   if (wave) {
     fill = document.createElement('div');
@@ -132,21 +140,25 @@
     G.fx = W >= H * 1.15 ? Math.min(0, W * 0.49 - G.fw * 0.555) : W / 2 - G.fw * 0.324;   /* keep the logo clear of the title; centred on phones */
     G.fy = Math.min(0, H * 0.48 - G.fh * 0.45);
     frameEl.style.width = G.fw + 'px';
-    G.gh = H * 0.62; G.gw = G.gh * 4.3750;                          /* the ground panorama (3 tiles, 4.5 : 1) */
+    G.gh = H * 0.84; G.gw = G.gh * 4.8438;                          /* the ground panorama (3 tiles, 4.5 : 1) */
     ground.style.height = G.gh + 'px'; ground.style.width = G.gw + 'px';
     G.hz = G.gh * 0.586;                                         /* the painted ground line */
     G.th = H * 1.85; tree.style.height = G.th + 'px'; tree.style.width = 'auto';
-    G.tx = G.gw * 0.468;                                         /* the tree: on the gravel between the rocks and the shore */
+    G.tx = G.gw * 0.3623;                                         /* the tree: on the gravel between the rocks and the shore */
     G.pan0 = clamp(G.tx - W * 0.62, 0, G.gw - W);                /* narrow screens start panned so the tree is in view */
     /* the painted rocks (ground_4): left foot, the shoulder, the peak (fractions of the panorama) */
-    G.rock = [[0.082, 0], [0.154, 0.25], [0.221, 0.3]];
+    G.bank = [0.3951, 0.6489];                    /* lake edges at the car's level (near shore, far bank) */
+    G.lake = [0.4218, 0.6586];                   /* lake edges at the boat's level */
+    G.panEnd = clamp((G.bank[0] + G.bank[1]) / 2 * G.gw + G.gw * 0.05 - W / 2, G.pan0, G.gw - W);
+    G.rock = [[0.074, 0], [0.1391, 0.25], [0.1996, 0.3]];
+    G.water = 0.5267;                                  /* where the lake starts at the car's level */
     far.forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * Math.min(W, H * 1.7)) + 'px'; });
   }
   var J = [                                      /* sky actors, in screen space */
-    { a: 'plane', w: [0.28, 0.44], kf: [[0, 0.86, 'B'], [0.5, 0.78, 0.5], [1, 0.62, 'T']] },
-    { a: 'jet', w: [0.31, 0.47], kf: [[0, 'L', 0.7], [0.5, 0.48, 0.62], [1, 'R', 0.46]], rot: function (r) { return clamp(r, -20, 4); } },
-    { a: 'drone', w: [0.36, 0.54], kf: [[0, 'L', 0.32], [0.5, 0.22, 0.26], [1, 0.3, 'T']], rot: function (r, vx) { return clamp(vx / 500, -1, 1) * 9; } },
-    { a: 'heli', w: [0.42, 0.58], kf: [[0, 'L', 0.14], [0.5, 0.56, 0.11], [1, 'R', 0.07]], rot: function (r, vx) { return 4 + clamp(vx / 300, 0, 1) * 10; } }
+    { a: 'plane', w: [0.28, 0.44], kf: [[0, 0.88, 'B'], [0.5, 0.8, 0.5], [1, 0.66, 'T']] },
+    { a: 'jet', w: [0.36, 0.52], kf: [[0, 'L', 0.74], [0.5, 0.45, 0.66], [1, 'R', 0.56]], rot: function (r) { return clamp(r, -14, 4); } },
+    { a: 'drone', w: [0.31, 0.5], kf: [[0, 'L', 0.34], [0.45, 0.2, 0.28], [1, 'L', 0.16]], rot: function (r, vx) { return clamp(vx / 600, -1, 1) * 8; } },
+    { a: 'heli', w: [0.46, 0.62], kf: [[0, 'L', 0.16], [0.5, 0.55, 0.12], [1, 'R', 0.1]], rot: function (r, vx) { return 3 + clamp(vx / 400, 0, 1) * 8; } }
   ];
   function scene(p) {
     var W = G.W, H = G.H, cam = sm(win(p, 0.02, 0.86)) * DROP * H;
@@ -175,7 +187,7 @@
       show(el, fadeIO(u, 0.06)); fly(el, j.kf, u, W, H, j.rot);
     });
     /* the ground: rises into view, then drifts right toward the lake */
-    var gTop = (DROP + 1) * H - G.gh - cam, pan = lerp(G.pan0, Math.max(G.pan0, G.gw - W), sm(win(p, 0.78, 0.9)));
+    var gTop = (DROP + 1) * H - G.gh - cam, pan = lerp(G.pan0, G.panEnd, sm(win(p, 0.66, 0.86)));
     ground.style.transform = 'translate(' + (-pan).toFixed(1) + 'px,' + gTop.toFixed(1) + 'px)';
     var tb = G.hz + G.gh * 0.05, tw = tree.offsetWidth, sway = Math.sin(now / 2300) * 1.1 + Math.sin(now / 900) * 0.25;
     tree.style.transformOrigin = '28% 100%';
@@ -193,41 +205,59 @@
         put(f, x, y, -Math.sin(th) * 10, -Math.sin(th) >= 0 ? 1 : -1, front ? 1 : 0.82);
       }
     }
-    /* the car: along the trail, up the sandstone, off the top, lands and drives on (ground px) */
-    var car = ACT.car, uc = win(p, 0.62, 0.86);
+    /* the car, in the dirt along the bottom: drives in, launches off the near shore, flies the lake, lands on the far
+       bank, brakes to a stop with a spray of dirt and stays parked (ground px; wheels roll by distance, clockwise) */
+    var car = ACT.car, uc = win(p, 0.6, 0.9);
     if (car) {
-      if (uc <= 0 || uc >= 1) show(car, 0);
+      if (uc <= 0) show(car, 0);
       else {
-        var gy = G.hz + G.gh * 0.12, R = G.rock, cw = car.offsetWidth;
-        var kf = [[0, G.pan0 - cw, gy], [0.2, R[0][0] * G.gw, gy], [0.3, R[1][0] * G.gw, R[1][1] * G.gh + G.gh * 0.02],
-          [0.38, R[2][0] * G.gw, R[2][1] * G.gh], [0.5, (R[2][0] + 0.06) * G.gw, R[2][1] * G.gh - G.gh * 0.22],
-          [0.64, 0.36 * G.gw, gy], [1, G.pan0 + W * 1.05 + cw + (Math.max(G.pan0, G.gw - W) - G.pan0) * 0.4, gy]];
-        var a = at(kf, uc, car, 1, 1), b = at(kf, Math.min(1, uc + 0.004), car, 1, 1), a0 = at(kf, Math.max(0, uc - 0.004), car, 1, 1);
-        var ang = clamp(Math.atan2(b[1] - a0[1], b[0] - a0[0]) * D, -38, 24);
-        car._ang = car._ang === undefined ? ang : car._ang + (ang - car._ang) * 0.35;
+        uc = Math.min(uc, 1);
+        var cw = car.offsetWidth, ch = car.offsetHeight, gy = G.hz + G.gh * 0.3, x0 = G.pan0 - cw;
+        var xl = G.bank[0] * G.gw - cw * 0.15, xa = G.bank[1] * G.gw + cw * 0.5, xs = Math.max(xa + cw * 0.3, Math.min(xa + cw * 1.1, G.panEnd + W - cw * 0.95));
+        var cx, cy = gy, pitch = 0, air = 0, comp = 0;
+        if (uc < 0.42) { cx = lerp(x0, xl, Math.pow(uc / 0.42, 1.35)); }                     /* speeding up toward the shore */
+        else if (uc < 0.72) {                                                                  /* the jump: a true parabola */
+          var t = (uc - 0.42) / 0.3, hgt = Math.max(H * 0.24, (xa - xl) * 0.24);
+          cx = lerp(xl, xa, t); cy = gy - 4 * hgt * t * (1 - t); air = 1;
+          pitch = Math.atan2(-4 * hgt * (1 - 2 * t), xa - xl) * D * 0.55;
+        } else {                                                                               /* land, squash, brake, stop */
+          var b = (uc - 0.72) / 0.28; cx = lerp(xa, xs, 1 - Math.pow(1 - clamp(b / 0.8, 0, 1), 2.2));
+          comp = 0;
+          pitch = Math.sin(clamp((b - 0.45) / 0.4, 0, 1) * Math.PI) * 4;                       /* nose dips as it brakes */
+        }
         show(car, 1);
-        var ox = cw * 0.4655, oy = car.offsetHeight * 0.8516;
-        car.style.transform = 'translate(' + (a[0] - ox).toFixed(1) + 'px,' + (a[1] - oy).toFixed(1) + 'px) rotate(' + car._ang.toFixed(2) + 'deg)';
-        /* the wheels roll: distance / radius, clockwise going right; they keep spinning in the air */
-        var spin = a[0] / (cw * 0.125) * D + (uc > 0.38 && uc < 0.64 ? (uc - 0.38) * 2400 : uc >= 0.64 ? 0.26 * 2400 : 0);
+        car._ang = car._ang === undefined ? pitch : car._ang + (pitch - car._ang) * 0.3;
+        car.style.transform = 'translate(' + (cx - cw * 0.4655).toFixed(1) + 'px,' + (cy - ch * 0.8516 + ch * comp).toFixed(1) + 'px) rotate(' + car._ang.toFixed(2) + 'deg) scaleY(' + (1 - comp).toFixed(3) + ')';
+        var spin = cx / (cw * 0.125) * D + air * (uc - 0.42) * 2600 + (uc >= 0.72 ? 0.3 * 2600 : 0);
         $$('.car-w', car).forEach(function (wh) { wh.style.transform = 'rotate(' + spin.toFixed(1) + 'deg)'; });
+        /* the dirt: a spray from the rear wheels while it brakes */
+        var d = uc >= 0.72 ? (uc - 0.72) / 0.28 : -1;
+        dust.forEach(function (s, i) {
+          var tt = (d - 0.38 - i * 0.012) / 0.45;
+          if (tt <= 0 || tt >= 1) { show(s, 0); return; }
+          var a = (18 + (i * 37) % 55) / D, v = (0.5 + ((i * 13) % 9) / 10) * cw * 0.6;          /* up and back from the rear wheel */
+          var sx = cx - cw * 0.32 - Math.cos(a) * v * tt, sy = gy - 6 - Math.sin(a) * v * tt + ch * 0.9 * tt * tt;
+          show(s, (1 - tt) * 0.85); put(s, sx, sy, 0, 0, 0.6 + tt * 1.4);
+        });
       }
     }
-    /* the boat: only ever on the water. It comes in from the right, carves left, turns hard with a splash,
-       and runs back out to the right, low in the scene */
-    var boat = ACT.boat, ub = win(p, 0.8, 0.96), bs = ACT.bsplash, burst = ACT.burst;
+    /* the boat: only ever on the water, in frame. It comes in from the right, carves left, turns hard with a splash
+       under the car's jump, and runs back out to the right */
+    var boat = ACT.boat, ub = win(p, 0.74, 0.97), bs = ACT.bsplash, burst = ACT.burst;
     if (boat) {
       if (ub <= 0 || ub >= 1) { show(boat, 0); show(bs, 0); show(burst, 0); }
       else {
-        var bw = boat.offsetWidth, by = G.hz + G.gh * 0.33, xr = G.gw + bw * 0.7, xt = G.gw * 0.66, turnU = 0.5, k = 0.12, bx, dir;
-        if (ub < turnU) { var t1 = sm(ub / turnU); bx = lerp(xr, xt, 1 - Math.pow(1 - t1, 1.6)); by += Math.sin(t1 * Math.PI) * G.gh * 0.06; dir = -1; }
-        else { var t2 = sm((ub - turnU) / (1 - turnU)); bx = lerp(xt, xr, Math.pow(t2, 1.4)); by += G.gh * 0.08 * (1 - t2) + Math.sin(t2 * Math.PI) * G.gh * 0.03; dir = 1; }
-        var flip = dir;                                       /* the hull turns through side-on */
+        var bw = boat.offsetWidth, by = G.hz + G.gh * 0.14, xr = Math.min(G.gw, G.lake[1] * G.gw) + bw * 0.1, xt = lerp(G.lake[0], G.lake[1], 0.3) * G.gw + bw * 0.5;
+        var turnU = 0.5, k = 0.12, bx, dir;
+        if (ub < turnU) { var t1 = sm(ub / turnU); bx = lerp(xr, xt, 1 - Math.pow(1 - t1, 1.6)); by += Math.sin(t1 * Math.PI) * G.gh * 0.03; dir = -1; }
+        else { var t2 = sm((ub - turnU) / (1 - turnU)); bx = lerp(xt, xr, Math.pow(t2, 1.4)); by += G.gh * 0.04 * (1 - t2); dir = 1; }
+        var flip = dir;
         if (Math.abs(ub - turnU) < k) flip = (ub < turnU ? -1 : 1) * Math.max(0.08, Math.abs(ub - turnU) / k);
-        show(boat, 1); put(boat, bx, by, dir * -2, flip.toFixed(3));
-        show(bs, 0.85); put(bs, bx - flip * bw * 0.46, by + boat.offsetHeight * 0.1, 0, flip > 0 ? -1 : 1, 0.7 + 0.3 * Math.abs(flip));
+        var fade = Math.min(sm(ub / 0.08), sm((1 - ub) / 0.08));
+        show(boat, fade); put(boat, bx, by, dir * -2, flip.toFixed(3));
+        show(bs, 0.85 * fade); put(bs, bx - flip * bw * 0.46, by + boat.offsetHeight * 0.1, 0, flip > 0 ? -1 : 1, 0.7 + 0.3 * Math.abs(flip));
         var bu = (ub - (turnU - 0.06)) / 0.22;
-        if (bu > 0 && bu < 1) { show(burst, 1 - sm(bu)); put(burst, xt, G.hz + G.gh * 0.35 - bu * G.gh * 0.08, 0, 1, 0.5 + bu * 1.1); }
+        if (bu > 0 && bu < 1) { show(burst, 1 - sm(bu)); put(burst, xt, by - bu * G.gh * 0.06, 0, 1, 0.5 + bu * 1.1); }
         else show(burst, 0);
       }
     }

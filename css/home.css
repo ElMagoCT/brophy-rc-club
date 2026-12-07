@@ -42,7 +42,7 @@ html.motion .h-skyframe,html.motion .h-ground{will-change:transform}
 .a-drone{width:min(20vmax,270px)}
 .a-heli{width:min(28vmax,380px)}
 .a-fpv{width:min(17vmax,230px)}
-.a-car{z-index:4;width:min(30vmax,420px);aspect-ratio:1536/1024;transform-origin:46.5% 85.2%}
+.a-car{z-index:4;width:min(24vmax,340px);aspect-ratio:1536/1024;transform-origin:46.5% 85.2%}
 .a-car img{position:absolute;display:block}
 .car-b{left:0;top:0;width:100%;height:auto;z-index:2}
 .car-w{width:25.3%;height:auto;z-index:1;transform-origin:50% 50%}
