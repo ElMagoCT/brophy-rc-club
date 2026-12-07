@@ -1,74 +1,55 @@
-/* Home page only (html.home), 2026-12-07 v4: a watercolour journey. The hero is the poster logo in a
-   painted sky, with the club's aircraft and car taking turns crossing it. Then one pinned, continuous
-   scene: down through the clouds, past an FPV gate, along a gravel trail and out to a lake, ending in a
-   splash that hands over to the levels, the rules and the join form.
-   Pieces are watercolour (img/scene, painted with ChatGPT from the poster's style; img/art = the poster).
-   Motion is js/home.js + anime.js; without it everything is still there, stacked and still. */
-.h-hero,.h-journey{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
-
-/* hero */
-.h-hero{position:relative;overflow:hidden;min-height:calc(100svh - 80px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:0 30px;
-  padding:0 max(22px,calc(50vw - 560px)) 40px}
-.h-sky,.h-air{position:absolute;inset:0;pointer-events:none}
-.h-sky{z-index:0}
-.h-air{z-index:3;overflow:hidden}
-.h-sky .cl{position:absolute;height:auto;opacity:.9}
-.h-sky .c1{width:min(46vw,620px);left:-6%;top:2%}
-.h-sky .c2{width:min(56vw,760px);right:-12%;top:-4%}
-.h-sky .c3{width:min(22vw,300px);right:30%;bottom:6%}
-.h-fly{position:absolute;height:auto}
-.f-jet{width:min(30vw,400px);left:2%;bottom:2%}
-.f-plane{width:min(13vw,180px);right:6%;bottom:10%}
-.f-drone{width:min(15vw,200px);left:3%;top:6%}
-.f-car{width:min(24vw,320px);left:34%;bottom:0}
-.f-heli{width:min(20vw,260px);left:32%;top:3%}
-.h-stage{position:relative;z-index:2;aspect-ratio:1258/1028;width:100%}
-.h-logo{position:absolute;inset:0;width:100%;height:auto;display:block;filter:drop-shadow(0 16px 20px rgba(80,10,15,.16))}
-.h-copy{position:relative;z-index:4}
+/* Home page only (html.home), 2026-12-07 v5: one watercolour scene, no text in it. It opens on the poster's RC
+   logo resting in painted clouds (with the title), then the camera sinks: planes, a jet, a camera drone and a
+   helicopter high up; an FPV drone weaving round a cottonwood; then the ground (one continuous painted
+   panorama) with the car on the trail and the boat on the lake; a wave splashes into the levels.
+   The ground and the clouds were painted by ChatGPT over outline layouts, so their parts line up.
+   Motion is js/home.js + anime.js; without it the opening frame is a still hero. */
+.h-journey{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);position:relative}
+.h-pin{position:relative;height:calc(100svh - 70px);min-height:520px;overflow:hidden}
+.h-world{position:absolute;inset:0}
+.h-skygrad{position:absolute;inset:0;background:linear-gradient(180deg,#c9d9e6 0%,#e7e6df 55%,var(--paper) 100%)}
+html[data-theme="dark"] .h-skygrad{background:linear-gradient(180deg,#1c2733 0%,#1a1c20 60%,var(--paper) 100%)}
+.h-skyframe{position:absolute;left:0;top:0;width:100%;aspect-ratio:1536/1024;transform-origin:0 0}
+.h-skyframe img{position:absolute;height:auto;display:block}
+.sky-back,.sky-front{left:0;top:0;width:100%}
+.h-logo{left:9.77%;top:16.6%;width:45.57%;filter:drop-shadow(0 18px 24px rgba(80,10,15,.18))}
+.h-far,.h-actors,.h-ground{display:none}
+.h-copy{position:absolute;z-index:6;right:max(22px,calc(50vw - 560px));top:50%;transform:translateY(-50%);width:min(500px,42vw)}
 .h-copy .kicker{font-family:var(--font-display);font-weight:500;letter-spacing:.3em;text-transform:uppercase;font-size:14px;color:var(--red)}
-.h-copy h1{font-family:var(--font-display);font-weight:700;font-size:clamp(46px,7vw,104px);line-height:.92;text-transform:uppercase;margin:10px 0 16px;letter-spacing:.005em}
+.h-copy h1{font-family:var(--font-display);font-weight:700;font-size:clamp(44px,6.4vw,100px);line-height:.92;text-transform:uppercase;margin:10px 0 16px;letter-spacing:.005em;
+  text-shadow:0 0 24px rgba(247,242,233,.9),0 0 40px rgba(247,242,233,.7)}
 .h-copy h1 .thin{font-weight:200;display:block;font-size:.62em;line-height:1.05}
-.h-copy p{max-width:40ch;font-size:18px;margin:0 0 18px}
-html.motion .h-air .h-fly{left:0;top:0;right:auto;bottom:auto;opacity:0;will-change:transform}
-html.motion .h-sky .cl{will-change:translate}
+.h-copy p{max-width:40ch;font-size:18px;margin:0 0 18px;text-shadow:0 0 14px rgba(247,242,233,.95),0 0 24px rgba(247,242,233,.8)}
+html[data-theme="dark"] .h-copy h1,html[data-theme="dark"] .h-copy p{text-shadow:0 0 24px rgba(18,16,15,.9)}
+.h-scroll{position:absolute;z-index:6;left:50%;bottom:18px;translate:-50% 0;font-family:var(--font-display);letter-spacing:.3em;text-transform:uppercase;font-size:11px;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;gap:8px}
+.h-scroll i{width:1.5px;height:44px;background:linear-gradient(var(--red),transparent);animation:hs 1.8s infinite}
+@keyframes hs{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.h-wave{display:none}
 
-/* the journey: a static column by default; html.motion pins it into one scene */
-.h-journey{position:relative;padding:40px max(22px,calc(50vw - 560px)) 0}
-.h-world{display:none}
-.h-journey-head{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.24em;font-size:14px;color:var(--ink-soft);display:flex;align-items:baseline;gap:14px}
-.h-journey-head b{font-size:44px;letter-spacing:0;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
-.h-step{padding:22px 0;border-top:1.5px solid var(--line-hard)}
-.h-step h2{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(40px,8vw,120px);line-height:.9;margin:0 0 12px;letter-spacing:.005em}
-.h-step p{margin:0 0 10px;max-width:36ch;font-size:18px}
-.h-rail{display:none}
-html.motion .h-journey{height:430vh;padding:0}
-html.motion .h-pin{position:sticky;top:0;height:100svh;overflow:hidden}
-html.motion .h-world{display:block;position:absolute;inset:0;z-index:0}
-.h-wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(120,160,200,.20),rgba(120,160,200,0) 55%)}
-html[data-theme="dark"] .h-wash{background:linear-gradient(180deg,rgba(70,100,140,.25),rgba(70,100,140,0) 60%)}
-.lay{position:absolute;inset:0}
-.w-obj,.act{position:absolute;left:0;top:0;height:auto;will-change:transform}
-.act{opacity:0;z-index:2}
-.a-plane{width:min(13vmax,170px)}
-.a-prop{width:min(9vmax,120px)}
-.a-jet{width:min(34vmax,470px)}
-.a-drone{width:min(24vmax,320px)}
-.a-car{width:min(30vmax,420px)}
-.a-wheel{width:min(10vmax,130px)}
-.a-jeep{width:min(36vmax,500px)}
-.a-shock{width:min(5vmax,66px)}
-.a-gear{width:min(12vmax,160px)}
-.a-boat{width:min(30vmax,400px)}
-.a-bsplash{width:min(16vmax,210px)}
-.a-heli{width:min(30vmax,400px)}
-.h-wave{position:absolute;left:-2%;width:104%;height:auto;bottom:0;transform:translateY(105%);z-index:5;will-change:transform}
-html.motion .h-journey-head{position:absolute;left:max(22px,calc(50vw - 560px));top:26px;z-index:4}
-html.motion .h-steps{position:absolute;left:max(22px,calc(50vw - 560px));right:max(22px,calc(50vw - 560px));top:92px;z-index:4;pointer-events:none}
-html.motion .h-step{position:absolute;left:0;top:0;border:0;padding:0;opacity:0;max-width:min(560px,90vw);will-change:opacity,transform}
-html.motion .h-step h2{text-shadow:0 0 18px var(--paper),0 0 30px var(--paper)}
-html.motion .h-step p{text-shadow:0 0 10px var(--paper),0 0 18px var(--paper)}
-html.motion .h-rail{display:block;position:absolute;left:max(22px,calc(50vw - 560px));right:max(22px,calc(50vw - 560px));bottom:18px;height:3px;background:var(--line);z-index:6}
-html.motion .h-rail i{position:absolute;left:0;top:0;height:100%;width:100%;background:var(--grad);transform-origin:0 50%;scale:0 1}
+/* the scene (motion on) */
+html.motion .h-journey{height:600vh}
+html.motion .h-pin{position:sticky;top:0;height:100svh}
+html.motion .h-far,html.motion .h-actors,html.motion .h-ground{display:block;position:absolute;left:0;top:0}
+html.motion .h-far,html.motion .h-actors{inset:0}
+.far-cl,.act,.h-tree,.h-pano{position:absolute;left:0;top:0;height:auto;will-change:transform}
+html.motion .h-skyframe,html.motion .h-ground{will-change:transform}
+.h-pano{height:100%;width:auto}
+.act{opacity:0}
+.a-plane{width:min(14vmax,190px)}
+.a-jet{width:min(36vmax,500px)}
+.a-drone{width:min(20vmax,270px)}
+.a-heli{width:min(28vmax,380px)}
+.a-fpv{width:min(17vmax,230px)}
+.a-car{z-index:4;width:min(30vmax,420px);aspect-ratio:1536/1024;transform-origin:46.5% 85.2%}
+.a-car img{position:absolute;display:block}
+.car-b{left:0;top:0;width:100%;height:auto;z-index:2}
+.car-w{width:25.3%;height:auto;z-index:1;transform-origin:50% 50%}
+.w-r{left:5.97%;top:47.43%}.w-f{left:61.83%;top:47.43%}
+.a-burst{width:min(22vmax,300px)}
+.a-boat{z-index:4;width:min(26vmax,350px)}
+.a-bsplash{width:min(12vmax,160px)}
+html.motion .h-wave{display:block;position:absolute;left:-2%;width:104%;height:auto;top:0;z-index:7;will-change:transform}
+html.motion .h-copy{will-change:opacity,transform}
 
 /* big sections (the splash hands over to these) */
 .h-sec{position:relative;padding:80px 0 10px}
@@ -85,12 +66,9 @@ html.home #you{margin-top:26px}
 .h-form iframe{display:block;width:100%;height:min(1500px,180vh);border:0}
 .h-ask{font-size:16px}
 html.home .footart{width:min(760px,96%);margin-top:30px}
-
-/* dark mode: the paintings were made for paper; lift them a little */
-html[data-theme="dark"] .w-obj,html[data-theme="dark"] .act,html[data-theme="dark"] .h-fly,html[data-theme="dark"] .cl{filter:brightness(1.12) saturate(1.05)}
+html[data-theme="dark"] .act,html[data-theme="dark"] .far-cl,html[data-theme="dark"] .h-skyframe img,html[data-theme="dark"] .h-pano,html[data-theme="dark"] .h-tree{filter:brightness(1.08)}
 
 @media (max-width:860px){
-  .h-hero{grid-template-columns:1fr;min-height:0;padding-bottom:30px}
-  .h-stage{width:86%;margin:10% auto 4%}
+  .h-copy{left:22px;right:22px;width:auto;top:auto;bottom:70px;transform:none}
   .h-list li{grid-template-columns:58px 1fr}
 }

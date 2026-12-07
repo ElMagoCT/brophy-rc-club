@@ -1,11 +1,11 @@
-/* Home page motion, 2026-12-07 v4: a watercolour journey (Micah: the poster's pieces, animated; things move the
-   way they face and take turns; one continuous scroll through the sky, a gate, a trail and a lake, ending in a
-   splash; everything enters from the page edges whatever the screen shape; almost nothing follows the cursor).
-   anime.js v4 does the intro tweens; a small path engine does the rest:
-     path keyframes [[u, x, y], ...]  u 0..1, x / y = fractions of the box, or 'L' 'R' 'T' 'B' = just off that
-     edge for THIS element (so entries and exits work at any aspect ratio). head = which way the art points
-     (deg, 0 = right): those pieces turn to follow their path. Without anime.js, or with motion off, the page is
-     a plain stacked page. */
+/* Home page motion, 2026-12-07 v5: one watercolour scene the camera sinks through (Micah: "scroll down more than
+   left and right ... planes and a camera drone high up, then the fpv drone around a tree, then a car and boat;
+   no text"). It opens on the RC logo resting in painted clouds; scrolling eases the camera down past the aircraft,
+   round a cottonwood, to the ground panorama (car on the trail, boat on the lake), and a wave splashes into the
+   page. The scroll position is smoothed, so the scene glides instead of stepping.
+   Path keyframes [[u, x, y], ...]: u 0..1, x / y = fractions of the screen, or 'L' 'R' 'T' 'B' = just off that
+   edge for THIS element (so it works at any aspect ratio). data-head = which way the art points (deg, 0 = right):
+   those pieces turn to follow their path. Without anime.js, or with motion off, the opening frame is a still hero. */
 (function () {
   var A = window.anime;
   var q = /[?&]motion=([01])/.exec(location.search), pick = null;
@@ -28,6 +28,7 @@
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var sm = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   var ease = function (t) { return 1 - Math.pow(1 - clamp(t, 0, 1), 3); };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
   var D = 180 / Math.PI;
 
   /* ---- path engine ---- */
@@ -46,7 +47,10 @@
     var c = function (a, b, cc, d) { return 0.5 * (2 * b + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - d) * t2 + (-a + 3 * b - 3 * cc + d) * t3); };
     return [c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])];
   }
-  /* put el at u along kf; returns {x, y, vx, vy} (px, and px per unit u) */
+  function put(el, x, y, r, sx, sc) {
+    el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%) rotate(' + (r || 0).toFixed(2) + 'deg)' +
+      (sx ? ' scaleX(' + sx + ')' : '') + (sc ? ' scale(' + sc.toFixed(3) + ')' : '');
+  }
   function fly(el, kf, u, W, H, rotFn) {
     var a = at(kf, u, el, W, H), b = at(kf, Math.min(1, u + 0.003), el, W, H), a0 = at(kf, Math.max(0, u - 0.003), el, W, H);
     var vx = (b[0] - a0[0]) / 0.006, vy = (b[1] - a0[1]) / 0.006;
@@ -54,12 +58,14 @@
     if (head !== null && (Math.abs(vx) + Math.abs(vy)) > 1) r = Math.atan2(vy, vx) * D - (+head);
     else if (head !== null) r = el._r || 0;
     if (head !== null) { while (r - (el._r || 0) > 180) r -= 360; while (r - (el._r || 0) < -180) r += 360; }
-    if (rotFn) r = rotFn(r, vx, vy, u, a);
+    if (rotFn) r = rotFn(r, vx, vy, u);
     el._r = r;
-    el.style.transform = 'translate(' + a[0].toFixed(1) + 'px,' + a[1].toFixed(1) + 'px) translate(-50%,-50%) rotate(' + r.toFixed(2) + 'deg)';
+    put(el, a[0], a[1], r);
     return { x: a[0], y: a[1], vx: vx, vy: vy };
   }
-  function show(el, o) { var v = o.toFixed(3); if (el._o !== v) { el.style.opacity = v; el._o = v; } }
+  function show(el, o) { if (!el) return; var v = clamp(o, 0, 1).toFixed(3); if (el._o !== v) { el.style.opacity = v; el._o = v; } }
+  function win(p, a, b) { return (p - a) / (b - a); }
+  function fadeIO(u, k) { k = k || 0.12; return Math.min(sm(u / k), sm((1 - u) / k)); }
 
   /* ---- split a heading into words > letters ---- */
   function split(el) {
@@ -92,143 +98,135 @@
   var curtain = mkCurtain();
   var bar = document.createElement('div'); bar.id = 'scrollbar'; document.body.appendChild(bar);
 
-  /* ---- hero intro: curtain up, logo springs in, clouds slide in from the edges, title rises ---- */
-  var hero = $('#hero'), logo = $('.h-logo'), chars = $('.h-copy h1') ? split($('.h-copy h1')) : [];
+  /* ---- the opening: curtain up, the logo rises out of the cloud bank, the title settles ---- */
+  var chars = $('.h-copy h1') ? split($('.h-copy h1')) : [];
   timeline({ defaults: { ease: 'outExpo' } })
     .add('#curtain svg', { rotate: [0, 260], scale: [1, 0.15], duration: 640, ease: 'inOutQuad' }, 0)
     .add('#curtain', { translateY: [0, '-102%'], duration: 780, ease: 'inOutExpo' }, 400)
-    .add('.h-sky .c1', { translateX: ['-60vw', 0], opacity: [0, 0.9], duration: 2200, ease: 'outQuart' }, 500)
-    .add('.h-sky .c2', { translateX: ['60vw', 0], opacity: [0, 0.9], duration: 2400, ease: 'outQuart' }, 600)
-    .add('.h-sky .c3', { translateY: ['40vh', 0], opacity: [0, 0.9], duration: 2000, ease: 'outQuart' }, 800)
-    .add(logo, { opacity: [0, 1], scale: [0.5, 1], rotate: [-18, 0], duration: 1400, ease: SPRING }, 700)
-    .add('.h-copy .kicker', { opacity: [0, 1], translateX: [-28, 0], duration: 700 }, 980)
-    .add(chars, { translateY: ['115%', '0%'], rotate: [9, 0], duration: 860, delay: stagger(22) }, 1040)
-    .add('.h-copy > p, .h-copy .acts .btn', { opacity: [0, 1], translateY: [22, 0], duration: 760, delay: stagger(90) }, 1480);
+    .add('.sky-back', { opacity: [0, 1], scale: [1.06, 1], duration: 1800, ease: 'outQuart' }, 500)
+    .add('.h-logo', { opacity: [0, 1], translateY: ['22%', '0%'], duration: 1700, ease: 'outQuart' }, 700)
+    .add('.sky-front', { opacity: [0, 1], translateY: ['8%', '0%'], duration: 1600, ease: 'outQuart' }, 650)
+    .add('.h-copy .kicker', { opacity: [0, 1], translateY: [16, 0], duration: 800 }, 1100)
+    .add(chars, { translateY: ['115%', '0%'], duration: 900, delay: stagger(20) }, 1150)
+    .add('.h-copy > p, .h-copy .acts .btn', { opacity: [0, 1], translateY: [18, 0], duration: 800, delay: stagger(90) }, 1600)
+    .add('.h-scroll', { opacity: [0, 1], duration: 700 }, 2200);
   setTimeout(function () { if (curtain.parentNode) curtain.remove(); }, 1400);
 
-  /* ---- hero flights: one at a time, each the way it points (cycle CYC s) ---- */
-  var F = { jet: $('.f-jet'), plane: $('.f-plane'), drone: $('.f-drone'), car: $('.f-car'), heli: $('.f-heli') };
-  var CYC = 32, T0 = performance.now() + 2400;
-  function logoC() {                         /* the logo's centre and an orbit radius, in hero px */
-    var hr = hero.getBoundingClientRect(), r = logo.getBoundingClientRect();
-    return [r.left - hr.left + r.width / 2, r.top - hr.top + r.height / 2, r.width * 0.56, r.height * 0.6];
-  }
-  var HERO = [
-    { el: 'jet', at: 0, dur: 6, kf: function () { return [[0, 'L', 0.9], [0.42, 0.42, 0.9], [0.62, 0.66, 0.74], [1, 'R', 0.06]]; },
-      rot: function (r) { return clamp(r, -32, 0); } },
-    { el: 'plane', at: 5.6, dur: 8, kf: function (W, H) {
-      var cx = 0.6, cy = 0.22, rx = 0.15 * H / W, ry = 0.15, k = [[0, 'R', cy + ry]];
-      for (var j = 0; j <= 16; j++) { var ph = (90 + 360 * j / 16) / D; k.push([0.22 + 0.5 * j / 16, cx + rx * Math.cos(ph), cy + ry * Math.sin(ph)]); }
-      k.push([0.86, cx - 0.2, cy + ry - 0.08]); k.push([1, 'L', 0.06]); return k; } },
-    { el: 'drone', at: 13.2, dur: 8, kf: function (W, H) {
-      var L = logoC(), k = [[0, L[0] / W, 'T']];
-      for (var j = 0; j <= 14; j++) { var ph = (-90 - 360 * j / 14) / D; k.push([0.18 + 0.64 * j / 14, (L[0] + L[2] * Math.cos(ph)) / W, (L[1] + L[3] * Math.sin(ph)) / H]); }
-      k.push([1, 'L', 0.15]); return k; },
-      rot: function (r, vx) { return clamp(vx / 300, -1, 1) * 10; } },
-    { el: 'car', at: 20.6, dur: 5.4, kf: function () { return [[0, 'L', 0.9], [1, 'R', 0.9]]; }, rot: function () { return 0; } },
-    { el: 'heli', at: 25.4, dur: 6.6, kf: function () { return [[0, 'L', 0.36], [0.38, 0.46, 0.2], [0.62, 0.5, 0.18], [1, 'R', 0.08]]; },
-      rot: function (r, vx) { return 4 + clamp(vx / 260, 0, 1) * 12; } }
-  ];
-  var tx = 0, ty = 0, lx = 0, ly = 0;
-  function heroFrame(now) {
-    if (!hero) return;
-    var W = hero.offsetWidth, H = hero.offsetHeight, t = (now - T0) / 1000;
-    $$('.h-sky .cl').forEach(function (c, i) { c.style.translate = (Math.sin(now / (26000 + i * 7000) + i * 2) * 36).toFixed(1) + 'px 0'; });
-    lx += (tx - lx) * 0.06; ly += (ty - ly) * 0.06;       /* only the logo answers the cursor */
-    if (logo) logo.style.translate = (lx * 14).toFixed(2) + 'px ' + (ly * 14).toFixed(2) + 'px';
-    if (t < 0) return;
-    t %= CYC;
-    HERO.forEach(function (h) {
-      var el = F[h.el]; if (!el) return;
-      var u = (t - h.at) / h.dur;
-      if (u < 0 || u > 1) { show(el, 0); return; }
-      show(el, 1);
-      fly(el, h.kf(W, H), u, W, H, h.rot);
-    });
-  }
-  if (hero && matchMedia('(hover:hover)').matches) {
-    hero.addEventListener('pointermove', function (e) { var r = hero.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5; });
-    hero.addEventListener('pointerleave', function () { tx = ty = 0; });
-  }
-
-  /* ---- the journey: one pinned scene, p 0..1 ---- */
-  var jr = $('#journey'), pin = jr && $('.h-pin', jr), wave = jr && $('.h-wave', jr);
-  var steps = jr ? $$('.h-step', jr) : [], NS = steps.length, kindN = $('#kindN'), kindBar = $('#kindBar');
-  var far = jr ? $$('.lay.far .w-obj', jr) : [], near = jr ? $$('.lay.near .w-obj', jr) : [], gate = jr && $('.w-gate', jr);
+  /* ---- the scene ---- */
+  var jr = $('#journey'), pin = jr && $('.h-pin', jr);
+  var frameEl = $('.h-skyframe'), far = $$('.far-cl'), ground = $('.h-ground'), tree = $('.h-tree');
+  var copy = $('.h-copy'), hint = $('.h-scroll'), wave = $('.h-wave');
   var ACT = {};
-  if (jr) $$('.act', jr).forEach(function (a) { var c = a.className.split(' ').filter(function (x) { return /^a-/.test(x); })[0]; if (c) ACT[c.slice(2)] = a; });
+  $$('.act').forEach(function (a) { var c = a.className.split(' ').filter(function (x) { return /^a-/.test(x); })[0]; if (c) ACT[c.slice(2)] = a; });
   var fill = null;
   if (wave) {
-    fill = document.createElement('div'); fill.className = 'h-wavefill';
-    fill.style.cssText = 'position:absolute;left:0;top:0;right:0;height:130vh;background:linear-gradient(#577991 0,#6d8ea2 8vh,var(--paper) 46vh);z-index:5;will-change:transform;transform:translateY(200vh)';
+    fill = document.createElement('div');
+    fill.style.cssText = 'position:absolute;left:0;top:0;right:0;height:130vh;background:linear-gradient(#577991 0,#6d8ea2 8vh,var(--paper) 46vh);z-index:7;will-change:transform;transform:translateY(300vh)';
     wave.parentNode.appendChild(fill);
   }
-  var PAN = 3.4;                               /* the camera travels PAN screen-widths, left to right */
-  function size(W, H) {                       /* world pieces are sized against the screen, any aspect ratio */
-    var base = Math.min(W, H * 1.7);
-    far.concat(near).forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * base).toFixed(0) + 'px'; });
+  var DROP = 3.1;                                /* the camera sinks DROP screen-heights */
+  var G = {};                                    /* layout, recomputed on resize */
+  function layout(W, H) {
+    G.W = W; G.H = H;
+    G.fw = Math.max(W, H * 1.5); G.fh = G.fw / 1.5;
+    G.fx = W >= H * 1.15 ? Math.min(0, W * 0.49 - G.fw * 0.555) : W / 2 - G.fw * 0.324;   /* keep the logo clear of the title; centred on phones */
+    G.fy = Math.min(0, H * 0.48 - G.fh * 0.45);
+    frameEl.style.width = G.fw + 'px';
+    G.gh = H * 0.62; G.gw = G.gh * 4.3750;                          /* the ground panorama (3 tiles, 4.5 : 1) */
+    ground.style.height = G.gh + 'px'; ground.style.width = G.gw + 'px';
+    G.hz = G.gh * 0.586;                                         /* the painted ground line */
+    G.th = H * 1.85; tree.style.height = G.th + 'px'; tree.style.width = 'auto';
+    G.tx = G.gw * 0.468;                                         /* the tree: on the gravel between the rocks and the shore */
+    G.pan0 = clamp(G.tx - W * 0.62, 0, G.gw - W);                /* narrow screens start panned so the tree is in view */
+    /* the painted rocks (ground_4): left foot, the shoulder, the peak (fractions of the panorama) */
+    G.rock = [[0.082, 0], [0.154, 0.25], [0.221, 0.3]];
+    far.forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * Math.min(W, H * 1.7)) + 'px'; });
   }
-  function world(p, W, H) {
-    var cam = p * PAN * W, dg = (1 - sm(p / 0.2)) * H * 0.8, dc = -sm(p / 0.3) * H * 0.18;
-    far.forEach(function (o) {
-      var x = +o.getAttribute('data-x') * W - cam * 0.35, y = +o.getAttribute('data-y') * H + dc;
+  var J = [                                      /* sky actors, in screen space */
+    { a: 'plane', w: [0.06, 0.3], kf: [[0, 0.82, 'B'], [0.5, 0.56, 0.42], [1, 0.2, 'T']] },
+    { a: 'jet', w: [0.14, 0.36], kf: [[0, 'L', 0.78], [0.5, 0.5, 0.56], [1, 'R', 0.2]], rot: function (r) { return clamp(r, -26, 4); } },
+    { a: 'drone', w: [0.2, 0.46], kf: [[0, 'R', 0.3], [0.5, 0.58, 0.42], [1, 'L', 0.56]], rot: function (r, vx) { return clamp(vx / 500, -1, 1) * 9; } },
+    { a: 'heli', w: [0.3, 0.5], kf: [[0, 'L', 0.36], [0.45, 0.42, 0.28], [0.6, 0.46, 0.27], [1, 'R', 0.14]], rot: function (r, vx) { return 4 + clamp(vx / 300, 0, 1) * 10; } }
+  ];
+  function scene(p) {
+    var W = G.W, H = G.H, cam = sm(win(p, 0.02, 0.86)) * DROP * H;
+    /* opening frame + far clouds */
+    frameEl.style.transform = 'translate(' + G.fx.toFixed(1) + 'px,' + (G.fy - cam * 1.05).toFixed(1) + 'px)';
+    var c = sm(win(p, 0, 0.06));
+    show(copy, 1 - c); copy.style.translate = '0 ' + (-c * 60).toFixed(1) + 'px';
+    show(hint, 1 - sm(win(p, 0, 0.03)));
+    far.forEach(function (o, i) {
+      var x = +o.getAttribute('data-x') * W + (i % 2 ? -1 : 1) * p * W * 0.12, y = +o.getAttribute('data-y') * H - cam * 0.72;
       o.style.transform = 'translate(' + (x - o.offsetWidth / 2).toFixed(1) + 'px,' + (y - o.offsetHeight / 2).toFixed(1) + 'px)';
     });
-    near.forEach(function (o) {
-      var x = +o.getAttribute('data-x') * W - cam, yb = +o.getAttribute('data-y') * H + dg;
-      o.style.transform = 'translate(' + (x - o.offsetWidth / 2).toFixed(1) + 'px,' + (yb - o.offsetHeight).toFixed(1) + 'px)';
-    });
-  }
-  function win(p, a, b) { return (p - a) / (b - a); }
-  /* each actor: its window in p, its path, and an optional rotation rule */
-  var J = [
-    { a: 'plane', w: [0.0, 0.2], kf: [[0, 0.86, 'B'], [0.5, 0.58, 0.42], [1, 0.22, 'T']] },
-    { a: 'prop', w: [0.02, 0.22], kf: [[0, 'L', 0.66], [0.3, 0.2, 0.64], [0.72, 0.22, 0.64], [1, 'L', 0.6]], rot: function (r, vx, vy, u) { return u * 4200; } },
-    { a: 'jet', w: [0.06, 0.26], kf: [[0, 'L', 0.86], [0.45, 0.48, 0.6], [1, 'R', 0.12]], rot: function (r) { return clamp(r, -30, 4); } },
-    { a: 'drone', w: [0.2, 0.42], kf: null, rot: function (r, vx) { return clamp(vx / 400, -1, 1) * 12; } },
-    { a: 'car', w: [0.38, 0.6], kf: [[0, 'L', 0.84], [1, 'R', 0.84]], rot: function () { return 0; } },
-    { a: 'wheel', w: [0.4, 0.6], kf: [[0, 'R', 0.88], [1, 'L', 0.88]], rot: function (r, vx, vy, u, pos) { return pos[0] / ((ACT.wheel.offsetWidth || 120) / 2) * D; } },
-    { a: 'jeep', w: [0.46, 0.68], kf: [[0, 'L', 0.88], [0.55, 0.48, 0.7], [1, 'R', 0.58]], rot: function (r) { return clamp(r, -14, 6); } },
-    { a: 'gear', w: [0.42, 0.6], kf: [[0, 0.78, 'T'], [0.3, 0.78, 0.3], [0.7, 0.78, 0.3], [1, 0.78, 'T']], rot: function (r, vx, vy, u) { return u * 720; } },
-    { a: 'shock', w: [0.44, 0.62], kf: [[0, 0.9, 'B'], [0.3, 0.9, 0.5], [0.7, 0.9, 0.5], [1, 0.9, 'B']], rot: function () { return 0; } },
-    { a: 'boat', w: [0.62, 0.84], kf: [[0, 'L', 0.86], [1, 'R', 0.84]], rot: function () { return 0; } },
-    { a: 'heli', w: [0.8, 0.98], kf: [[0, 'L', 0.42], [0.4, 0.5, 0.3], [0.62, 0.54, 0.28], [1, 'R', 0.1]], rot: function (r, vx) { return 4 + clamp(vx / 260, 0, 1) * 12; } }
-  ];
-  function journey(p, W, H) {
-    world(p, W, H);
+    /* sky actors */
     J.forEach(function (j) {
       var el = ACT[j.a]; if (!el) return;
       var u = win(p, j.w[0], j.w[1]);
       if (u <= 0 || u >= 1) { show(el, 0); return; }
-      show(el, 1);
-      var kf = j.kf;
-      if (j.a === 'drone') {                /* the drone flies through the gate, wherever the gate is right now */
-        var g = gate.getBoundingClientRect(), pr = pin.getBoundingClientRect();
-        var gx = (g.left - pr.left + g.width / 2) / W, gy = (g.top - pr.top + g.height * 0.42) / H;
-        kf = [[0, 'R', 0.2], [0.4, gx + 0.16, gy - 0.04], [0.55, gx, gy], [0.7, gx - 0.16, gy - 0.02], [1, 'L', 0.22]];
-      }
-      var pos = fly(el, kf, u, W, H, j.rot);
-      if (j.a === 'boat' && ACT.bsplash) {  /* spray at the stern */
-        show(ACT.bsplash, 0.9);
-        ACT.bsplash.style.transform = 'translate(' + (pos.x - el.offsetWidth * 0.46).toFixed(1) + 'px,' + (pos.y + el.offsetHeight * 0.08).toFixed(1) + 'px) translate(-50%,-50%) scaleX(-1)';
-      }
+      show(el, fadeIO(u, 0.06)); fly(el, j.kf, u, W, H, j.rot);
     });
-    if (ACT.bsplash && !(p > 0.62 && p < 0.84)) show(ACT.bsplash, 0);
-    /* text: each step fades in over the end of the one before (they overlap) */
-    var span = 1 / NS;
-    steps.forEach(function (st, k) {
-      var a = k * span - 0.03, b = (k + 1) * span + 0.03, last = k === NS - 1;
-      var o = sm(win(p, a, a + 0.06)) * (last ? 1 - sm(win(p, 0.9, 0.95)) : 1 - sm(win(p, b - 0.06, b)));
-      if (k === 0 && p <= 0.01) o = 1;
-      show(st, o);
-      st.style.transform = 'translateY(' + ((1 - o) * 30).toFixed(1) + 'px)';
-    });
-    if (kindN) kindN.textContent = ('0' + Math.min(NS, Math.floor(clamp(p, 0, 0.999) * NS) + 1)).slice(-2);
-    if (kindBar) kindBar.style.scale = clamp(p, 0, 1).toFixed(4) + ' 1';
+    /* the ground: rises into view, then drifts right toward the lake */
+    var gTop = (DROP + 1) * H - G.gh - cam, pan = lerp(G.pan0, Math.max(G.pan0, G.gw - W), sm(win(p, 0.78, 0.9)));
+    ground.style.transform = 'translate(' + (-pan).toFixed(1) + 'px,' + gTop.toFixed(1) + 'px)';
+    var tb = G.hz + G.gh * 0.05, tw = tree.offsetWidth, sway = Math.sin(performance.now() / 2300) * 0.7;
+    tree.style.transformOrigin = '28% 100%';
+    tree.style.transform = 'translate(' + (G.tx - tw * 0.28).toFixed(1) + 'px,' + (tb - G.th).toFixed(1) + 'px) rotate(' + sway.toFixed(2) + 'deg)';
+    /* the FPV drone weaves round the crown: behind the tree on the far half of each lap */
+    var f = ACT.fpv, uf = win(p, 0.4, 0.7);
+    if (f) {
+      if (uf <= 0 || uf >= 1) show(f, 0);
+      else {
+        var th = uf * Math.PI * 2 * 2.25, cx = G.tx + tw * 0.17, cy = tb - G.th * lerp(0.72, 0.5, uf);
+        var x = cx + Math.cos(th) * tw * 0.62, y = cy + Math.sin(th) * G.th * 0.05 + Math.sin(th * 0.5) * G.th * 0.03;
+        var front = Math.sin(th) > 0;
+        f.style.zIndex = front ? 3 : 1; tree.style.zIndex = 2;
+        show(f, fadeIO(uf, 0.08));
+        put(f, x, y, -Math.sin(th) * 10, -Math.sin(th) >= 0 ? 1 : -1, front ? 1 : 0.82);
+      }
+    }
+    /* the car: along the trail, up the sandstone, off the top, lands and drives on (ground px) */
+    var car = ACT.car, uc = win(p, 0.62, 0.86);
+    if (car) {
+      if (uc <= 0 || uc >= 1) show(car, 0);
+      else {
+        var gy = G.hz + G.gh * 0.12, R = G.rock, cw = car.offsetWidth;
+        var kf = [[0, G.pan0 - cw, gy], [0.2, R[0][0] * G.gw, gy], [0.3, R[1][0] * G.gw, R[1][1] * G.gh + G.gh * 0.02],
+          [0.38, R[2][0] * G.gw, R[2][1] * G.gh], [0.5, (R[2][0] + 0.06) * G.gw, R[2][1] * G.gh - G.gh * 0.22],
+          [0.64, 0.36 * G.gw, gy], [1, G.pan0 + W * 1.05 + cw + (Math.max(G.pan0, G.gw - W) - G.pan0) * 0.4, gy]];
+        var a = at(kf, uc, car, 1, 1), b = at(kf, Math.min(1, uc + 0.004), car, 1, 1), a0 = at(kf, Math.max(0, uc - 0.004), car, 1, 1);
+        var ang = clamp(Math.atan2(b[1] - a0[1], b[0] - a0[0]) * D, -38, 24);
+        car._ang = car._ang === undefined ? ang : car._ang + (ang - car._ang) * 0.35;
+        show(car, 1);
+        var ox = cw * 0.4655, oy = car.offsetHeight * 0.8516;
+        car.style.transform = 'translate(' + (a[0] - ox).toFixed(1) + 'px,' + (a[1] - oy).toFixed(1) + 'px) rotate(' + car._ang.toFixed(2) + 'deg)';
+        /* the wheels roll: distance / radius, clockwise going right; they keep spinning in the air */
+        var spin = a[0] / (cw * 0.125) * D + (uc > 0.38 && uc < 0.64 ? (uc - 0.38) * 2400 : uc >= 0.64 ? 0.26 * 2400 : 0);
+        $$('.car-w', car).forEach(function (wh) { wh.style.transform = 'rotate(' + spin.toFixed(1) + 'deg)'; });
+      }
+    }
+    /* the boat: only ever on the water. It comes in from the right, carves left, turns hard with a splash,
+       and runs back out to the right, low in the scene */
+    var boat = ACT.boat, ub = win(p, 0.8, 0.96), bs = ACT.bsplash, burst = ACT.burst;
+    if (boat) {
+      if (ub <= 0 || ub >= 1) { show(boat, 0); show(bs, 0); show(burst, 0); }
+      else {
+        var bw = boat.offsetWidth, by = G.hz + G.gh * 0.33, xr = G.gw + bw * 0.7, xt = G.gw * 0.66, turnU = 0.5, k = 0.12, bx, dir;
+        if (ub < turnU) { var t1 = sm(ub / turnU); bx = lerp(xr, xt, 1 - Math.pow(1 - t1, 1.6)); by += Math.sin(t1 * Math.PI) * G.gh * 0.06; dir = -1; }
+        else { var t2 = sm((ub - turnU) / (1 - turnU)); bx = lerp(xt, xr, Math.pow(t2, 1.4)); by += G.gh * 0.08 * (1 - t2) + Math.sin(t2 * Math.PI) * G.gh * 0.03; dir = 1; }
+        var flip = dir;                                       /* the hull turns through side-on */
+        if (Math.abs(ub - turnU) < k) flip = (ub < turnU ? -1 : 1) * Math.max(0.08, Math.abs(ub - turnU) / k);
+        show(boat, 1); put(boat, bx, by, dir * -2, flip.toFixed(3));
+        show(bs, 0.85); put(bs, bx - flip * bw * 0.46, by + boat.offsetHeight * 0.1, 0, flip > 0 ? -1 : 1, 0.7 + 0.3 * Math.abs(flip));
+        var bu = (ub - (turnU - 0.06)) / 0.22;
+        if (bu > 0 && bu < 1) { show(burst, 1 - sm(bu)); put(burst, xt, G.hz + G.gh * 0.35 - bu * G.gh * 0.08, 0, 1, 0.5 + bu * 1.1); }
+        else show(burst, 0);
+      }
+    }
     /* the splash: a wave rises and covers the scene, then the page carries on below it */
     if (wave) {
-      var w = sm(win(p, 0.86, 1)), wh = wave.offsetHeight, top = H - w * (H + wh * 0.35);
-      wave.style.transform = 'translateY(' + (top - (H - wh)).toFixed(1) + 'px)';
+      var w = sm(win(p, 0.93, 1)), wh = wave.offsetHeight, top = H - w * (H + wh * 0.35);
+      wave.style.transform = 'translateY(' + top.toFixed(1) + 'px)';
       fill.style.transform = 'translateY(' + (top + wh * 0.9).toFixed(1) + 'px)';
     }
   }
@@ -244,30 +242,31 @@
   scrub($('.footart'), function (p, el) { var k = 1 - ease(p / 0.4); el.style.translate = (-70 * k) + 'vw 0'; });
   var gears = $$('.rung .gear svg');
 
-  var lastW = 0, lastH = 0, raf = 0;
+  var raf = 0, ps = -1, last = 0;
+  function target() { var top = rest(jr); return clamp(-top / Math.max(1, jr.offsetHeight - innerHeight), 0, 1); }
   function frame(now) {
+    var dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
     var vh = innerHeight, y = scrollY, max = Math.max(1, root.scrollHeight - vh);
     bar.style.scale = (y / max).toFixed(4) + ' 1';
-    if (hero && hero.getBoundingClientRect().bottom > 0) heroFrame(now);
     if (jr) {
-      var W = pin.offsetWidth, H = pin.offsetHeight;
-      if (W !== lastW || H !== lastH) { size(W, H); lastW = W; lastH = H; }
+      if (pin.offsetWidth !== G.W || pin.offsetHeight !== G.H) layout(pin.offsetWidth, pin.offsetHeight);
+      var t = target();
+      ps = ps < 0 ? t : ps + (t - ps) * (1 - Math.exp(-dt * 7));      /* glide toward the scroll position */
+      if (Math.abs(t - ps) < 0.0002) ps = t;
       var top = rest(jr);
-      if (top < vh && top + jr.offsetHeight > 0) journey(clamp(-top / Math.max(1, jr.offsetHeight - vh), 0, 1), W, H);
+      if (top < vh && top + jr.offsetHeight > 0) scene(ps);
     }
     scrubs.forEach(function (s) {
-      var t = rest(s[0]), own = s[0].offsetHeight;
-      if (t > vh + 300 || t + own < -300) return;
-      s[1](clamp((vh - t) / (vh + own), 0, 1), s[0]);
+      var tt = rest(s[0]), own = s[0].offsetHeight;
+      if (tt > vh + 300 || tt + own < -300) return;
+      s[1](clamp((vh - tt) / (vh + own), 0, 1), s[0]);
     });
     gears.forEach(function (g, i) { g.style.rotate = ((i % 2 ? -1 : 1) * y * 0.22) + 'deg'; });
     raf = requestAnimationFrame(frame);
   }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) raf = requestAnimationFrame(frame); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = 0; raf = requestAnimationFrame(frame); } });
   raf = requestAnimationFrame(frame);
-  /* testing hooks: jump to a moment of the hero cycle, or a point in the journey */
-  window.__rcHero = function (sec) { T0 = performance.now() - sec * 1000; heroFrame(performance.now()); };
-  window.__rcJourney = function (p) { size(pin.offsetWidth, pin.offsetHeight); journey(p, pin.offsetWidth, pin.offsetHeight); };
+  window.__rcScene = function (p) { layout(pin.offsetWidth, pin.offsetHeight); ps = p; scene(p); };   /* testing hook */
 
   /* ---- reveals: each block plays once as it comes into view ---- */
   var plays = [];
@@ -275,23 +274,23 @@
   $$('.h-title').forEach(function (t) {
     var ch = split(t);
     reveal(t, function () { ch.forEach(function (c) { c.style.transform = 'translateY(115%)'; }); },
-      function () { animate(ch, { translateY: ['115%', '0%'], rotate: [8, 0], duration: 900, delay: stagger(26), ease: 'outExpo' }); });
+      function () { animate(ch, { translateY: ['115%', '0%'], duration: 900, delay: stagger(24), ease: 'outExpo' }); });
   });
   reveal($('#ladder'), function (l) {
     $$('.rung', l).forEach(function (r) { r.style.opacity = 0; }); $$('.gear', l).forEach(function (g) { g.style.transform = 'scale(0)'; });
   }, function () {
     var l = $('#ladder');
-    animate($$('.rung', l), { opacity: [0, 1], translateY: [90, 0], duration: 1100, delay: stagger(150), ease: 'outExpo',
+    animate($$('.rung', l), { opacity: [0, 1], translateY: [60, 0], duration: 1100, delay: stagger(140), ease: 'outExpo',
       onComplete: function () { $$('.rung', l).forEach(function (r) { r.style.transform = ''; }); } });
-    animate($$('.gear', l), { scale: [0, 1], rotate: [-180, 0], duration: 1300, delay: stagger(150, { start: 260 }), ease: SPRING });
+    animate($$('.gear', l), { scale: [0, 1], rotate: [-120, 0], duration: 1200, delay: stagger(140, { start: 240 }), ease: SPRING });
   });
   $$('.h-list li').forEach(function (li) {
     reveal(li, function () { li.style.opacity = 0; },
-      function () { animate(li, { opacity: [0, 1], translateX: [-60, 0], duration: 800, ease: 'outExpo' }); });
+      function () { animate(li, { opacity: [0, 1], translateX: [-40, 0], duration: 800, ease: 'outExpo' }); });
   });
   $$('#you, .h-form').forEach(function (c) {
     reveal(c, function () { c.style.opacity = 0; },
-      function () { animate(c, { opacity: [0, 1], translateY: [70, 0], duration: 1000, ease: 'outExpo', onComplete: function () { c.style.transform = ''; } }); });
+      function () { animate(c, { opacity: [0, 1], translateY: [50, 0], duration: 1000, ease: 'outExpo', onComplete: function () { c.style.transform = ''; } }); });
   });
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
