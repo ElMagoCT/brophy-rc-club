@@ -70,24 +70,65 @@
     .add('#curtain', { translateY: [0, '-102%'], duration: 780, ease: 'inOutExpo' }, 400)
     .add(logo, { opacity: [0, 1], scale: [0.5, 1], rotate: [-18, 0], duration: 1400, ease: SPRING }, 700)
     .add('.h-hero .dots', { opacity: [0, function (el) { return el.classList.contains('d1') ? 0.85 : 0.7; }], scale: [0.4, 1], duration: 900, delay: stagger(140) }, 760)
-    .add('.f-drone', { opacity: [0, 1], translateX: ['-70vw', 0], translateY: ['-30vh', 0], rotate: [-25, 0], duration: 1700, ease: 'outQuart' }, 900)
-    .add('.f-heli', { opacity: [0, 1], translateX: ['70vw', 0], translateY: ['-20vh', 0], rotate: [18, 0], duration: 1800, ease: 'outQuart' }, 1000)
-    .add('.f-plane', { opacity: [0, 1], translateX: ['30vw', 0], translateY: ['80vh', 0], rotate: [30, 0], duration: 1900, ease: 'outQuart' }, 1100)
-    .add('.f-jet', { opacity: [0, 1], translateX: ['-90vw', 0], translateY: ['20vh', 0], duration: 1300, ease: 'outExpo' }, 1250)
     .add('.h-copy .kicker', { opacity: [0, 1], translateX: [-28, 0], duration: 700 }, 980)
     .add(chars, { translateY: ['115%', '0%'], rotate: [9, 0], duration: 860, delay: stagger(22) }, 1040)
     .add('.h-copy > p, .h-copy .acts .btn', { opacity: [0, 1], translateY: [22, 0], duration: 760, delay: stagger(90) }, 1480)
     .add('.h-scroll', { opacity: [0, 1], duration: 600 }, 2100);
   setTimeout(function () { if (curtain.parentNode) curtain.remove(); }, 1400);
-  /* then they keep hovering: each on its own slow loop */
-  [['.f-drone', 10, 3, 2300], ['.f-heli', 12, -4, 2700], ['.f-plane', 16, 5, 3300], ['.f-jet', 8, -2, 2900]].forEach(function (f, i) {
-    var el = $(f[0]); if (!el) return;
-    setTimeout(function () { animate(el, { translateY: [0, -f[1]], rotate: [0, f[2]], duration: f[3], alternate: true, loop: true, ease: 'inOutSine' }); }, 3100 + i * 130);
-  });
+  /* ---- hero flights: the poster's aircraft take turns, each travelling the way it points ----
+     Positions are fractions of the hero's width / height. One cycle is CYCLE seconds, then it repeats.
+       jet    side view, nose right: rolls along the bottom, rotates and climbs out to the right
+       plane  top view, nose up-left (HEAD_PLANE): flies in, pulls one loop, leaves up-left
+       heli   side view, nose right: flies in nose-down, levels out and hovers, then leaves to the right
+       drone  no "front": drops in, slides sideways leaning into it, climbs away */
+  var sky = $('.h-sky'), F = { jet: $('.f-jet'), plane: $('.f-plane'), heli: $('.f-heli'), drone: $('.f-drone') };
+  var HEAD_PLANE = -122, CYCLE = 25, T0 = performance.now() + 2600;
+  var sm = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  var FL = {
+    jet: { at: 0, dur: 5.4, pos: function (u) {
+      var x = -0.34 + 1.75 * u * u, lift = Math.max(0, u - 0.52) / 0.48;
+      return [x, 0.84 - 0.95 * Math.pow(lift, 1.7)];
+    }, rot: function (ang, u) { return clamp(ang, -26, 0) * sm((u - 0.44) / 0.2); } },
+    plane: { at: 4.6, dur: 7.2, pos: function (u, W, H) {
+      var cx = 0.60, cy = 0.44, R = 0.22 * H / W;           /* loop radius, in width fractions */
+      if (u < 0.28) { var a = u / 0.28; return [1.18 - (1.18 - cx) * a, cy + 0.22]; }
+      if (u < 0.74) { var th = (90 + 360 * sm((u - 0.28) / 0.46) ) * Math.PI / 180; return [cx + R * Math.cos(th), cy + 0.22 * Math.sin(th)]; }
+      var b = (u - 0.74) / 0.26; return [cx - (cx + 0.2) * b, cy + 0.22 - 0.75 * b * b];
+    }, rot: function (ang) { return ang - HEAD_PLANE; } },
+    heli: { at: 10.6, dur: 7.4, pos: function (u) {
+      if (u < 0.36) { var a = 1 - Math.pow(1 - u / 0.36, 2.4); return [-0.22 + 0.56 * a, 0.34 - 0.2 * a]; }
+      if (u < 0.6) return [0.34 + 0.012 * (u - 0.36) / 0.24, 0.14];
+      var b = Math.pow((u - 0.6) / 0.4, 2.2); return [0.352 + 0.95 * b, 0.14 - 0.12 * b];
+    }, rot: function (ang, u, sp) { return -9 + clamp(sp * 26, 0, 17); } },
+    drone: { at: 16.8, dur: 7.4, pos: function (u) {
+      if (u < 0.3) { var a = 1 - Math.pow(1 - u / 0.3, 2.2); return [0.10, -0.3 + 0.5 * a]; }
+      if (u < 0.68) { var m = sm((u - 0.3) / 0.38); return [0.10 + 0.16 * m, 0.20 + 0.07 * m]; }
+      var b = Math.pow((u - 0.68) / 0.32, 2); return [0.26 - 0.2 * b, 0.27 - 0.7 * b];
+    }, rot: function (ang, u, sp, vx) { return clamp(vx * 70, -12, 12); } }
+  };
+  window.__rcFlightAt = function (sec) { T0 = performance.now() - sec * 1000; flights(performance.now()); };   /* for testing a moment of the cycle */
+  function flights(now) {
+    if (!sky) return;
+    var W = sky.offsetWidth, H = sky.offsetHeight, t = (now - T0) / 1000;
+    if (t < 0) return;
+    t = t % CYCLE;
+    for (var k in FL) {
+      var f = FL[k], el = F[k]; if (!el) continue;
+      var u = (t - f.at) / f.dur;
+      if (u < 0 || u > 1) { if (el.style.opacity !== '0') el.style.opacity = 0; continue; }
+      var a = f.pos(u, W, H), b = f.pos(Math.min(1, u + 0.004), W, H);
+      var dx = (b[0] - a[0]) * W, dy = (b[1] - a[1]) * H, sp = Math.sqrt(dx * dx + dy * dy) / (0.004 * f.dur) / W;
+      var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      if (dx === 0 && dy === 0) ang = el._ang || 0; else el._ang = ang;
+      var r = f.rot(ang, u, sp, dx / (0.004 * f.dur) / W);
+      el.style.opacity = 1;
+      el.style.transform = 'translate(' + (a[0] * W).toFixed(1) + 'px,' + (a[1] * H).toFixed(1) + 'px) translate(-50%,-50%) rotate(' + r.toFixed(2) + 'deg)';
+    }
+  }
 
   /* ---- pointer: the hero drifts with the mouse ---- */
   var px = 0, py = 0, tx = 0, ty = 0;
-  var drift = [[logo, 14], [$('.f-drone'), -40], [$('.f-heli'), -52], [$('.f-plane'), 44], [$('.f-jet'), 60], [$('.h-hero .dots.d1'), -22], [$('.h-hero .dots.d2'), 26]].filter(function (p) { return p[0]; });
+  var drift = [[logo, 14], [$('.h-hero .dots.d1'), -22], [$('.h-hero .dots.d2'), 26]].filter(function (p) { return p[0]; });
   if (hero && hov) {
     hero.addEventListener('pointermove', function (e) {
       var r = hero.getBoundingClientRect();
@@ -116,14 +157,14 @@
   }
 
   /* ---- "bring your own": scroll flies each poster piece in, lets it hover, and flies it out ----
-     per piece: [x vw, y vh, rotate deg, scale] coming in, holding, and leaving; bob = hover wobble (px) */
+     per piece: [x vw, y vh, rotate deg, scale] coming in, holding, and leaving */
   var kinds = $('#kinds'), arts = $$('.h-art'), steps = $$('.h-step'), kindN = $('#kindN'), kindBar = $('#kindBar'), NS = steps.length;
-  var PATH = [
-    { a: [-70, 60, -34, 0.7], b: [24, -10, 8, 1], c: [70, -80, 26, 0.8], bob: 6 },      /* plane: climbs across */
-    { a: [14, -95, 0, 0.8], b: [22, -12, 0, 1], c: [-85, -34, -14, 0.9], bob: 12 },     /* drone: drops in, hovers */
-    { a: [85, -24, 10, 0.9], b: [20, -12, -4, 1], c: [-85, -52, -16, 0.9], bob: 10 },   /* heli: sweeps through */
-    { a: [-125, 12, 2, 1], b: [14, -10, -3, 1], c: [130, -34, -7, 1.06], bob: 4 },      /* jet: streaks past */
-    { a: [30, 95, -12, 0.9], b: [14, -6, 0, 1], c: [14, -6, 0, 1], bob: 0 }             /* jeep: crawls up and stays */
+  var PATH = [                             /* head = which way the art points (deg, 0 = right); set = it turns to follow its path */
+    { a: [82, 78, 0, 0.7], b: [22, -8, 0, 1], c: [-72, -88, 0, 0.8], head: -122 },      /* plane: flies up-left, the way it points */
+    { a: [14, -95, 0, 0.8], b: [22, -12, 0, 1], c: [-85, -34, -10, 0.9] },              /* drone: drops in, slides away */
+    { a: [-95, -4, 8, 0.9], b: [20, -12, -8, 1], c: [100, -40, 9, 0.9] },               /* heli: nose right, flies through left to right */
+    { a: [-125, 16, 0, 1], b: [14, -8, -4, 1], c: [130, -56, -20, 1.06] },              /* jet: nose right, climbs out */
+    { a: [-70, 60, 10, 0.9], b: [14, -6, 0, 1], c: [14, -6, 0, 1] }                     /* jeep: crawls up from the left and stays */
   ];
   var mix = function (p, q, t) { return p + (q - p) * t; }, io2 = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   function kindsAt(p, now) {                 /* p: 0..1 through the section */
@@ -137,9 +178,9 @@
       var tin = io2(clamp(u / 0.34, 0, 1)), tout = last ? 0 : io2(clamp((u - 0.7) / 0.3, 0, 1));
       var from = tout > 0 ? P.b : P.a, to = tout > 0 ? P.c : P.b, t = tout > 0 ? tout : tin;
       var x = mix(from[0], to[0], t), y = mix(from[1], to[1], t), r = mix(from[2], to[2], t), sc = mix(from[3], to[3], t);
-      var held = tin * (1 - tout), bob = Math.sin(now / 620 + k) * P.bob * held;
+      if (P.head !== undefined) r = Math.atan2((to[1] - from[1]) * innerHeight, (to[0] - from[0]) * innerWidth) * 180 / Math.PI - P.head;
       art.style.opacity = clamp(Math.min(u / 0.08, last ? 1 : (1 - u) / 0.06), 0, 1).toFixed(3);
-      art.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(2) + 'vw,' + y.toFixed(2) + 'vh) translateY(' + bob.toFixed(1) + 'px) rotate(' + (r + bob * 0.12).toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+      art.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(2) + 'vw,' + y.toFixed(2) + 'vh) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
       var a = k === 0 && p <= 0 ? 1 : ease(clamp((u - 0.06) / 0.2, 0, 1)), b = last ? 0 : clamp((u - 0.84) / 0.16, 0, 1), o = a * (1 - b);
       st.style.opacity = o.toFixed(3);
       st.style.transform = 'translateY(' + ((1 - a) * 60 - b * 60).toFixed(1) + 'px)';
@@ -168,11 +209,11 @@
     if (hero) {                              /* the hero pieces drift with the mouse and scatter as you leave */
       var hp = clamp(y / Math.max(1, hero.offsetHeight), 0, 1);
       drift.forEach(function (h, n) {
-        var out = n === 0 ? 0 : hp * (h[1] > 0 ? 1 : -1) * 40;
-        h[0].style.translate = 'calc(' + (px * h[1]).toFixed(2) + 'px + ' + out.toFixed(2) + 'vw) ' + (py * h[1] - (n === 0 ? 0 : hp * 160)).toFixed(2) + 'px';
+        h[0].style.translate = (px * h[1]).toFixed(2) + 'px ' + (py * h[1]).toFixed(2) + 'px';
       });
       if (logo) { logo.style.scale = (1 - hp * 0.12).toFixed(4); logo.style.rotate = (-hp * 10).toFixed(2) + 'deg'; }
     }
+    flights(performance.now());
     if (kinds) kindsAt(-rest(kinds) / Math.max(1, kinds.offsetHeight - vh), performance.now());
     scrubs.forEach(function (s) {
       var t = rest(s[0]), own = s[0].offsetHeight;

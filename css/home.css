@@ -3,17 +3,20 @@
    club's cars are one part of it. Motion is js/home.js + anime.js; with no JS every section is still
    readable, stacked. (The 3D truck lives on the Driver Path page and in the video, not here.) */
 .h-hero,.h-kinds{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
-.h-hero{position:relative;min-height:calc(100svh - 80px);display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:0 30px;
+.h-hero{position:relative;overflow:hidden;min-height:calc(100svh - 80px);display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:0 30px;
   padding:0 max(22px,calc(50vw - 560px)) 40px}
 .h-hero .dots.d1{width:260px;height:210px;left:max(0px,calc(50vw - 640px));top:-10px;opacity:.85}
 .h-hero .dots.d2{width:220px;height:280px;right:max(0px,calc(50vw - 640px));top:46%;opacity:.7}
 .h-stage{position:relative;z-index:2;aspect-ratio:1258/1028;width:100%}
 .h-logo{position:absolute;inset:0;width:100%;height:auto;display:block;filter:drop-shadow(0 16px 20px rgba(80,10,15,.16));will-change:transform,translate}
 .h-fly{position:absolute;height:auto;pointer-events:none;will-change:transform,translate;filter:drop-shadow(0 12px 12px rgba(60,30,20,.16))}
-.f-drone{width:34%;left:-9%;top:-13%}
-.f-heli{width:27%;right:-6%;top:-9%}
-.f-plane{width:19%;right:-17%;bottom:2%}
-.f-jet{width:44%;left:-16%;bottom:-15%}
+.h-sky{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.h-sky .h-fly{left:0;top:0}
+.f-drone{width:min(250px,20vw);left:4%!important;top:6%!important}
+.f-heli{width:min(230px,18vw);left:30%!important;top:4%!important}
+.f-plane{width:min(120px,9.5vw);left:auto!important;right:4%;top:auto!important;bottom:6%}
+.f-jet{width:min(380px,30vw);left:1%!important;top:auto!important;bottom:2%}
+html.motion .h-sky .h-fly{left:0!important;top:0!important;right:auto;bottom:auto;opacity:0}
 .h-copy{position:relative;z-index:3}
 .h-copy .kicker{font-family:var(--font-display);font-weight:500;letter-spacing:.3em;text-transform:uppercase;font-size:14px;color:var(--red)}
 .h-copy h1{font-family:var(--font-display);font-weight:700;font-size:clamp(46px,7vw,104px);line-height:.92;text-transform:uppercase;margin:10px 0 16px;letter-spacing:.005em}
