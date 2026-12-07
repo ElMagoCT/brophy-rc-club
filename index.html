@@ -1,33 +1,34 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" class="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brophy RC · Radio Control Club</title>
 <meta name="description" content="Drive the Brophy Radio Control Club's 1/14 scale RC cars: Level 1, Level 2 and Level 3.">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#efe8dc">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0b0b">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/rc.css?v=4">
+<link rel="stylesheet" href="css/rc.css?v=7">
 <link rel="stylesheet" href="css/signin.css">
+<link rel="stylesheet" href="css/home.css?v=1">
 </head>
 <body>
-<div id="paper-bg" aria-hidden="true"><div class="vignette"></div></div>
+<div id="stagebg" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="rg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5a080d"/><stop offset=".38" stop-color="#8e121a"/><stop offset=".72" stop-color="#c4202a"/><stop offset="1" stop-color="#ee3d33"/></linearGradient>
   <path id="gear" d="M50.0 9.5 L55.3 9.8 L57.9 2.7 L68.9 5.9 L67.2 13.4 L71.9 15.9 L76.2 19.1 L82.3 14.5 L89.8 23.1 L84.3 28.5 L86.8 33.2 L88.7 38.1 L96.4 37.5 L98.0 48.9 L90.5 50.5 L90.1 55.8 L89.0 61.0 L95.7 64.6 L91.0 75.0 L83.8 72.3 L80.6 76.5 L76.9 80.3 L80.6 87.0 L70.9 93.2 L66.4 87.0 L61.4 88.9 L56.2 90.0 L55.7 97.7 L44.3 97.7 L43.8 90.0 L38.6 88.9 L33.6 87.0 L29.1 93.2 L19.4 87.0 L23.1 80.3 L19.4 76.5 L16.2 72.3 L9.0 75.0 L4.3 64.6 L11.0 61.0 L9.9 55.8 L9.5 50.5 L2.0 48.9 L3.6 37.5 L11.3 38.1 L13.2 33.2 L15.7 28.5 L10.2 23.1 L17.7 14.5 L23.8 19.1 L28.1 15.9 L32.8 13.4 L31.1 5.9 L42.1 2.7 L44.7 9.8Z"/>
 </defs></svg>
 <div class="wrap">
 
-  <section class="hero">
-    <div class="dots d1"></div><div class="dots d2 fine"></div>
-    <img class="logo" src="img/art/logo.webp" alt="Radio Control Club logo" width="1258" height="1028">
-    <div class="copy">
-      <img class="fly heli" src="img/art/heli.webp" alt="" width="354" height="196">
+  <section class="h-hero">
+    <div class="h-glow"></div>
+    <div class="h-word" aria-hidden="true">RC</div>
+    <img class="h-truck" src="img/truck/hero.webp" alt="The club's 1/14 scale monster truck" width="1600" height="900">
+    <div class="h-copy">
       <div class="kicker">Brophy Radio Control Club</div>
       <h1><span class="thin">Drive the</span> club's RC cars</h1>
       <p>1/14 scale, four-wheel drive, brushless and fast. Three levels get you from your first drive to helping run the club.</p>
@@ -36,23 +37,41 @@
         <a class="btn" href="car/">How the car works</a>
       </div>
     </div>
+    <ul class="h-stats">
+      <li><b data-n="50">50</b><span>mph, flat out</span></li>
+      <li><b data-n="14" data-pre="1/">1/14</b><span>scale</span></li>
+      <li><b data-n="4" data-post="WD">4WD</b><span>brushless</span></li>
+      <li><b data-n="70" data-post="%">70%</b><span>power on Level 1</span></li>
+    </ul>
+    <div class="h-scroll" aria-hidden="true"><i></i>Scroll</div>
+  </section>
+
+  <section class="h-tear" id="tear" aria-label="What's under the body">
+    <div class="h-pin">
+      <div class="h-tear-head"><span>Under the body</span><b id="tearN">01</b><em>/ 05</em></div>
+      <div class="h-frames">
+        <img class="h-frame" data-i="0" src="img/truck/chassis.webp" alt="" width="1600" height="900" loading="lazy">
+        <img class="h-frame" data-i="1" src="img/truck/drive.webp" alt="" width="1600" height="900" loading="lazy">
+        <img class="h-frame" data-i="2" src="img/truck/steering.webp" alt="" width="1600" height="900" loading="lazy">
+        <img class="h-frame" data-i="3" src="img/truck/suspension.webp" alt="" width="1600" height="900" loading="lazy">
+        <img class="h-frame" data-i="4" src="img/truck/wheel.webp" alt="" width="1600" height="900" loading="lazy">
+      </div>
+      <div class="h-steps">
+        <div class="h-step" data-i="0"><div class="k">01 &middot; Body off</div><h2>Four body clips, and the shell lifts away.</h2><p>The chassis is a flat metal plate with tall rails. Battery on the left, ESC on the right, receiver up front, motor at the back.</p></div>
+        <div class="h-step" data-i="1"><div class="k">02 &middot; Drivetrain</div><h2>40,000 RPM, geared down.</h2><p>A small pinion drives the big spur gear. A slipper clutch saves the gears on hard landings, and one long shaft feeds the front diff.</p></div>
+        <div class="h-step" data-i="2"><div class="k">03 &middot; Steering</div><h2>Servo, bellcranks, knuckles.</h2><p>The servo swings a horn, two bellcranks move as a pair, and a rod runs out to each front wheel. The blue spring is the servo saver.</p></div>
+        <div class="h-step" data-i="3"><div class="k">04 &middot; Suspension</div><h2>Arms, pins and oil shocks.</h2><p>Every wheel hangs on an A-arm that pivots on a steel hinge pin. The spring holds the truck up and the oil slows it down.</p></div>
+        <div class="h-step" data-i="4"><div class="k">05 &middot; Wheels</div><h2>One tiny pin does the driving.</h2><p>The wheel slides onto a hex hub locked to the axle by a pin. Lose the pin and the wheel just spins.</p></div>
+      </div>
+      <div class="h-rail" aria-hidden="true"><i id="tearBar"></i></div>
+      <a class="btn h-more" href="car/">The whole car, explained &rarr;</a>
+    </div>
   </section>
 
   <div class="ticker" aria-hidden="true"><div class="tk"><span>Watch</span><i></i><span>Quiz</span><i></i><span>Drive</span><i></i><span>Build</span><i></i><span>Race</span><i></i></div></div>
 
-  <div class="jointoday" aria-label="Drive today: start the Driver Path">
-    <span class="w" aria-hidden="true">Drive</span>
-    <a class="stamp" href="level-1/"><span>Start<br>here</span></a>
-    <span class="w" aria-hidden="true">Today</span>
-  </div>
-
-  <div class="card" id="you">
-    <h2>You</h2>
-    <div id="youBody" class="muted">Loading&hellip;</div>
-  </div>
-
-  <div class="card">
-    <h2>The levels</h2>
+  <section class="h-sec" id="levels">
+    <div class="h-title"><span class="thin">Three</span> levels</div>
     <div class="ladder" id="ladder">
       <div class="rung" data-l="1">
         <div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>1</b></div>
@@ -82,31 +101,37 @@
         <div class="how">Picked by the Level 3s</div>
       </div>
     </div>
+  </section>
+
+  <div class="card" id="you">
+    <h2>You</h2>
+    <div id="youBody" class="muted">Loading&hellip;</div>
   </div>
 
-  <div class="card">
-    <img class="corner-art drone" src="img/art/drone.webp" alt="" width="439" height="251" loading="lazy">
-    <h2>Every time you drive</h2>
-    <ul class="checklist">
-      <li><b>Remote on first,</b> then the car. Off is the other way round: car first.</li>
-      <li><b>Only in the area a Level 3 sets up,</b> with a Level 3 there.</li>
-      <li><b>People first.</b> Someone walks in? Let go of the trigger and wait.</li>
-      <li><b>Smooth on the trigger.</b> Small squeezes, small turns.</li>
-      <li><b>Slower car = low battery.</b> Stop, switch the car off, unplug it.</li>
-      <li><b>No water.</b> It's splash-resistant, not a boat.</li>
-      <li><b>Done?</b> Car off, battery unplugged, remote off, everything back where it lives.</li>
-    </ul>
+  <section class="h-sec h-rules">
+    <div class="h-title"><span class="thin">Every time</span> you drive</div>
+    <ol class="h-list">
+      <li><i>01</i><span><b>Remote on first,</b> then the car. Off is the other way round: car first.</span></li>
+      <li><i>02</i><span><b>Only in the area a Level 3 sets up,</b> with a Level 3 there.</span></li>
+      <li><i>03</i><span><b>People first.</b> Someone walks in? Let go of the trigger and wait.</span></li>
+      <li><i>04</i><span><b>Smooth on the trigger.</b> Small squeezes, small turns.</span></li>
+      <li><i>05</i><span><b>Slower car = low battery.</b> Stop, switch the car off, unplug it.</span></li>
+      <li><i>06</i><span><b>No water.</b> It's splash-resistant, not a boat.</span></li>
+      <li><i>07</i><span><b>Done?</b> Car off, battery unplugged, remote off, everything back where it lives.</span></li>
+    </ol>
+  </section>
+
+  <section class="h-split">
+    <a class="h-tile" href="skills/"><img src="img/art/drone.webp" alt="" width="439" height="251" loading="lazy"><b>Other RC skills</b><span>Drones, planes, helicopters, boats and rock crawling. Quick, casual videos.</span><em>Watch them &rarr;</em></a>
+    <a class="h-tile" href="car/"><img src="img/truck/side.webp" alt="" width="1600" height="900" loading="lazy"><b>The car</b><span>Every part, the remote, who sets what, battery care.</span><em>Read it &rarr;</em></a>
+  </section>
+
+  <div class="jointoday" aria-label="Drive today: start the Driver Path">
+    <span class="w" aria-hidden="true">Drive</span>
+    <a class="stamp" href="level-1/"><span>Start<br>here</span></a>
+    <span class="w" aria-hidden="true">Today</span>
   </div>
 
-  <div class="card" id="skills">
-    <img class="corner-art plane" src="img/art/plane.webp" alt="" width="310" height="495" loading="lazy">
-    <h2>Other RC skills</h2>
-    <p style="max-width:62ch">Quick, casual videos on flying drones, planes and helicopters, driving boats, and rock crawling.
-      General RC know-how, not part of the levels.</p>
-    <div class="acts"><a class="btn" href="skills/">Watch them</a></div>
-  </div>
-
-  <img class="footart" src="img/art/jeep.webp" alt="" width="594" height="308" loading="lazy">
   <footer>
     <span>Questions: ask a Level 3.</span>
   </footer>
