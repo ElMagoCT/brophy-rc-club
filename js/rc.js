@@ -73,6 +73,12 @@
       return RC.board;
     });
   };
+  /* a signed-in GET on /api/rc (the Level 3 review list and photos) */
+  RC.get = function (query) {
+    var h = {}, a = auth();
+    if (a && a.token) h['X-Pilot-Token'] = a.token;
+    return fetch(API() + '/api/rc?' + query, { headers: h, cache: 'no-store' }).then(function (r) { return r.json(); });
+  };
   RC.post = function (body) {
     if (!window.FPV || !FPV.post) return Promise.reject(new Error('The sign-in script did not load. Reload the page.'));
     return FPV.post('/api/rc', body).then(function (r) {
@@ -96,7 +102,7 @@
     var m = RC.me();
     if (!m) { close(); return; }
     var next = m.level === 0 ? '<a class="mgo" href="' + BASE + 'level-1/">Start the Operator Path &rarr;</a>'
-      : m.level === 1 ? '<div class="mhint">You drive at 25%, set by a Level 3, and you can race. Next: show skill and responsibility (placing well in a race counts) and do a build session (a repair or rebuild). That&rsquo;s Level 2.</div>'
+      : m.level === 1 ? '<div class="mhint">You drive at 25%, set by a Level 3, and you can race. Next: show skill and responsibility (placing well in a race counts), do a build session (a repair or rebuild) and sign the equipment use waiver. That&rsquo;s Level 2.</div>'
       : m.level === 2 ? '<div class="mhint">You set your own speed. Level 3 has no checklist: the Level 3s pick people who show particular passion and skill, put time into the club and are willing to share resources.</div>'
       : '<a class="mgo" href="' + BASE + 'mentors/">Check people off &rarr;</a>';
     panel.innerHTML =
@@ -152,6 +158,61 @@
     label(); apply();
     if (foot) foot.appendChild(b);
   })();
+
+  /* Photo submissions (2026-12-08): the signed equipment use waiver and the build / repair badges are proved with a
+     picture, like the FPV Pilot Agreement. RC.photo(kind, title, hint) opens a small sheet: take a picture (phones open
+     the camera) or choose a file, shrink it to a 1600 px JPEG, add a note, send it to /api/rc {op:'submit'}; a Level 3
+     checks it on the Check-offs page. RC.subFor(kind) = your latest submission of that kind (from RC.board.me.subs). */
+  RC.KINDS = { waiver: 'Equipment use waiver', build: 'Car repair', 'p-repair': 'Plane repair', 'b-care': 'Boat care', solder: 'Soldering' };
+  RC.subFor = function (kind) {
+    var m = RC.board && RC.board.me, l = (m && m.subs) || [];
+    return l.filter(function (x) { return x.kind === kind; }).sort(function (a, b) { return b.at - a.at; })[0] || null;
+  };
+  RC.shrink = function (file) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var max = 1600, k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.8));
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); no(new Error('That file is not a picture.')); };
+      im.src = u;
+    });
+  };
+  RC.photo = function (kind, hint) {
+    if (!RC.me()) { RC.signIn(); return; }
+    var old = document.getElementById('rcPhoto'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'rcPhoto'; d.className = 'photosheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Submit a photo');
+    d.innerHTML = '<div class="ps-card"><div class="ps-k">Submit a photo</div><h3>' + esc(RC.KINDS[kind] || kind) + '</h3>' +
+      '<p class="ps-hint">' + (hint || '') + '</p>' +
+      '<label class="btn primary ps-pick">Take or choose a photo<input type="file" accept="image/*" capture="environment" hidden></label>' +
+      '<img class="ps-img" alt="" hidden><textarea class="ps-note" maxlength="300" placeholder="A note for the Level 3 (optional)"></textarea>' +
+      '<div class="ps-msg"></div><div class="acts"><button type="button" class="btn primary ps-send" disabled>Send for review</button><button type="button" class="btn ps-x">Cancel</button></div></div>';
+    document.body.appendChild(d);
+    var data = null, msg = d.querySelector('.ps-msg'), send = d.querySelector('.ps-send');
+    function shut() { d.remove(); }
+    d.addEventListener('click', function (e) { if (e.target === d) shut(); });
+    d.querySelector('.ps-x').onclick = shut;
+    d.querySelector('input[type=file]').onchange = function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      msg.textContent = 'Getting it ready…';
+      RC.shrink(f).then(function (u) { data = u; var im = d.querySelector('.ps-img'); im.src = u; im.hidden = false; send.disabled = false; msg.textContent = ''; },
+        function (er) { msg.textContent = er.message; });
+    };
+    send.onclick = function () {
+      if (!data) return;
+      send.disabled = true; msg.textContent = 'Sending…';
+      RC.post({ op: 'submit', kind: kind, photo: data, note: d.querySelector('.ps-note').value }).then(function (j) {
+        if (!j || !j.ok) {
+          send.disabled = false;
+          msg.textContent = j && j.code === 'op' ? 'Photo check-offs are not switched on at the club server yet. Show it to a Level 3 in person for now.' : (j && j.error) || 'Not sent. Try again.';
+          return;
+        }
+        msg.textContent = 'Sent. A Level 3 will check it.'; setTimeout(shut, 1200); RC.load();
+      }, function () { send.disabled = false; msg.textContent = 'Could not reach the club server.'; });
+    };
+  };
 
   draw();
   if (!window.FPV) {

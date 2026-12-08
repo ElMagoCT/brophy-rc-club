@@ -12,7 +12,11 @@ remote's speed dial.
 - **Level 1**: watch the how-to video, pass the quiz (8 of 10). Drives at 25%, set by a Level 3 on the remote's speed dial.
   Anyone Level 1 can race.
 - **Level 2**: a Level 3 ticks **Skill** (API box `l2`: placed well in a race, or drove with skill and
-  responsibility) and **Build** (a build session: a repair or rebuild on a club car). Then they set
+  responsibility), **Build** (a build session: a repair or rebuild on a club car) and **Waiver** (box `waiver`, 2026-12-08:
+  the equipment use waiver, `waiver/` terms + `waiver/sign.html` printable; liable for club cars, others' cars,
+  people; borrowing rules). The driver photographs the signed paper / finished build and sends it from the Operator
+  Path (`RC.photo`, POST `{op:'submit',kind,photo,note}`); Level 3s pass or send back on Check-offs (`op:'review'`).
+  Badge kinds `p-repair`, `b-care`, `solder` work the same way (`me.badges`). Then they set
   their own speed. Micah: "its chill for people to be level 2 for now".
 - **Level 3** (the API's `mentor`, box `l3`), Micah 2026-12-06: "show particular passion and skill",
   gives time, and a *willingness* to share resources (not necessarily providing them); "a little
@@ -67,10 +71,13 @@ of the video and an optional window in the level 1 path." So:
 `level-1/` is the **Operator Path** (was Driver Path): a banner with RC cars / RC planes tabs; each path is a row of level cards
 whose requirements are checkboxes linking to resources/quizzes, plus badges (battery care, car repair, plane repair), the sims and a
 plane preflight list. Car boxes l1/l2/build/l3 come from the API (read-only); everything else is a personal checklist in localStorage
-`rc.op.v1` (js/oppath.js). Planes have no API tracking yet; the plane quiz (`level-1/plane-quiz/`) is a practice quiz graded in the
+`rc.op.v1` (js/oppath.js). Since 2026-12-08 there is no separate badge list: each badge is an inline item on the vehicle's level card
+(`li.bdgreq`, "What it takes" details); a shared `data-k` (battery, radio) ticks on every vehicle. Photo-backed items show a
+"Submit a photo" button and a status (waiting / sent back + note / passed). Planes have no API tracking yet; the plane quiz (`level-1/plane-quiz/`) is a practice quiz graded in the
 page (10/10) that ticks `p-quiz`. Home aircraft have CSS rotor overlays (.rotor disc/bar) for spinning props.
 
 ## The car
+= JIUSI MT14R (sold as Jyscend). Manual self-hosted at `docs/car-manual-MT14R.pdf`; `car/#parts` lists part numbers.
 Jyscend 1/14 brushless 4x4 truggy (Amazon B0FKG62FT2): 3S LiPo, rated ~50 mph, splash-resistant,
 2.4 GHz pistol-grip remote with ST/TH trims, a speed DIAL (not a 70/100% switch) and a light button.
 `car/` explains it (parts, how it works, the remote, who sets what by level, LiPo care, water, build
@@ -85,6 +92,7 @@ it opens with "Bring your own, or share ours" (#shelf): a shelf anyone can store
   script.txt, vo/; the old notebook-look v1 is in v1/). Micah's ElevenLabs voice "The Micah Tucker",
   eleven_v4. Pipeline: `tools/align.py`, `tools/timing.py . 0.4 1.8 "RC cars"`,
   `tools/render.js film.html light out/... vo/take.mp3 0.4`.
+  Current is v3 (`rc-driving/v3`): timing lead 1.0 / tail 2.5, render lead 1.0. The 25% line was spliced in (v3/splice25.py) without re-timing.
 - Every quiz question is answered in the video: change the script and the quiz together.
 - The quiz is its own page, `level-1/quiz/` (the Driver Path page links to it). It opens after 90 % of
   the video (localStorage `rc.watched.v1`, set on the Driver Path page) or "Already watched it?".

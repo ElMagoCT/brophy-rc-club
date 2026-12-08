@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/rc.css?v=9">
+<link rel="stylesheet" href="css/rc.css?v=10">
 <link rel="stylesheet" href="css/signin.css">
 <link rel="stylesheet" href="css/home.css?v=21">
 </head>
@@ -100,9 +100,10 @@
         <div class="n">Your own speed</div>
         <ul>
           <li><b>Show skill and responsibility:</b> place well in a race, or just drive well and look after the cars and the people around you.</li>
-          <li><b>Do a build session:</b> a repair or a rebuild on one of the club's cars.</li>
+          <li><b>Do a build session:</b> a repair or a rebuild on one of the club's cars (send a photo of it).</li>
+          <li><b>Sign the <a href="waiver/">equipment use waiver</a></b> with a parent: you're responsible for damage to club cars, other people's cars and people.</li>
         </ul>
-        <p>A Level 3 checks off both. Then you <b>set your own speed</b>. Most drivers stay at Level 2, and that's fine.</p>
+        <p>A Level 3 checks off all three. Then you <b>set your own speed</b>. Most drivers stay at Level 2, and that's fine.</p>
         <div class="how">A Level 3 checks you off</div>
       </div>
       <div class="rung mentor" data-l="mentor">
@@ -178,7 +179,7 @@
 </div>
 <!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
-<script src="js/rc.js?v=4"></script>
+<script src="js/rc.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/animejs@4.0.2/lib/anime.iife.min.js"></script>
 <script src="js/home.js?v=19"></script>
 <script>
@@ -200,7 +201,7 @@
     }
     box.className = '';
     var next = lv === 0 ? 'Next: <a href="level-1/">watch the video and take the quiz</a>.'
-      : lv === 1 ? 'You can drive at 25% power (a Level 3 sets your speed), and you can race. Next: show skill and responsibility (placing well in a race counts) and do a build session (a repair or rebuild). That\'s Level 2.'
+      : lv === 1 ? 'You can drive at 25% power (a Level 3 sets your speed), and you can race. Next: show skill and responsibility (placing well in a race counts) do a build session (a repair or rebuild) and sign the equipment use waiver. That\'s Level 2.'
       : lv === 2 ? 'You set your own speed. Level 3 has no checklist: it\'s for people who show particular passion and skill, put time into the club and are willing to share resources. The Level 3s pick.'
       : 'You help people through the levels and check them off on the <a href="mentors/">Check-offs</a> page.';
     box.innerHTML = '<div class="status"><b>' + esc(m.name) + '</b>' + RC.chip(lv) + '</div><p class="muted" style="margin:10px 0 0">' + next + '</p>';

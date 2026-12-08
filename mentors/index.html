@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/rc.css?v=9">
+<link rel="stylesheet" href="../css/rc.css?v=10">
 <link rel="stylesheet" href="../css/signin.css">
 </head>
 <body>
@@ -35,6 +35,14 @@
     <div id="gateBody"></div>
   </div>
 
+  <div class="card" id="reviewCard" hidden>
+    <h2>Photos to check</h2>
+    <p class="small muted">Signed waivers and pictures of finished repairs. Pass one and it ticks the box (or the badge) with your name;
+      send it back with a note and they can try again. Click a photo to open it full size.</p>
+    <div class="msg" id="rmsg" role="status" aria-live="polite"></div>
+    <div class="revq" id="revq"></div>
+  </div>
+
   <div class="card" id="boardCard" hidden>
     <h2>Drivers</h2>
     <ul class="small muted" style="margin-bottom:12px">
@@ -43,7 +51,8 @@
       <li><b>Skill</b>: they placed well in a race, or you've seen them drive with skill and responsibility: smooth,
         in the area, stopping for people, looking after the car.</li>
       <li><b>Build</b>: they did a build session with you, a repair or a rebuild on one of the club's cars.
-        <b>Skill + Build make them Level 2</b>; then they set their own speed. Most drivers stay there.</li>
+        <b>Waiver</b>: the equipment use waiver, signed with a parent (they send a photo of it; pass it below, or tick it once you've seen the paper).
+        <b>Skill + Build + Waiver make them Level 2</b>; then they set their own speed. Most drivers stay there.</li>
       <li><b>Level 3</b> (Level 2 first): only for someone who shows particular passion and skill, puts time into the
         club and is willing to share resources. It carries responsibility and we want <b>only a few</b>, so agree it
         with the other Level 3s before you tick it.</li>
@@ -54,7 +63,7 @@
     </div>
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
     <table class="board">
-      <thead><tr><th>Driver</th><th class="hide-sm">Level</th><th class="c">Level 1</th><th class="c">Skill</th><th class="c">Build</th><th class="c">Level 3</th></tr></thead>
+      <thead><tr><th>Driver</th><th class="hide-sm">Level</th><th class="c">Level 1</th><th class="c">Skill</th><th class="c">Build</th><th class="c">Waiver</th><th class="c">Level 3</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <h3>Add a driver</h3>
@@ -72,11 +81,11 @@
 </div>
 <!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
-<script src="../js/rc.js?v=4"></script>
+<script src="../js/rc.js?v=5"></script>
 <script>
 (function () {
-  var esc = RC.esc, ROSTER = null, BOXES = ['l1', 'l2', 'build', 'l3'];
-  var LABEL = { l1: 'Level 1', l2: 'Skill', build: 'Build', l3: 'Level 3' };
+  var esc = RC.esc, ROSTER = null, BOXES = ['l1', 'l2', 'build', 'waiver', 'l3'];
+  var LABEL = { l1: 'Level 1', l2: 'Skill', build: 'Build', waiver: 'Waiver', l3: 'Level 3' };
   function day(t) { try { return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (e) { return ''; } }
   function say(t, cls) { var m = document.getElementById('msg'); m.className = 'msg' + (cls ? ' ' + cls : ''); m.textContent = t || ''; }
   function draw() {
@@ -99,13 +108,13 @@
       return '<tr' + (self ? ' class="me"' : '') + '><td><span class="who">' + esc(d.name) + '</span>' + (d.auto ? ' <span class="small muted">(Level 3 from the start)</span>' : '') + '</td>' +
         '<td class="hide-sm">' + RC.chip(d.level) + '</td>' +
         BOXES.map(function (b) {
-          var v = d[b], early = b === 'l3' && !v && !(d.l1 && d.l2 && d.build), dis = self || d.auto || early;
+          var v = d[b], early = b === 'l3' && !v && !(d.l1 && d.l2 && d.build && d.waiver), dis = self || d.auto || early;
           if (d.auto && !v) return '<td class="c muted" title="Level 3 from the start">&ndash;</td>';
           var tip = v ? (b === 'l1' && v.score ? 'Quiz ' + v.score + '/10' : 'by ' + (v.by || '?')) + ', ' + day(v.at) : early ? 'Level 2 first' : '';
           return '<td class="c"><input type="checkbox" data-s="' + esc(d.slug) + '" data-b="' + b + '"' + (v ? ' checked' : '') + (dis ? ' disabled' : '') +
             ' aria-label="' + esc(d.name + ': ' + LABEL[b]) + '" title="' + esc(tip) + '">' + (v ? '<span class="when">' + esc(day(v.at)) + '</span>' : '') + '</td>';
         }).join('') + '</tr>';
-    }).join('') || '<tr><td colspan="6" class="muted">Nobody yet. Drivers show up here when they pass the Level 1 quiz.</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="muted">Nobody yet. Drivers show up here when they pass the Level 1 quiz.</td></tr>';
   }
   document.getElementById('rows').addEventListener('change', function (e) {
     var t = e.target; if (!t.matches('input[type=checkbox]')) return;
@@ -119,6 +128,44 @@
     }, function () { t.checked = !on; say('Could not reach the club server.', 'bad'); }).then(function () { t.disabled = false; });
   });
   document.getElementById('find').addEventListener('input', draw);
+
+  /* photos to check (2026-12-08): GET /api/rc?review=1, each photo by ?photo=, pass/fail = POST {op:'review'} */
+  var RQ = null;
+  function rsay(t, cls) { var m = document.getElementById('rmsg'); m.className = 'msg' + (cls ? ' ' + cls : ''); m.textContent = t || ''; }
+  function loadReview() {
+    var m = RC.me(), card = document.getElementById('reviewCard');
+    if (!m || m.level !== 'mentor') { card.hidden = true; return; }
+    RC.get('review=1').then(function (j) {
+      if (!j || !j.ok) { card.hidden = !(j && j.code !== 'op'); if (!card.hidden) rsay((j && j.error) || 'Could not load the photos.', 'bad'); return; }
+      RQ = j.items || []; card.hidden = false; drawReview();
+    }, function () {});
+  }
+  function drawReview() {
+    var q = document.getElementById('revq'), me = RC.me();
+    if (!RQ.length) { q.innerHTML = '<p class="muted small">Nothing waiting.</p>'; return; }
+    q.innerHTML = RQ.map(function (x) {
+      var mine = me && x.slug === me.slug;
+      return '<div class="revi" data-id="' + esc(x.id) + '" data-s="' + esc(x.slug) + '"><b>' + esc(x.name) + '</b><span class="small">' + esc((RC.KINDS && RC.KINDS[x.kind]) || x.kind) + ' &middot; ' + esc(day(x.at)) + '</span>' +
+        '<img alt="Photo from ' + esc(x.name) + '" data-p="' + esc(x.photo) + '">' + (x.note ? '<span class="small">&ldquo;' + esc(x.note) + '&rdquo;</span>' : '') +
+        (mine ? '<span class="small muted">Yours: another Level 3 checks it.</span>' :
+        '<textarea placeholder="Note (needed to send it back)" maxlength="300"></textarea><div class="acts"><button class="btn primary" type="button" data-r="pass">Pass</button><button class="btn" type="button" data-r="fail">Send back</button></div>') + '</div>';
+    }).join('');
+    [].forEach.call(q.querySelectorAll('img[data-p]'), function (im) {
+      RC.get('photo=' + encodeURIComponent(im.getAttribute('data-p'))).then(function (j) { if (j && j.ok) im.src = 'data:' + j.type + ';base64,' + j.base64; }, function () {});
+    });
+  }
+  document.getElementById('revq').addEventListener('click', function (e) {
+    var im = e.target.closest('img[src]');
+    if (im) { var w = window.open(); if (w) w.document.write('<img src="' + im.src + '" style="max-width:100%">'); return; }
+    var b = e.target.closest('button[data-r]'); if (!b) return;
+    var it = b.closest('.revi'), note = it.querySelector('textarea').value.trim(), r = b.getAttribute('data-r');
+    if (r === 'fail' && !note) { rsay('Write what to fix, then send it back.', 'bad'); return; }
+    [].forEach.call(it.querySelectorAll('button'), function (x) { x.disabled = true; }); rsay('Saving…');
+    RC.post({ op: 'review', driver: it.getAttribute('data-s'), id: it.getAttribute('data-id'), result: r, note: note }).then(function (j) {
+      if (!j || !j.ok) { rsay((j && j.error) || 'Not saved.', 'bad'); [].forEach.call(it.querySelectorAll('button'), function (x) { x.disabled = false; }); return; }
+      rsay(r === 'pass' ? 'Passed.' : 'Sent back.', 'ok'); RQ = RQ.filter(function (x) { return x.id !== it.getAttribute('data-id'); }); drawReview(); return RC.load();
+    }, function () { rsay('Could not reach the club server.', 'bad'); [].forEach.call(it.querySelectorAll('button'), function (x) { x.disabled = false; }); });
+  });
   function roster() {
     if (ROSTER) return;
     ROSTER = [];
@@ -137,7 +184,7 @@
       document.getElementById('addName').value = ''; say('Added ' + p.name + ' with Level 1.', 'ok'); return RC.load();
     }, function () { say('Could not reach the club server.', 'bad'); });
   };
-  document.addEventListener('rc:board', function () { draw(); var m = RC.me(); if (m && m.level === 'mentor') roster(); });
+  document.addEventListener('rc:board', function () { draw(); var m = RC.me(); if (m && m.level === 'mentor') { roster(); if (!RQ) loadReview(); } });
   document.addEventListener('auth:change', draw);
   draw();
 })();
