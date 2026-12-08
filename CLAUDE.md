@@ -129,5 +129,10 @@ Micah: the home scroll scene is Brophy's front lawn (from his Google Earth recor
   x 1460-4488, base y 490) / boat, bronco.webp fountain, wave. Constants: `CH` in js/home.js.
 - Car waits in the arch (scale CH.sArch 0.72), rolls down to the trail, jumps and lands in the walkway behind the piers
   (car stays z-index 6; from uc 0.56 the piers ahead of it are drawn over it). FPV drone laps the tower and works down it. The boat's U-turn loops round the Bronco fountain (2026-12-08): statue at the turn centre (S.Xc, depth S.sdep 0.14, loop depth S.D1 0.34); boat z 4 behind it on the far side, 9 in front on the near side; the switch is at the loop's far right, clear of the statue. Front arches: .h-arcade-f (a clipped copy, z 7) covers the car's nose as it lands, piers flip only once clear (pierFrom).
+- v2 left side (2026-12-08 late, Micah: the left buildings looked weird, should be almost out of frame; chapel further
+  left and exaggeratedly tall so the aircraft fly by it): campus2.webp = new tiles 1-2 (Loyola Academy running off the left
+  edge, the pillared iron GATE the car drives out of at CH.arch, palms) + the old tiles 3-4; tower_top.webp (`.h-towertop`,
+  CH.tt) carries the tower up to y -2340; G.pan0 puts the tower at 0.42W with the gate in view. Guide: design/campus_guide_v2.py.
+  campus.webp (v1) is unused now. The boat's hull spray (drawSpray) works since S.W was set (it was NaN before).
 - Art painted by ChatGPT (codex exec) over guide tiles; the sources/guides live in the session scratchpad (land/brophy/campus).
 - Verify the scroll scene with Puppeteer (frameforge's), not the Browser pane: a hidden pane pauses requestAnimationFrame.

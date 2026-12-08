@@ -31,10 +31,11 @@ html.motion .h-journey{height:600vh}
 html.motion .h-pin{position:sticky;top:0;height:100svh}
 html.motion .h-far,html.motion .h-actors,html.motion .h-ground{display:block;position:absolute;left:0;top:0}
 html.motion .h-far,html.motion .h-actors{inset:0}
-.far-cl,.act,.h-tree,.h-pano,.h-bronco,.h-arcade{position:absolute;left:0;top:0;height:auto;will-change:transform}
+.far-cl,.act,.h-tree,.h-towertop,.h-pano,.h-bronco,.h-arcade{position:absolute;left:0;top:0;height:auto;will-change:transform}
 html.motion .h-skyframe,html.motion .h-ground{will-change:transform}
 .h-pano{height:100%;width:auto}
 .h-tree{z-index:2;max-width:none}
+.h-towertop{z-index:2;max-width:none}
 .h-arcade{z-index:5;max-width:none}
 .h-arcade-f{z-index:7;clip-path:inset(0 0 0 100%)}
 .h-bronco{z-index:8}
@@ -93,7 +94,7 @@ html:not(.motion) .fl-run{animation:none;left:50%;margin-left:calc(var(--jw) / -
 html:not(.motion) .fl-jeep,html:not(.motion) .fl-dust{animation:none}
 .footland footer{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:208px 22px 26px;border-top:0;box-sizing:border-box}
 @media (max-width:640px){.footland{margin-bottom:-56px}.footland footer{padding:200px 14px 22px}}
-html[data-theme="dark"] .act,html[data-theme="dark"] .far-cl,html[data-theme="dark"] .h-skyframe img,html[data-theme="dark"] .h-pano,html[data-theme="dark"] .h-tree,html[data-theme="dark"] .h-arcade{filter:brightness(1.08)}
+html[data-theme="dark"] .act,html[data-theme="dark"] .far-cl,html[data-theme="dark"] .h-skyframe img,html[data-theme="dark"] .h-pano,html[data-theme="dark"] .h-tree,html[data-theme="dark"] .h-towertop,html[data-theme="dark"] .h-arcade{filter:brightness(1.08)}
 
 @media (max-width:860px){
   .h-copy{left:22px;right:22px;width:auto;top:auto;bottom:70px;transform:none}

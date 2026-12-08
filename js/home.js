@@ -185,7 +185,9 @@
      bottom at strip y CH.bot: 2nd hall (left edge) | walkway | left hall with the open arch the car drives out of
      (CH.arch) | bell tower (foot = LAND.tree, top CH.top) | chapel nave | covered walkway to the end under a mountain line.
      arcade_front.webp = the walkway's front piers, in front of the car once it lands behind them (CH.a0.., CH.af) */
-  var CH = { hu: 1683, bot: 500, top: -1010, arch: [1260, 440], sArch: 0.72, a0: 1460, af: 490, ah: 326 };
+  var CH = { hu: 1683, bot: 500, top: -1010, arch: [1260, 440], sArch: 0.72, a0: 1460, af: 490, ah: 326,
+    tt: [1471.5, -2340.1, 246.5, 1157.1], orb: -1010 };   /* tt = tower_top.webp (x, y, w, h): the bell tower made extra tall (2026-12-08) so the
+    aircraft fly past it as the camera sinks; orb = where the FPV drone's laps are measured from (the old tower top) */
   /* the arcade's piers (arcade_front.webp: 33 px wide every 122.7 px from x 106; 2271 px = 3028 units). pierFrom(x, 'left')
      = clip line (mid-opening, left of the pier) of the first pier whose left edge is past x; 'right' = first whose right edge is */
   function pierFrom(x, side) {
@@ -207,13 +209,16 @@
     G.hz = LAND.tree[1] * G.k;                                   /* where the tree stands */
     G.th = CH.hu * G.k; tree.style.height = G.th + 'px'; tree.style.width = G.gw + 'px';
     tree.style.transform = 'translate(0px,' + ((CH.bot - CH.hu) * G.k).toFixed(1) + 'px)';
+    var ttop = $('.h-towertop');
+    if (ttop) { ttop.style.width = (CH.tt[2] * G.k) + 'px'; ttop.style.height = (CH.tt[3] * G.k) + 'px';
+      ttop.style.transform = 'translate(' + (CH.tt[0] * G.k).toFixed(1) + 'px,' + (CH.tt[1] * G.k).toFixed(1) + 'px)'; }
     $$('.h-arcade').forEach(function (arc) { arc.style.height = (CH.ah * G.k) + 'px'; arc.style.width = ((4488 - CH.a0) * G.k) + 'px';
       arc.style.transform = 'translate(' + (CH.a0 * G.k).toFixed(1) + 'px,' + ((CH.af - CH.ah) * G.k).toFixed(1) + 'px)'; });
     var ax = CH.arch[0];
     G.route = [CH.arch, [ax + 30, 560], [ax + 80, 690], [ax + 150, 800]].concat(LAND.trail.filter(function (q) { return q[0] > ax + 190; }));
     G.routeL = [0]; for (var ri = 1; ri < G.route.length; ri++) G.routeL.push(G.routeL[ri - 1] + Math.hypot(G.route[ri][0] - G.route[ri - 1][0], G.route[ri][1] - G.route[ri - 1][1]));
     G.tx = LAND.tree[0] * G.k;
-    G.pan0 = clamp(G.tx - W * 0.6, 0, G.gw - W);
+    G.pan0 = clamp(Math.min(G.tx - W * 0.42, CH.arch[0] * G.k - W * 0.12), 0, G.gw - W);   /* tower left of centre, the gate always in view; Loyola Academy runs off the left edge */
     far.forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * Math.min(W, H * 1.7)) + 'px'; });
     fitFX(W, H);
     if (wave) { wave.style.height = Math.min(W * 1.04 * 567 / 1400, H * 0.6).toFixed(1) + 'px'; wave.style.objectFit = 'cover'; wave.style.objectPosition = '50% 0';
@@ -250,7 +255,7 @@
        R keeps the hull clear of the statue body (half-width shalf) at the far right of the loop, where the boat
        changes layer from behind the statue to in front of it; on narrow screens the loop moves left to fit. */
     var S = { PX: 1720 * k, wy: LAND.water * k, ybot: H * 1.08 - gTop, UA: 0.4, UB: 0.72, D1: 0.34, sdep: 0.14 };   /* sdep = the turn's depth at its far right */
-    S.bh = Math.min(H * 0.32, W * 0.42); S.shalf = S.bh * 0.3;   /* horse + base; the pool reaches ~0.5 bh */
+    S.W = W; S.bh = Math.min(H * 0.32, W * 0.42); S.shalf = S.bh * 0.3;   /* horse + base; the pool reaches ~0.5 bh */
     S.R = Math.max(W * 0.2, S.shalf + bw * 0.55 + W * 0.02);
     S.Xc = Math.min(panF + W * 0.42, panF + W - S.R - bw * 0.75); S.dist = Math.max(W * 0.3, S.Xc - S.PX);
     S.v = Math.PI * S.R / (S.UB - S.UA);              /* speed through the turn */
@@ -386,7 +391,7 @@
     if (f) {
       if (uf <= 0 || uf >= 1) show(f, 0);
       else {
-        var th = uf * Math.PI * 2 * 2.25, fx = G.tx, fy = lerp(CH.top + 380, CH.top + 900, sm(uf)) * k;   /* round the bell tower */
+        var th = uf * Math.PI * 2 * 2.25, fx = G.tx, fy = lerp(CH.orb + 380, CH.orb + 900, sm(uf)) * k;   /* round the bell tower */
         var front = Math.sin(th) > 0;
         f.style.zIndex = front ? 3 : 1; tree.style.zIndex = 2;
         show(f, fadeIO(uf, 0.08));
