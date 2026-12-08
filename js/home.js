@@ -185,7 +185,13 @@
      bottom at strip y CH.bot: 2nd hall (left edge) | walkway | left hall with the open arch the car drives out of
      (CH.arch) | bell tower (foot = LAND.tree, top CH.top) | chapel nave | covered walkway to the end under a mountain line.
      arcade_front.webp = the walkway's front piers, in front of the car once it lands behind them (CH.a0.., CH.af) */
-  var CH = { hu: 1683, bot: 500, top: -1010, arch: [1260, 440], sArch: 0.72, a0: 1460, af: 490, ah: 326 };   /* the trail ends up the ramp at the tip of the near shore */
+  var CH = { hu: 1683, bot: 500, top: -1010, arch: [1260, 440], sArch: 0.72, a0: 1460, af: 490, ah: 326 };
+  /* the arcade's piers (arcade_front.webp: 33 px wide every 122.7 px from x 106; 2271 px = 3028 units). pierFrom(x, 'left')
+     = clip line (mid-opening, left of the pier) of the first pier whose left edge is past x; 'right' = first whose right edge is */
+  function pierFrom(x, side) {
+    var u = 3028 / 2271, i = Math.max(0, Math.ceil(((x - CH.a0) / u - 106 - (side === 'right' ? 33 : 0)) / 122.7));
+    return CH.a0 + (106 + i * 122.7 - 45) * u;
+  }   /* the trail ends up the ramp at the tip of the near shore */
   var STRIP = 0;   /* set from the image */
   var DROP = 3.1;                                /* the camera sinks DROP screen-heights */
   var G = {};                                    /* layout, recomputed on resize */
@@ -201,9 +207,8 @@
     G.hz = LAND.tree[1] * G.k;                                   /* where the tree stands */
     G.th = CH.hu * G.k; tree.style.height = G.th + 'px'; tree.style.width = G.gw + 'px';
     tree.style.transform = 'translate(0px,' + ((CH.bot - CH.hu) * G.k).toFixed(1) + 'px)';
-    var arc = $('.h-arcade');
-    if (arc) { arc.style.height = (CH.ah * G.k) + 'px'; arc.style.width = ((4488 - CH.a0) * G.k) + 'px';
-      arc.style.transform = 'translate(' + (CH.a0 * G.k).toFixed(1) + 'px,' + ((CH.af - CH.ah) * G.k).toFixed(1) + 'px)'; }
+    $$('.h-arcade').forEach(function (arc) { arc.style.height = (CH.ah * G.k) + 'px'; arc.style.width = ((4488 - CH.a0) * G.k) + 'px';
+      arc.style.transform = 'translate(' + (CH.a0 * G.k).toFixed(1) + 'px,' + ((CH.af - CH.ah) * G.k).toFixed(1) + 'px)'; });
     var ax = CH.arch[0];
     G.route = [CH.arch, [ax + 30, 560], [ax + 80, 690], [ax + 150, 800]].concat(LAND.trail.filter(function (q) { return q[0] > ax + 190; }));
     G.routeL = [0]; for (var ri = 1; ri < G.route.length; ri++) G.routeL.push(G.routeL[ri - 1] + Math.hypot(G.route[ri][0] - G.route[ri - 1][0], G.route[ri][1] - G.route[ri - 1][1]));
@@ -387,7 +392,20 @@
       else {
         var ch = car.offsetHeight;
         show(car, clamp((uc - 0.1) / 0.05, 0, 1));
-        car.style.zIndex = uc > 0.56 ? 3 : 6;   /* lands in the walkway, behind its front piers */
+        car.style.zIndex = 6;
+        /* through the arcade, not popping behind it: from the moment it crosses the pier line (uc 0.56), the piers ahead of
+           it are drawn over it (.h-arcade-f, a clipped copy above the car) and the ones it is still over stay under it, so
+           its nose goes behind the next pier while its tail is still in front of the last one. A pier only moves to the
+           front layer once it is clear of the car, so nothing ever jumps. */
+        var arf = $('.h-arcade-f');
+        if (arf) {
+          var cl = c.x / k - cw * 0.43 * c.s / k, cr = c.x / k + cw * 0.49 * c.s / k, bnd = Infinity;
+          if (uc > 0.56) {
+            if (G.arcB0 === undefined) G.arcB0 = pierFrom(cr, 'left');   /* first pier wholly ahead of the car as it crosses */
+            bnd = Math.max(G.arcB0, pierFrom(cl, 'right'));             /* ...then every pier not yet behind its tail */
+          } else G.arcB0 = undefined;
+          arf.style.clipPath = bnd === Infinity ? 'inset(0 0 0 100%)' : 'inset(0 0 0 ' + Math.max(0, (bnd - CH.a0) * k).toFixed(1) + 'px)';
+        }
         car._ang = car._ang === undefined ? c.pitch : car._ang + (c.pitch - car._ang) * 0.3;
         car.style.transform = 'translate(' + (c.x - cw * 0.4655).toFixed(1) + 'px,' + (c.y - ch * 0.8516).toFixed(1) + 'px) rotate(' + car._ang.toFixed(2) + 'deg) scale(' + c.s.toFixed(3) + ')';
         $$('.car-w', car).forEach(function (wh) { wh.style.transform = 'rotate(' + c.spin.toFixed(1) + 'deg)'; });
@@ -416,7 +434,7 @@
       var bro = $('.h-bronco');
       if (bro) {
         var bh2 = Math.min(H * 0.32, W * 0.55); bro.style.height = bh2.toFixed(1) + 'px'; bro.style.width = 'auto';
-        var bx = Math.min(BS.Xc + BS.R + W * 0.2, G.gw - bh2 * 0.6, panF + W - bh2 * 0.5), by = lerp(BS.wy, BS.ybot, 0.1);   /* clear water between it and the turn */
+        var bx = Math.min(BS.Xc + BS.R + W * 0.2, G.gw - bh2 * 0.6, panF + W - bh2 * 0.62), by = lerp(BS.wy, BS.ybot, 0.1);   /* clear water between it and the turn */
         bro.style.transform = 'translate(' + (bx - bh2 * 0.46).toFixed(1) + 'px,' + (by - bh2 * 0.87).toFixed(1) + 'px)';
       }
       if (ub >= 1) { show(boat, 0); show(bs, 0); }
