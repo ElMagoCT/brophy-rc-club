@@ -48,7 +48,7 @@ CAR = '''<svg viewBox="0 0 420 270" role="img" aria-label="The car from above, w
 
 BODY = (R / 'design/car.body.html').read_text(encoding='utf-8').replace('{{CAR}}', CAR).replace('{{REMOTE}}', rs)
 (R / 'car').mkdir(exist_ok=True)
-(R / 'car/index.html').write_text(HEAD.format(title='The car', desc="The club's RC car and remote: the parts, how it works, the 70% / 100% switch and LiPo care.") + BODY, encoding='utf-8')
+(R / 'car/index.html').write_text(HEAD.format(title='The car', desc="The club's RC car and remote: the parts, how it works, the speed dial (25% on Level 1) and LiPo care.") + BODY, encoding='utf-8')
 (R / 'remote/index.html').write_text('''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>The car · Brophy RC</title>
 <meta name="robots" content="noindex, nofollow">

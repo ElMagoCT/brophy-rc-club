@@ -55,9 +55,9 @@
 </div>
 <!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
-<script src="../../js/rc.js?v=3"></script>
+<script src="../../js/rc.js?v=4"></script>
 <script src="../../js/videos.js"></script>
-<script src="../../js/quiz.js"></script>
+<script src="../../js/quiz.js?v=2"></script>
 <script>
 (function () {
   var KEY = 'rc.watched.v1', form = document.getElementById('quiz'), esc = RC.esc;
@@ -146,7 +146,7 @@
       res.hidden = false;
       res.className = 'qres ' + (j.pass ? 'pass' : 'fail');
       res.innerHTML = j.pass
-        ? '<b>Passed: ' + j.right + ' of ' + j.of + '.</b> You\'re Level 1. Find a Level 3 to set your speed dial to 50%, and drive. ' +
+        ? '<b>Passed: ' + j.right + ' of ' + j.of + '.</b> You\'re Level 1. Find a Level 3 to set your speed dial to 25%, and drive. ' +
           '<a href="../#drive">What\'s next &rarr;</a>'
         : '<b>' + j.right + ' of ' + j.of + '.</b> You need ' + (RC.board && RC.board.pass || 8) + '. Look again at ' +
           (j.wrong || []).map(function (id) {

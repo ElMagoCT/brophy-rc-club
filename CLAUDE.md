@@ -7,9 +7,9 @@ https://elmagoct.github.io/brophy-rc-club/. Made 2026-12-04.
 ## Levels (Micah's rules, 2026-12-06 wording)
 "While you're level one, you'll be limited to x power and a level 3 person will set the speed. Once you
 finish level two by proving competency and doing a build session, you can set it yourself, and then
-level 3 you can help others through the process and help manage the club." x was 70%; Micah 2026-12-07: "our remotes have a dial, not a switch. make it 50% speed for L1", so x = **50%** on the
+level 3 you can help others through the process and help manage the club." x was 70%; Micah 2026-12-07: "our remotes have a dial, not a switch. make it 50% speed for L1", so x = **50%**, and after driving them (2026-12-08): "50% is too fast for sure, so make it 25%", so x = **25%** on the
 remote's speed dial.
-- **Level 1**: watch the how-to video, pass the quiz (8 of 10). Drives at 50%, set by a Level 3 on the remote's speed dial.
+- **Level 1**: watch the how-to video, pass the quiz (8 of 10). Drives at 25%, set by a Level 3 on the remote's speed dial.
   Anyone Level 1 can race.
 - **Level 2**: a Level 3 ticks **Skill** (API box `l2`: placed well in a race, or drove with skill and
   responsibility) and **Build** (a build session: a repair or rebuild on a club car). Then they set
