@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <script>(function(){var t;try{t=localStorage.getItem('rc.theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'||t==='dark'?t:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Driver Path · Brophy RC</title>
-<meta name="description" content="Brophy RC Driver Path: the how-to video and the quiz that make you Level 1.">
+<title>Operator Path · Brophy RC</title>
+<meta name="description" content="Brophy RC Operator Path: the levels for RC cars and RC planes, with badges, quizzes and the sims.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#efe8dc">
 <meta name="robots" content="noindex, nofollow">
@@ -13,24 +13,56 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/rc.css?v=9">
+<link rel="stylesheet" href="../css/rc.css?v=12">
 <link rel="stylesheet" href="../css/signin.css">
 </head>
 <body>
 <div id="paper-bg" aria-hidden="true"><div class="vignette"></div></div>
 <div class="wrap">
 
-  <header class="title">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5a080d"/><stop offset=".38" stop-color="#8e121a"/><stop offset=".72" stop-color="#c4202a"/><stop offset="1" stop-color="#ee3d33"/></linearGradient><path id="gear" d="M50.0 9.5 L55.3 9.8 L57.9 2.7 L68.9 5.9 L67.2 13.4 L71.9 15.9 L76.2 19.1 L82.3 14.5 L89.8 23.1 L84.3 28.5 L86.8 33.2 L88.7 38.1 L96.4 37.5 L98.0 48.9 L90.5 50.5 L90.1 55.8 L89.0 61.0 L95.7 64.6 L91.0 75.0 L83.8 72.3 L80.6 76.5 L76.9 80.3 L80.6 87.0 L70.9 93.2 L66.4 87.0 L61.4 88.9 L56.2 90.0 L55.7 97.7 L44.3 97.7 L43.8 90.0 L38.6 88.9 L33.6 87.0 L29.1 93.2 L19.4 87.0 L23.1 80.3 L19.4 76.5 L16.2 72.3 L9.0 75.0 L4.3 64.6 L11.0 61.0 L9.9 55.8 L9.5 50.5 L2.0 48.9 L3.6 37.5 L11.3 38.1 L13.2 33.2 L15.7 28.5 L10.2 23.1 L17.7 14.5 L23.8 19.1 L28.1 15.9 L32.8 13.4 L31.1 5.9 L42.1 2.7 L44.7 9.8Z"/></defs></svg>
+  <header class="opban">
     <div class="dots"></div>
     <div>
-      <h1>Driver <span class="a">Path</span></h1>
-      <div class="sub">Video + quiz &middot; about 10 minutes</div>
-      <p>Watch how the car works and how to drive it, then pass the quiz (8 of 10). That makes you <b>Level 1</b>:
-        you drive, limited to 50% power, with a Level 3 setting your speed.</p>
-      <div class="acts" style="margin-top:14px"><a class="btn" href="../car/">How the car works</a></div>
+      <h1>Operator <span class="a">Path</span></h1>
+      <div class="sub">Pick a vehicle &middot; each one has its own levels</div>
+      <p>Every level is a row of requirements. Tick them off as you go; a Level 3 signs you off in person. Planes ask a lot more than cars, because
+        flying is a lot harder than driving.</p>
+      <div class="optabs" role="tablist">
+        <a role="tab" href="#cars" data-tab="car" aria-selected="true">RC cars</a>
+        <a role="tab" href="#planes" data-tab="plane">RC planes</a>
+      </div>
     </div>
-    <img class="art" src="../img/art/plane.webp" alt="" width="310" height="495" style="width:min(170px,26vw)">
+    <img class="art" src="../img/scene/plane.webp" alt="" width="1002" height="1071" style="width:min(150px,22vw)">
   </header>
+
+<section class="oppath" id="cars" data-path="car"><div class="opbanner"><img src="../img/scene/car.webp" alt="" loading="lazy"><div><h2>RC cars</h2><p>The club's 1/14 brushless trucks. The car quiz and the check-offs are saved to your sign-in.</p></div></div><div class="oprow"><div class="opcard" data-l="1"><div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>1</b></div><div class="k">Level 1</div><div class="n">Drive at 50%</div><ul class="opreq"><li><label><input type="checkbox" data-k="watch"> <span>Watch the car how-to video</span></label> <a class="req" href="#watch">Video &rarr;</a></li><li><label><input type="checkbox" data-k="l1" data-api="1" disabled> <span>Pass the car quiz, 8 of 10</span></label> <a class="req" href="quiz/">Quiz &rarr;</a></li><li><label><input type="checkbox" data-k="dial"> <span>Drive with a Level 3 setting your speed dial to 50%</span></label> <a class="req" href="../car/#remote">The remote &rarr;</a></li></ul></div><div class="opcard" data-l="2"><div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>2</b></div><div class="k">Level 2</div><div class="n">Set your own speed</div><ul class="opreq"><li><label><input type="checkbox" data-k="l2" data-api="1" disabled> <span>Show skill and responsibility, or place well in a race</span></label> <a class="req" href="../car/#driving">Driving &rarr;</a></li><li><label><input type="checkbox" data-k="battery"> <span>Battery care badge</span></label> <a class="req" href="#badges">Badge &rarr;</a></li><li><label><input type="checkbox" data-k="build" data-api="1" disabled> <span>Car repair badge: a build session (a repair or rebuild)</span></label> <a class="req" href="../car/#build">Badge &rarr;</a></li></ul></div><div class="opcard" data-l="3"><div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>3</b></div><div class="k">Level 3</div><div class="n">Help run the club</div><ul class="opreq"><li><label><input type="checkbox" data-k="l3" data-api="1" disabled> <span>Picked by the Level 3s: passion and skill, time in the club, willing to share resources</span></label> <a class="req" href="../#levels">How &rarr;</a></li></ul></div></div></section>
+<section class="oppath" id="planes" data-path="plane"><div class="opbanner"><img src="../img/scene/plane.webp" alt="" loading="lazy"><div><h2>RC planes</h2><p>Ground school, the simulator, then a buddy box with an instructor before you fly solo. Your ticks are saved on this device.</p></div></div><div class="oprow"><div class="opcard" data-l="1"><div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>1</b></div><div class="k">Level 1</div><div class="n">Ground school + sim</div><ul class="opreq"><li><label><input type="checkbox" data-k="p-video"> <span>Watch the planes how-to video</span></label> <a class="req" href="../skills/#planes">Video &rarr;</a></li><li><label><input type="checkbox" data-k="p-quiz"> <span>Pass the plane quiz, 10 of 10</span></label> <a class="req" href="plane-quiz/">Quiz &rarr;</a></li><li><label><input type="checkbox" data-k="p-sim"> <span>2 hours in PicaSim on the club sim PCs: takeoffs, circuits, landings</span></label> <a class="req" href="#sims">Sim &rarr;</a></li><li><label><input type="checkbox" data-k="p-simride"> <span>Sim checkride: 5 clean landings in a row with a Level 3 watching</span></label> <a class="req" href="#sims">Sim &rarr;</a></li><li><label><input type="checkbox" data-k="battery"> <span>Battery care badge</span></label> <a class="req" href="#badges">Badge &rarr;</a></li></ul></div><div class="opcard" data-l="2"><div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>2</b></div><div class="k">Level 2</div><div class="n">Buddy box to solo</div><ul class="opreq"><li><label><input type="checkbox" data-k="p-preflight"> <span>Preflight with a Level 3: control directions, CG, range check, prop and hinges</span></label> <a class="req" href="#preflight">Checklist &rarr;</a></li><li><label><input type="checkbox" data-k="p-buddy"> <span>5 flights on a buddy box with a Level 3 instructor</span></label> <a class="req" href="../skills/#planes">Video &rarr;</a></li><li><label><input type="checkbox" data-k="p-solo"> <span>3 solo takeoffs and landings with a Level 3 watching</span></label> <a class="req" href="../skills/#planes">Video &rarr;</a></li><li><label><input type="checkbox" data-k="p-circuit"> <span>Fly a full circuit both ways and stay in the flying area</span></label> <a class="req" href="../skills/#planes">Video &rarr;</a></li><li><label><input type="checkbox" data-k="p-repair"> <span>Plane repair badge</span></label> <a class="req" href="#badges">Badge &rarr;</a></li></ul></div><div class="opcard" data-l="3"><div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>3</b></div><div class="k">Level 3</div><div class="n">Pilot</div><ul class="opreq"><li><label><input type="checkbox" data-k="p-flights"> <span>10 more solo flights without a crash that needs a repair</span></label> <a class="req" href="#preflight">Log &rarr;</a></li><li><label><input type="checkbox" data-k="p-deadstick"> <span>Power-off (dead-stick) landing: in the sim, then for real</span></label> <a class="req" href="#sims">Sim &rarr;</a></li><li><label><input type="checkbox" data-k="p-maiden"> <span>Maiden a new or rebuilt plane with a Level 3</span></label> <a class="req" href="#preflight">Checklist &rarr;</a></li><li><label><input type="checkbox" data-k="p-teach"> <span>Coach a Level 1 through their sim checkride</span></label> <a class="req" href="#sims">Sim &rarr;</a></li><li><label><input type="checkbox" data-k="p-picked"> <span>Picked by the Level 3s, like every Level 3</span></label> <a class="req" href="../#levels">How &rarr;</a></li></ul></div></div></section>
+
+  <section class="card" id="badges">
+    <h2>Badges</h2>
+    <div class="badges"><div class="badge"><div class="bdg" aria-hidden="true">&#9733;</div><h3>Battery care</h3><p>Know a healthy LiPo from a puffy one, unplug when the car slows, charge in the bag on the box charger (red, then green) with someone there the whole time. Charge one pack with a Level 3.</p><a class="req" href="../car/#battery">Read the battery section &rarr;</a></div><div class="badge"><div class="bdg" aria-hidden="true">&#9733;</div><h3>Car repair</h3><p>A build session on a club car: a repair or a rebuild, with a Level 3. Hinge pins, A-arms, gear mesh, wheel pins.</p><a class="req" href="../car/#build">Read about build sessions &rarr;</a></div><div class="badge"><div class="bdg" aria-hidden="true">&#9733;</div><h3>Plane repair</h3><p>Fix foam damage, re-hinge a control surface, swap and balance a prop, and check the CG after.</p><a class="req" href="../skills/#planes">Watch the planes video &rarr;</a></div></div>
+  </section>
+
+  <section class="card" id="sims">
+    <h2>The sims</h2>
+    <p>C1 is flight-simulator practice. The club sim PCs run <b>PicaSim</b> for planes (and gliders and helicopters). Log your time and your
+      checkride with a Level 3.</p>
+  </section>
+
+  <section class="card" id="preflight">
+    <h2>Plane preflight</h2>
+    <ol class="h-list pre">
+      <li><i>01</i><span><b>Controls move the right way:</b> stick right, right aileron up; stick back, elevator up; rudder follows the stick.</span></li>
+      <li><i>02</i><span><b>CG:</b> the plane balances where the manual says, with the battery in.</span></li>
+      <li><i>03</i><span><b>Range check</b> with the transmitter in range-check mode, walking away from the plane.</span></li>
+      <li><i>04</i><span><b>Prop, hinges, horns and linkages</b> tight, nothing cracked.</span></li>
+      <li><i>05</i><span><b>Failsafe:</b> switch the transmitter off; the motor stops.</span></li>
+      <li><i>06</i><span><b>Take off into the wind</b>, in the flying area, nobody in front of the plane.</span></li>
+    </ol>
+  </section>
+
+  <h2 class="optitle" id="watch">Cars: watch and learn</h2>
 
   <div class="card">
     <h2><span class="n">1</span> Watch</h2>
@@ -80,8 +112,9 @@
 </div>
 <!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
-<script src="../js/rc.js"></script>
+<script src="../js/rc.js?v=2"></script>
 <script src="../js/videos.js"></script>
+<script src="../js/oppath.js"></script>
 <script>
 (function () {
   var KEY = 'rc.watched.v1';

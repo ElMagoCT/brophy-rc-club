@@ -63,6 +63,13 @@ of the video and an optional window in the level 1 path." So:
   brightened in dark mode and still looks best in light.
 - `img/art/jeep.webp` was redone with ChatGPT (door decal removed, uncropped), background cut out.
 
+## Operator Path (2026-12-07)
+`level-1/` is the **Operator Path** (was Driver Path): a banner with RC cars / RC planes tabs; each path is a row of level cards
+whose requirements are checkboxes linking to resources/quizzes, plus badges (battery care, car repair, plane repair), the sims and a
+plane preflight list. Car boxes l1/l2/build/l3 come from the API (read-only); everything else is a personal checklist in localStorage
+`rc.op.v1` (js/oppath.js). Planes have no API tracking yet; the plane quiz (`level-1/plane-quiz/`) is a practice quiz graded in the
+page (10/10) that ticks `p-quiz`. Home aircraft have CSS rotor overlays (.rotor disc/bar) for spinning props.
+
 ## The car
 Jyscend 1/14 brushless 4x4 truggy (Amazon B0FKG62FT2): 3S LiPo, rated ~50 mph, splash-resistant,
 2.4 GHz pistol-grip remote with ST/TH trims, a speed DIAL (not a 70/100% switch) and a light button.

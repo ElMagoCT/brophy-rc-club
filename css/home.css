@@ -74,3 +74,19 @@ html[data-theme="dark"] .act,html[data-theme="dark"] .far-cl,html[data-theme="da
   .h-copy{left:22px;right:22px;width:auto;top:auto;bottom:70px;transform:none}
   .h-list li{grid-template-columns:58px 1fr}
 }
+
+/* spinning props and rotors (2026-12-07): blurred discs for props seen face-on, a flickering blur bar for blades seen edge-on */
+div.act{height:auto}
+div.act .ac-img{display:block;width:100%;height:auto}
+.rotor{position:absolute;display:block;pointer-events:none;transform:translate(-50%,-50%)}
+.rotor.disc{aspect-ratio:1}
+.rotor.disc b{position:absolute;inset:0;border-radius:50%;transform:scaleY(var(--rs,1))}
+.rotor.disc b::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(60,50,45,.0) 0 8%,rgba(60,50,45,.55) 12%,rgba(60,50,45,0) 20% 50%,rgba(60,50,45,0) 58%,rgba(60,50,45,.55) 62%,rgba(60,50,45,0) 70% 100%),
+    radial-gradient(circle,rgba(255,250,240,.28) 0 30%,rgba(255,250,240,.12) 62%,rgba(255,250,240,0) 71%);
+  filter:blur(1.5px);animation:rspin var(--d,.12s) linear infinite}
+.rotor.bar{border-radius:50%;background:linear-gradient(90deg,rgba(70,60,55,0),rgba(70,60,55,.45) 20%,rgba(255,250,240,.35) 50%,rgba(70,60,55,.45) 80%,rgba(70,60,55,0));
+  filter:blur(1.2px);animation:rflick var(--d,.1s) linear infinite}
+@keyframes rspin{to{transform:rotate(360deg)}}
+@keyframes rflick{0%{transform:translate(-50%,-50%) scaleX(1)}50%{transform:translate(-50%,-50%) scaleX(.12)}100%{transform:translate(-50%,-50%) scaleX(1)}}
+html:not(.motion) .rotor{display:none}

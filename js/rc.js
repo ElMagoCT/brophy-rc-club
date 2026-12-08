@@ -31,7 +31,7 @@
     '<nav class="sitenav" aria-label="Site">' +
       '<a class="mark" href="' + BASE + '"><img src="' + BASE + 'img/mark.svg" alt=""><span>Brophy RC</span></a>' +
       link('', 'home', 'Home') +
-      link('level-1/', 'l1', 'Driver Path') +
+      link('level-1/', 'l1', 'Operator Path') +
       link('car/', 'car', 'The car') +
       link('skills/', 'skills', 'Other skills') +
       /* only Level 3s see it (and the page itself says so to anyone else) */
@@ -95,7 +95,7 @@
   function drawPanel() {
     var m = RC.me();
     if (!m) { close(); return; }
-    var next = m.level === 0 ? '<a class="mgo" href="' + BASE + 'level-1/">Start the Driver Path &rarr;</a>'
+    var next = m.level === 0 ? '<a class="mgo" href="' + BASE + 'level-1/">Start the Operator Path &rarr;</a>'
       : m.level === 1 ? '<div class="mhint">You drive at 50%, set by a Level 3, and you can race. Next: show skill and responsibility (placing well in a race counts) and do a build session (a repair or rebuild). That&rsquo;s Level 2.</div>'
       : m.level === 2 ? '<div class="mhint">You set your own speed. Level 3 has no checklist: the Level 3s pick people who show particular passion and skill, put time into the club and are willing to share resources.</div>'
       : '<a class="mgo" href="' + BASE + 'mentors/">Check people off &rarr;</a>';
