@@ -74,7 +74,8 @@ page (10/10) that ticks `p-quiz`. Home aircraft have CSS rotor overlays (.rotor 
 Jyscend 1/14 brushless 4x4 truggy (Amazon B0FKG62FT2): 3S LiPo, rated ~50 mph, splash-resistant,
 2.4 GHz pistol-grip remote with ST/TH trims, a speed DIAL (not a 70/100% switch) and a light button.
 `car/` explains it (parts, how it works, the remote, who sets what by level, LiPo care, water, build
-sessions); `remote/` redirects there. `design/build_car_page.py` built car/ from `design/car.body.html`.
+sessions); `remote/` redirects there. Since 2026-12-07 the nav calls `car/` **Equipment** (URL unchanged):
+it opens with "Bring your own, or share ours" (#shelf): a shelf anyone can store stuff on with a name tag, and some club cars to share. `design/build_car_page.py` built car/ from `design/car.body.html`.
 
 ## Video
 - `media/rc-driving.mp4` + `.jpg` poster + `rc-driving.vtt`, one look (the light-only site points
@@ -93,3 +94,7 @@ sessions); `remote/` redirects there. `design/build_car_page.py` built car/ from
 - Serve the folder (launch.json `rc-club-site`, 127.0.0.1:5194). On localhost the FPV
   config.js honours localStorage `fpv.dev.api` (point it at a mock of the API).
 - python's http.server has no byte ranges, so seeking a video fails locally; Pages is fine.
+
+## Sim PCs
+`tools/sims/` marks the club sim PCs' RC shortcuts (RC Simulation 2.0, PicaSim) with red RC Club icons:
+upload `rc-club-setup.bat` through Chrome Remote Desktop and run it as administrator. Not part of the site.

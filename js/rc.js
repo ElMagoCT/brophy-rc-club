@@ -32,7 +32,7 @@
       '<a class="mark" href="' + BASE + '"><img src="' + BASE + 'img/mark.svg" alt=""><span>Brophy RC</span></a>' +
       link('', 'home', 'Home') +
       link('level-1/', 'l1', 'Operator Path') +
-      link('car/', 'car', 'The car') +
+      link('car/', 'car', 'Equipment') +
       link('skills/', 'skills', 'Other skills') +
       /* only Level 3s see it (and the page itself says so to anyone else) */
       link('mentors/', 'mentors', 'Check-offs', ' id="rcMentors" hidden') +
