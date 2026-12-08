@@ -180,7 +180,12 @@
     fill.style.cssText = 'position:absolute;left:0;top:0;right:0;height:60vh;background:linear-gradient(180deg,var(--wave-deep) 0%,var(--wave-mid) 45%,var(--wave-foot) 100%);z-index:6;will-change:transform;transform:translateY(300vh)';
     wave.parentNode.appendChild(fill);
   }
-  var LAND = {"trail": [[0, 920], [164, 918], [328, 905], [492, 886], [655, 862], [819, 841], [983, 828], [1147, 829], [1311, 848], [1475, 865], [1579, 875], [1743, 876], [1827, 868], [2150, 717]], "track": [[1490, 467], [1800, 467], [2109, 447], [2419, 460], [2729, 466], [2978, 473], [3288, 461], [3598, 454], [3907, 455], [4217, 465]], "launch": [2150, 727], "tree": [1250, 600], "water": 650};   /* the trail ends up the ramp at the tip of the near shore */
+  var LAND = {"trail": [[0, 920], [164, 918], [328, 905], [492, 886], [655, 862], [819, 841], [983, 828], [1147, 829], [1311, 848], [1475, 865], [1579, 875], [1743, 876], [1827, 868], [2150, 717]], "track": [[1490, 467], [1800, 467], [2109, 447], [2419, 460], [2729, 466], [2978, 473], [3288, 461], [3598, 454], [3907, 455], [4217, 465]], "launch": [2150, 727], "tree": [1595, 440], "water": 650};
+  /* Brophy front lawn (2026-12-08): the campus layer (campus.webp) spans the whole strip, 4488 x CH.hu strip units, its
+     bottom at strip y CH.bot: 2nd hall (left edge) | walkway | left hall with the open arch the car drives out of
+     (CH.arch) | bell tower (foot = LAND.tree, top CH.top) | chapel nave | covered walkway to the end under a mountain line.
+     arcade_front.webp = the walkway's front piers, in front of the car once it lands behind them (CH.a0.., CH.af) */
+  var CH = { hu: 1683, bot: 500, top: -1010, arch: [1260, 440], sArch: 0.72, a0: 1460, af: 490, ah: 326 };   /* the trail ends up the ramp at the tip of the near shore */
   var STRIP = 0;   /* set from the image */
   var DROP = 3.1;                                /* the camera sinks DROP screen-heights */
   var G = {};                                    /* layout, recomputed on resize */
@@ -194,7 +199,14 @@
     G.gh = H * 0.84; G.gw = G.gh * STRIP; G.k = G.gh / 1024;    /* the painted landscape strip */
     ground.style.height = G.gh + 'px'; ground.style.width = G.gw + 'px';
     G.hz = LAND.tree[1] * G.k;                                   /* where the tree stands */
-    G.th = H * 1.6; tree.style.height = G.th + 'px'; tree.style.width = 'auto';
+    G.th = CH.hu * G.k; tree.style.height = G.th + 'px'; tree.style.width = G.gw + 'px';
+    tree.style.transform = 'translate(0px,' + ((CH.bot - CH.hu) * G.k).toFixed(1) + 'px)';
+    var arc = $('.h-arcade');
+    if (arc) { arc.style.height = (CH.ah * G.k) + 'px'; arc.style.width = ((4488 - CH.a0) * G.k) + 'px';
+      arc.style.transform = 'translate(' + (CH.a0 * G.k).toFixed(1) + 'px,' + ((CH.af - CH.ah) * G.k).toFixed(1) + 'px)'; }
+    var ax = CH.arch[0];
+    G.route = [CH.arch, [ax + 30, 560], [ax + 80, 690], [ax + 150, 800]].concat(LAND.trail.filter(function (q) { return q[0] > ax + 190; }));
+    G.routeL = [0]; for (var ri = 1; ri < G.route.length; ri++) G.routeL.push(G.routeL[ri - 1] + Math.hypot(G.route[ri][0] - G.route[ri - 1][0], G.route[ri][1] - G.route[ri - 1][1]));
     G.tx = LAND.tree[0] * G.k;
     G.pan0 = clamp(G.tx - W * 0.6, 0, G.gw - W);
     far.forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * Math.min(W, H * 1.7)) + 'px'; });
@@ -211,9 +223,13 @@
   function carAt(u, W, H) {
     var k = G.k, cw = ACT.car ? ACT.car.offsetWidth : 300, L0 = LAND.launch[0] * k, Ly = LAND.launch[1] * k;
     var land = LAND.launch[0] + 460, Tx = land * k, Ty = yAt(LAND.track, land) * k + 6, x, y, s = 1, pitch = 0, air = 0;
-    if (u < 0.42) {                                                           /* the trail */
-      var t = Math.pow(u / 0.42, 1.15); x = lerp(G.pan0 - cw, L0, t); y = yAt(LAND.trail, x / k) * k + 10;
-      var y2 = yAt(LAND.trail, x / k + 20) * k + 10; pitch = Math.atan2(y2 - y, 20 * k) * D * 0.8;
+    if (u < 0.42) {                                                           /* out of the chapel's arch, down the lawn, along the trail */
+      var t = Math.pow(clamp((u - 0.15) / 0.27, 0, 1), 1.1), RL = G.routeL,   /* waits in the arch until the camera has come down to it */ L = t * RL[RL.length - 1], i = 1;
+      while (i < RL.length - 1 && RL[i] < L) i++;
+      var a0 = G.route[i - 1], a1 = G.route[i], f = clamp((L - RL[i - 1]) / Math.max(1, RL[i] - RL[i - 1]), 0, 1);
+      x = lerp(a0[0], a1[0], f) * k; y = lerp(a0[1], a1[1], f) * k + 10;
+      s = lerp(CH.sArch, 1, sm(clamp((y / k - LAND.tree[1]) / 300, 0, 1)));
+      pitch = clamp(Math.atan2(a1[1] - a0[1], a1[0] - a0[0]) * D * 0.45, -16, 16);
     } else if (u < 0.62) {                                                    /* the jump, shrinking into the distance */
       var tj = (u - 0.42) / 0.2, hgt = H * 0.22; x = lerp(L0, Tx, tj); y = lerp(Ly, Ty, tj) - 4 * hgt * tj * (1 - tj);
       s = lerp(1, 0.5, sm(tj)); air = 1; pitch = -18 * (1 - 2 * tj);
@@ -352,19 +368,16 @@
     G.pan = pan;
     var gTop = (DROP + 1) * H - G.gh - cam;
     ground.style.transform = 'translate(' + (-pan).toFixed(1) + 'px,' + gTop.toFixed(1) + 'px)';
-    var tb = G.hz, tw = tree.offsetWidth, sway = Math.sin(now / 2300) * 1.1 + Math.sin(now / 900) * 0.25;
-    tree.style.transformOrigin = '28% 100%';
-    tree.style.transform = 'translate(' + (G.tx - tw * 0.28).toFixed(1) + 'px,' + (tb - G.th).toFixed(1) + 'px) rotate(' + sway.toFixed(2) + 'deg)';
-    /* the FPV drone weaves round the crown: behind the tree on the far half of each lap */
+    /* the FPV drone laps the bell tower, working down it as the camera sinks: behind the tower on the far half of each lap */
     var f = ACT.fpv, uf = win(p, 0.46, 0.72);
     if (f) {
       if (uf <= 0 || uf >= 1) show(f, 0);
       else {
-        var th = uf * Math.PI * 2 * 2.25, fx = G.tx + tw * 0.17, fy = tb - G.th * lerp(0.72, 0.5, uf);
+        var th = uf * Math.PI * 2 * 2.25, fx = G.tx, fy = lerp(CH.top + 380, CH.top + 900, sm(uf)) * k;   /* round the bell tower */
         var front = Math.sin(th) > 0;
         f.style.zIndex = front ? 3 : 1; tree.style.zIndex = 2;
         show(f, fadeIO(uf, 0.08));
-        put(f, fx + Math.cos(th) * tw * 0.62, fy + Math.sin(th) * G.th * 0.05 + Math.sin(th * 0.5) * G.th * 0.03, -Math.sin(th) * 10, -Math.sin(th) >= 0 ? 1 : -1, front ? 1 : 0.82);
+        put(f, fx + Math.cos(th) * 260 * k, fy + Math.sin(th) * 40 * k + Math.sin(th * 0.5) * 30 * k, -Math.sin(th) * 10, -Math.sin(th) >= 0 ? 1 : -1, front ? 1 : 0.82);
       }
     }
     /* the car: along the winding trail, off the kicker at the water's edge, over the lake to the far bank, then along it */
@@ -373,7 +386,8 @@
       if (uc <= 0) show(car, 0);
       else {
         var ch = car.offsetHeight;
-        show(car, 1);
+        show(car, clamp((uc - 0.1) / 0.05, 0, 1));
+        car.style.zIndex = uc > 0.56 ? 3 : 6;   /* lands in the walkway, behind its front piers */
         car._ang = car._ang === undefined ? c.pitch : car._ang + (c.pitch - car._ang) * 0.3;
         car.style.transform = 'translate(' + (c.x - cw * 0.4655).toFixed(1) + 'px,' + (c.y - ch * 0.8516).toFixed(1) + 'px) rotate(' + car._ang.toFixed(2) + 'deg) scale(' + c.s.toFixed(3) + ')';
         $$('.car-w', car).forEach(function (wh) { wh.style.transform = 'rotate(' + c.spin.toFixed(1) + 'deg)'; });
@@ -398,6 +412,13 @@
       var bw = boat.offsetWidth, bh = boat.offsetHeight;
       var panF = clamp(Math.max(G.pan0, carAt(clamp(win(PA + PD, UC0, UC1), 0, 1), W, H).x - W * 0.42), 0, G.gw - W);
       var BS = boatPath(W, H, k, panF, gTop, bw);
+      /* the Brophy Bronco on its fountain base, in the water just right of where the boat turns */
+      var bro = $('.h-bronco');
+      if (bro) {
+        var bh2 = Math.min(H * 0.32, W * 0.55); bro.style.height = bh2.toFixed(1) + 'px'; bro.style.width = 'auto';
+        var bx = Math.min(BS.Xc + BS.R + W * 0.2, G.gw - bh2 * 0.6, panF + W - bh2 * 0.5), by = lerp(BS.wy, BS.ybot, 0.1);   /* clear water between it and the turn */
+        bro.style.transform = 'translate(' + (bx - bh2 * 0.46).toFixed(1) + 'px,' + (by - bh2 * 0.87).toFixed(1) + 'px)';
+      }
       if (ub >= 1) { show(boat, 0); show(bs, 0); }
       else {
         var b = boatAt(BS, Math.max(0, ub)), bob = Math.sin(now / 700) * 1.5 * (ub <= 0 ? 1 : 0.3);

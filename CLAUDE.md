@@ -111,3 +111,23 @@ upload `rc-club-setup.bat` through Chrome Remote Desktop and run it as administr
   drawSplash = spray off the turn; no lens blots. The wave rises 0.9-1 and ends as the scene's floor (masked to fade into paper,
   height <= 0.6H), so #levels (padding-top 6px) follows straight under it. Hero h1 is sized to its column (19cqi) so
   EVERYTHING never wraps its G; tall screens put the logo higher (G.fy). Checked at 1600x900, 390x844, 2560x1080, 1024x768.
+
+## /old/ and the footer (2026-12-07 late)
+- Micah: "make the current version ../old". `old/` is a frozen copy of the home page as it was before the Brophy campus
+  repaint (its own home.css/home.js, every other path ../, noindex). Never overwrite an image old/ uses: new art gets new names.
+- Footer (home only): `.footland` = full-bleed coded watercolour desert (inline SVG, turbulence-wobbled paths), the crawler
+  (img/scene/jeep.webp) loops across it on its own (CSS fl-drive 16 s, bob, dust puffs; parked in the middle with motion off),
+  and the footer text sits in the dirt.
+
+## Brophy campus scene (2026-12-08)
+Micah: the home scroll scene is Brophy's front lawn (from his Google Earth recording + photos). Plan approved first
+(design/scene_plan.png); all positions are ground-strip units (strip 4488 x 1024, screen px = units * G.k).
+- Layers back to front: ground_brophy.webp (all grass, pond, ramp) / campus.webp (`.h-tree`, 3366x1262 = 4488 x 1683
+  units, bottom at y 500): 2nd hall at the left edge (330-750), walkway, left hall with the open arch the car drives out
+  of (1260, 440), bell tower with the cross (centre 1595, top -1010), nave, covered walkway to the end with a mountain line
+  (no building right of the chapel, Micah's call) / car / arcade_front.webp (`.h-arcade`, the walkway's front piers,
+  x 1460-4488, base y 490) / boat, bronco.webp fountain, wave. Constants: `CH` in js/home.js.
+- Car waits in the arch (scale CH.sArch 0.72), rolls down to the trail, jumps and lands in the walkway behind the piers
+  (car z-index 3 once uc > 0.56, else 6). FPV drone laps the tower and works down it. Bronco fountain = Xc + R + 0.2W.
+- Art painted by ChatGPT (codex exec) over guide tiles; the sources/guides live in the session scratchpad (land/brophy/campus).
+- Verify the scroll scene with Puppeteer (frameforge's), not the Browser pane: a hidden pane pauses requestAnimationFrame.
