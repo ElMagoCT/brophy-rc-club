@@ -142,6 +142,8 @@
     if (v && v.duration && v.currentTime / v.duration > 0.9) unlock();
   }, true);
   document.addEventListener('ended', unlock, true);
+  /* a YouTube video (js/videos.js 'yt') reports its progress this way */
+  document.addEventListener('gsv-progress', function (e) { var d = e.detail || {}; if (d.id === 'rc-driving' && d.d && d.t / d.d > 0.9) unlock(); });
   document.addEventListener('rc:board', draw);
   draw();
 

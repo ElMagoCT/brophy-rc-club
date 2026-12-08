@@ -85,9 +85,14 @@ sessions); `remote/` redirects there. Since 2026-12-07 the nav calls `car/` **Eq
 it opens with "Bring your own, or share ours" (#shelf): a shelf anyone can store stuff on with a name tag, and some club cars to share. `design/build_car_page.py` built car/ from `design/car.body.html`.
 
 ## Video
-- `media/rc-driving.mp4` + `.jpg` poster + `rc-driving.vtt`, one look (the light-only site points
-  src and srcLight at the same file). Entry in `js/videos.js` (a copy of the FPV
-  `groundschool/gs-videos.js` player).
+- Since 2026-12-08 the videos are **unlisted on YouTube, channel MT.Engineering** (Micah: "make the website take up less
+  memory ... youtube unlisted from MT.engineering"); only the small `media/<id>.jpg` posters stay on the site. Entries in
+  `js/videos.js` use `yt:'<11-char id>'`: our poster, then the YouTube IFrame API (youtube-nocookie) at the saved speed,
+  firing `gsv-progress` on document every second (level-1/ unlocks the quiz at 90 % from it). Captions are burned in.
+  Old mp4s stay in git history (Micah: "the git can store stuff but the site should be lighter"). Uploading: Studio in his
+  personal Windows Chrome, switch account to MT.Engineering, files over 10 MB go in 9 MB pieces (see memory
+  env_chrome_big_upload), then each draft: not made for kids, Unlisted, Save, "Publish anyway".
+  A new cut = a new upload and a new id (YouTube can't replace a file).
 - Source: `C:/Users/micah/fpv-gs-videos/rc-driving` (v2, 2026-12-06, in the poster look: film.html,
   script.txt, vo/; the old notebook-look v1 is in v1/). Micah's ElevenLabs voice "The Micah Tucker",
   eleven_v4. Pipeline: `tools/align.py`, `tools/timing.py . 0.4 1.8 "RC cars"`,

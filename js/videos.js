@@ -28,6 +28,14 @@
    Tapped, the poster becomes Drive's /preview frame at 16:9, with an "Open
    in Drive" link under it for networks that block the frame.
 
+   2026-12-08 (RC site, Micah: "make the website take up less memory ... youtube unlisted from MT.engineering"):
+     yt       an unlisted YouTube video id on the MT.Engineering channel. The poster ('poster', a small
+              jpg in media/) is drawn by this page; a tap loads the YouTube IFrame API (youtube-nocookie)
+              and plays it there at the saved speed. While it plays, the page gets a
+              'gsv-progress' event on document ({detail:{id, t, d}}) every second, so pages can
+              unlock things after most of the video (level-1/ does, at 90 %). Captions are burned in.
+              The mp4s are no longer on the site (they stay in git history and the source folders).
+
    GS_VIDEOS[<badge id>] = { drive, len, title }
      drive  the Google Drive FILE id (drive.google.com/file/d/<id>/view),
     driveLight  optional: the light-palette copy's file id, used while the page is in light mode (2026-12-01)
@@ -53,14 +61,14 @@
 (function(){
   var V = {
     /* Other RC skills (2026-12-06): general RC how-tos on skills/, not part of the levels */
-    'rc-skill-cinema-drones': { src:'media/rc-skill-cinema-drones.mp4', poster:'media/rc-skill-cinema-drones.jpg', srcLight:'media/rc-skill-cinema-drones.mp4', posterLight:'media/rc-skill-cinema-drones.jpg', captions:'media/rc-skill-cinema-drones.vtt', len:'2:58', title:'How to fly a camera drone' },
-    'rc-skill-fpv-drones': { src:'media/rc-skill-fpv-drones.mp4', poster:'media/rc-skill-fpv-drones.jpg', srcLight:'media/rc-skill-fpv-drones.mp4', posterLight:'media/rc-skill-fpv-drones.jpg', captions:'media/rc-skill-fpv-drones.vtt', len:'2:00', title:'How to fly FPV' },
-    'rc-skill-planes': { src:'media/rc-skill-planes.mp4', poster:'media/rc-skill-planes.jpg', srcLight:'media/rc-skill-planes.mp4', posterLight:'media/rc-skill-planes.jpg', captions:'media/rc-skill-planes.vtt', len:'2:46', title:'How to fly an RC plane' },
-    'rc-skill-helicopters': { src:'media/rc-skill-helicopters.mp4', poster:'media/rc-skill-helicopters.jpg', srcLight:'media/rc-skill-helicopters.mp4', posterLight:'media/rc-skill-helicopters.jpg', captions:'media/rc-skill-helicopters.vtt', len:'2:18', title:'How to fly an RC helicopter' },
-    'rc-skill-boats': { src:'media/rc-skill-boats.mp4', poster:'media/rc-skill-boats.jpg', srcLight:'media/rc-skill-boats.mp4', posterLight:'media/rc-skill-boats.jpg', captions:'media/rc-skill-boats.vtt', len:'2:02', title:'How to drive an RC boat' },
-    'rc-skill-crawling': { src:'media/rc-skill-crawling.mp4', poster:'media/rc-skill-crawling.jpg', srcLight:'media/rc-skill-crawling.mp4', posterLight:'media/rc-skill-crawling.jpg', captions:'media/rc-skill-crawling.vtt', len:'2:12', title:'How to rock crawl' },
+    'rc-skill-cinema-drones': { yt:'4kzqtMCQkFk', poster:'media/rc-skill-cinema-drones.jpg', len:'2:58', title:'How to fly a camera drone' },
+    'rc-skill-fpv-drones': { yt:'fhzPmLfLVw0', poster:'media/rc-skill-fpv-drones.jpg', len:'2:00', title:'How to fly FPV' },
+    'rc-skill-planes': { yt:'C8me9zw37GA', poster:'media/rc-skill-planes.jpg', len:'2:46', title:'How to fly an RC plane' },
+    'rc-skill-helicopters': { yt:'NGhpNnQMCEk', poster:'media/rc-skill-helicopters.jpg', len:'2:18', title:'How to fly an RC helicopter' },
+    'rc-skill-boats': { yt:'F560amC1isg', poster:'media/rc-skill-boats.jpg', len:'2:02', title:'How to drive an RC boat' },
+    'rc-skill-crawling': { yt:'t8yQeyLGHUc', poster:'media/rc-skill-crawling.jpg', len:'2:12', title:'How to rock crawl' },
     /* Brophy RC (2026-12-04): the Level 1 how-to, made like the FPV ground-school remakes */
-    'rc-driving': { src:'media/rc-driving.mp4', poster:'media/rc-driving.jpg', srcLight:'media/rc-driving.mp4', posterLight:'media/rc-driving.jpg', captions:'media/rc-driving.vtt', len:'8:19', title:'How to drive the club RC cars' }
+    'rc-driving': { yt:'iTT5V7hFgJg', poster:'media/rc-driving.jpg', len:'8:19', title:'How to drive the club RC cars' }
   };
   window.GS_VIDEOS = V;
 
@@ -68,9 +76,22 @@
     try{ Object.defineProperty(V, name, { value:fn, enumerable:false }); }
     catch(e){ V[name] = fn; }
   }
-  function get(id){ var v = V[id]; return (v && typeof v === 'object' && ('drive' in v || 'src' in v)) ? v : null; }
+  function get(id){ var v = V[id]; return (v && typeof v === 'object' && ('drive' in v || 'src' in v || 'yt' in v)) ? v : null; }
   function own(v){ return !!(v && v.src && /^[\w./-]+$/.test(v.src)); }
-  function ready(id){ var v = get(id); return !!(v && (own(v) || /^[\w-]{10,}$/.test(v.drive || ''))); }
+  function ready(id){ var v = get(id); return !!(v && (own(v) || ytId(v) || /^[\w-]{10,}$/.test(v.drive || ''))); }
+  function ytId(v){ return v && /^[\w-]{11}$/.test(v.yt || '') ? v.yt : ''; }
+  /* the YouTube IFrame API, loaded once, on the first tap */
+  var YTQ = null;
+  function ytApi(cb){
+    if(window.YT && window.YT.Player) return cb();
+    if(!YTQ){
+      YTQ = []; var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function(){ if(prev) try{ prev(); }catch(e){} var q = YTQ; YTQ = []; for(var i = 0; i < q.length; i++) q[i](); };
+      var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true;
+      (document.head || document.documentElement).appendChild(sc);
+    }
+    YTQ.push(cb);
+  }
   /* the site root, from this file's own address (…/groundschool/gs-videos.js),
      so 'media/x.mp4' works from any page depth; '' (relative) elsewhere */
   var ROOT = '';
@@ -116,6 +137,8 @@
     /* 2026-11-26: quiet, one line, no box */
     '.gsv-soon{display:flex;align-items:center;gap:8px;padding:2px 0;font-family:var(--font-mono,"Share Tech Mono",Consolas,monospace);' +
       'font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft,#62768e);background-color:transparent}' +
+    '.gsv-ytp{padding:0}.gsv-ytp .gsv-play{filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}.gsv-box>div,.gsv-box>iframe{position:absolute;top:0;left:0;width:100%;height:100%}' +
+    '.gsv-cap .gsv-open{margin:0 0 0 auto}' +
     '.gsv-box video{position:absolute;top:0;left:0;width:100%;height:100%;display:block;background-color:#000;object-fit:contain}' +
     '.gsv-cap{display:flex;gap:10px;align-items:baseline;margin-top:6px;font-family:var(--font-mono,"Share Tech Mono",Consolas,monospace);' +
       'font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft,#62768e)}' +
@@ -250,6 +273,46 @@
         H.live = false;
       };
       el._gsv = H;
+      return H;
+    }
+    /* 2026-12-08: an unlisted YouTube video (yt): our poster, then the IFrame API player */
+    if(ytId(v)){
+      var yid = ytId(v), prog = 0, yp = null;
+      function ystop(){ if(prog){ clearInterval(prog); prog = 0; } if(timer){ clearInterval(timer); timer = 0; } }
+      function yposter(){
+        ystop(); yp = null; H.live = false;
+        el.className = el.className.replace(/\s*gsv-live\b/, '');
+        var pst = v.poster ? ' style="background:#000 url(&quot;' + esc(media(v.poster)) + '&quot;) center/cover no-repeat"' : '';
+        el.innerHTML = '<div class="gsv-box"><button type="button" class="gsv-poster gsv-ytp"' + pst + ' aria-label="' +
+          esc('Play the ' + v.title + ' video' + (v.len ? ' (' + v.len + ')' : '')) + '">' + PLAY + '</button></div>' +
+          '<div class="gsv-cap"><b>' + esc(v.title) + '</b>' + (v.len ? '<span>' + esc(v.len) + '</span>' : '') +
+          '<a class="gsv-open" href="https://www.youtube.com/watch?v=' + yid + '" target="_blank" rel="noopener">Open on YouTube &#8599;</a></div>';
+        el.querySelector('.gsv-poster').onclick = function(e){ if(e && e.preventDefault) e.preventDefault(); yplay(); };
+        H.opts = opts;
+      }
+      function yplay(){
+        var box = el.querySelector('.gsv-box'); if(!box || H.live) return;
+        box.innerHTML = '<div></div>'; el.className += ' gsv-live'; H.live = true;
+        keep(); if(typeof opts.onPlay === 'function'){ try{ opts.onPlay(id); }catch(e){} }
+        ytApi(function(){
+          if(!H.live || !box.isConnected) return;
+          yp = new YT.Player(box.firstChild, { videoId:yid, host:'https://www.youtube-nocookie.com', width:'100%', height:'100%',
+            playerVars:{ autoplay:1, rel:0, playsinline:1, modestbranding:1 },
+            events:{
+              onReady:function(e){ try{ e.target.setPlaybackRate(getRate()); e.target.playVideo(); }catch(x){} },
+              onPlaybackRateChange:function(e){ if(RATES.indexOf(e.data) >= 0) setRate(e.data); }
+            } });
+          prog = setInterval(function(){
+            if(!el.isConnected){ ystop(); return; }
+            try{ var t = yp.getCurrentTime(), d = yp.getDuration();
+              if(d > 0) document.dispatchEvent(new CustomEvent('gsv-progress', { detail:{ id:id, t:t, d:d } })); }catch(x){}
+          }, 1000);
+        });
+      }
+      H.play = yplay;
+      H.stop = function(quiet){ ystop(); if(yp){ try{ yp.pauseVideo(); }catch(e){} } if(!quiet && H.live) yposter(); H.live = false; };
+      el._gsv = H;
+      yposter();
       return H;
     }
     function poster(){
