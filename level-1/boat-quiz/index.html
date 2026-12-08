@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>(function(){var t;try{t=localStorage.getItem('rc.theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'||t==='dark'?t:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boat quiz · Operator Path · Brophy RC</title>
+<meta name="description" content="Brophy RC Operator Path boat quiz: 8 questions on running RC boats, all 8 to pass.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#efe8dc">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/rc.css?v=12">
+<link rel="stylesheet" href="../../css/signin.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="title">
+    <div class="dots"></div>
+    <div>
+      <h1>Boat <span class="a">Quiz</span></h1>
+      <div class="sub">Operator Path &middot; Boats &middot; 8 questions &middot; all 8 to pass</div>
+      <p>Everything here is in the boats video and the boat rules. The water does not give boats back, so you need every one right.</p>
+      <div class="acts" style="margin-top:14px"><a class="btn" href="../#boats">&larr; Back to the boat path</a> <a class="btn" href="../../skills/#boats">Boats video</a></div>
+    </div>
+    <img class="art" src="../../img/scene/boat.webp" alt="" width="1200" height="418" style="width:min(150px,24vw)">
+  </header>
+
+  <div class="card" id="quizCard">
+    <h2>Questions</h2>
+    <div class="qprog" aria-hidden="true"><i id="bar"></i></div>
+    <div class="qcount" id="qcount"></div>
+    <form id="quiz" class="one" novalidate></form>
+    <div class="acts" style="margin-top:12px">
+      <button class="btn" id="back" type="button">&larr; Back</button>
+      <button class="btn primary" id="next" type="button">Next &rarr;</button>
+      <button class="btn primary" id="submit" type="submit" form="quiz" hidden>Check my answers</button>
+    </div>
+    <div class="msg" id="qmsg" role="status" aria-live="polite"></div>
+    <div id="qres" class="qres" hidden></div>
+  </div>
+
+  <footer>
+    <span>Questions: Google Chat <b>mtucker27@brophybroncos.org</b>.</span>
+  </footer>
+</div>
+<script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
+<script src="../../js/rc.js?v=2"></script>
+<script>
+(function () {
+  /* a practice quiz: graded here. A pass ticks "Pass the boat quiz" on the Operator Path (this device). */
+  var Q = [{"id": "b1", "q": "Your boat stalls in the middle of the lake. You...", "a": ["Swim out to get it", "Wait for the wind or use a retrieval line or a second boat, never go in the water", "Throw rocks at it"]}, {"id": "b2", "q": "Before every run, the hatch should be...", "a": ["Open so it cools", "Sealed (taped) so no water gets in", "Removed"]}, {"id": "b3", "q": "Most RC boats cool the ESC and motor with...", "a": ["Lake water through the cooling lines, which must be clear", "A fan", "Nothing"]}, {"id": "b4", "q": "You can run your boat...", "a": ["Anywhere with water", "Only where boating is allowed, at a club meetup with a Level 3 there", "In a pool with people swimming"]}, {"id": "b5", "q": "Swimmers, ducks or a fishing line ahead. You...", "a": ["Steer around them fast", "Slow down and keep well clear", "Run through, they will move"]}, {"id": "b6", "q": "The pack is getting low. You...", "a": ["Use it all, then bring it in", "Bring it in early, before it is too weak to get back", "Turn it off in the middle of the lake"]}, {"id": "b7", "q": "After the boat flips and you get it back, you...", "a": ["Run it again right away", "Power off, drain the hull and dry the electronics before the next pack", "Leave it in the sun with the battery in"]}, {"id": "b8", "q": "Before the first run, a range check is done...", "a": ["At the shore, with the transmitter in range-check mode", "In the middle of the lake", "Never on boats"]}], K = [1, 1, 0, 1, 1, 1, 1, 0];
+  var form = document.getElementById('quiz'), esc = RC.esc, cur = 0, N = Q.length;
+  Q.forEach(function (q, i) {
+    var d = document.createElement('fieldset'); d.className = 'q'; d.id = 'f-' + q.id; d.style.border = '0'; d.style.margin = '0';
+    d.innerHTML = '<legend class="qt"><span class="num">' + (i + 1) + '</span>' + esc(q.q) + '</legend>' +
+      q.a.map(function (a, k) { return '<label><input type="radio" name="' + q.id + '" value="' + k + '"> <span>' + esc(a) + '</span></label>'; }).join('');
+    form.appendChild(d);
+  });
+  var qs = [].slice.call(form.querySelectorAll('.q'));
+  function picked(i) { return !!form.querySelector('input[name="' + Q[i].id + '"]:checked'); }
+  function show(i) {
+    cur = Math.max(0, Math.min(N - 1, i));
+    qs.forEach(function (f, k) { f.classList.toggle('cur', k === cur); });
+    document.getElementById('qcount').textContent = 'Question ' + (cur + 1) + ' of ' + N;
+    document.getElementById('bar').style.width = ((cur + 1) / N * 100) + '%';
+    document.getElementById('back').disabled = cur === 0;
+    document.getElementById('next').hidden = cur === N - 1;
+    document.getElementById('next').disabled = !picked(cur);
+    document.getElementById('submit').hidden = cur !== N - 1;
+  }
+  document.getElementById('back').onclick = function () { show(cur - 1); };
+  document.getElementById('next').onclick = function () { if (picked(cur)) show(cur + 1); };
+  form.addEventListener('change', function () {
+    document.getElementById('next').disabled = !picked(cur);
+    var at = cur; if (at < N - 1) setTimeout(function () { if (cur === at && picked(at)) show(at + 1); }, 380);
+  });
+  show(0);
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var wrong = [], msg = document.getElementById('qmsg'), res = document.getElementById('qres');
+    for (var i = 0; i < N; i++) {
+      if (!picked(i)) { msg.className = 'msg bad'; msg.textContent = 'Answer all ' + N + ' questions.'; show(i); return; }
+      var v = +form.querySelector('input[name="' + Q[i].id + '"]:checked').value;
+      document.getElementById('f-' + Q[i].id).classList.toggle('miss', v !== K[i]);
+      if (v !== K[i]) wrong.push(i);
+    }
+    msg.textContent = ''; res.hidden = false;
+    if (!wrong.length) {
+      res.className = 'qres pass'; res.innerHTML = '<b>8 of 8.</b> Passed. It is ticked on your boat path. <a href="../#boats">Back to the boat path &rarr;</a>';
+      try { var o = JSON.parse(localStorage.getItem('rc.op.v1') || '{}') || {}; o['b-quiz'] = Date.now(); localStorage.setItem('rc.op.v1', JSON.stringify(o)); } catch (err) {}
+    } else {
+      res.className = 'qres fail';
+      res.innerHTML = '<b>' + (N - wrong.length) + ' of ' + N + '.</b> You need all 8. Look again at ' + wrong.map(function (i) { return '<button type="button" class="mlink qjump" data-i="' + i + '">question ' + (i + 1) + '</button>'; }).join(', ') + '.';
+      show(wrong[0]);
+    }
+  });
+  document.getElementById('qres').addEventListener('click', function (e) { var b = e.target.closest('.qjump'); if (b) show(+b.getAttribute('data-i')); });
+})();
+</script>
+</body>
+</html>
