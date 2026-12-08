@@ -226,6 +226,8 @@ a.how:hover{text-decoration:underline}
 .who-sets th{font-family:var(--font-display);font-weight:600;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);border-bottom:2px solid var(--ink)}
 .who-sets td.y{color:var(--sea);font-weight:600}
 .who-sets td.n{color:var(--red-deep)}
+.who-sets td.pn{font-variant-numeric:tabular-nums;white-space:nowrap}
+details.parts{margin-top:10px}details.parts>summary{cursor:pointer;font-weight:600}
 
 /* ---- the Level 3 check-off board ---- */
 .board{width:100%;border-collapse:collapse;font-size:15px}
