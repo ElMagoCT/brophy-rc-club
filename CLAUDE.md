@@ -107,3 +107,7 @@ upload `rc-club-setup.bat` through Chrome Remote Desktop and run it as administr
   toward the viewer (boatPath/boatAt). Wake + splash are coded watercolour on canvases (drawWake under the boat, drawSplash over
   the scene: spray off the turn, then blooms on the lens that run down). The old splash.webp burst is hidden.
 - Camera drone: painted blades removed (drone_np.webp); coded .rotor.prop props, neighbours counter-rotating.
+- Later the same night: no painted splash images by the boat at all (splash.webp unused); drawSpray = coded droplets off the hull,
+  drawSplash = spray off the turn; no lens blots. The wave rises 0.9-1 and ends as the scene's floor (masked to fade into paper,
+  height <= 0.6H), so #levels (padding-top 6px) follows straight under it. Hero h1 is sized to its column (19cqi) so
+  EVERYTHING never wraps its G; tall screens put the logo higher (G.fy). Checked at 1600x900, 390x844, 2560x1080, 1024x768.

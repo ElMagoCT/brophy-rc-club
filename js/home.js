@@ -177,7 +177,7 @@
   var fill = null;
   if (wave) {
     fill = document.createElement('div');
-    fill.style.cssText = 'position:absolute;left:0;top:0;right:0;height:130vh;background:linear-gradient(#577991 0,#6d8ea2 8vh,var(--paper) 46vh);z-index:7;will-change:transform;transform:translateY(300vh)';
+    fill.style.cssText = 'position:absolute;left:0;top:0;right:0;height:60vh;background:var(--paper);z-index:6;will-change:transform;transform:translateY(300vh)';
     wave.parentNode.appendChild(fill);
   }
   var LAND = {"trail": [[0, 920], [164, 918], [328, 905], [492, 886], [655, 862], [819, 841], [983, 828], [1147, 829], [1311, 848], [1475, 865], [1579, 875], [1743, 876], [1827, 868], [2150, 717]], "track": [[1490, 467], [1800, 467], [2109, 447], [2419, 460], [2729, 466], [2978, 473], [3288, 461], [3598, 454], [3907, 455], [4217, 465]], "launch": [2150, 727], "tree": [1250, 600], "water": 650};   /* the trail ends up the ramp at the tip of the near shore */
@@ -189,7 +189,7 @@
     G.W = W; G.H = H;
     G.fw = Math.max(W, H * 1.5); G.fh = G.fw / 1.5;
     G.fx = W >= H * 1.15 ? Math.min(0, W * 0.49 - G.fw * 0.555) : W / 2 - G.fw * 0.324;   /* keep the logo clear of the title; centred on phones */
-    G.fy = Math.min(0, H * 0.48 - G.fh * 0.45);
+    G.fy = Math.min(0, H * (W >= H * 1.15 ? 0.48 : W >= H * 0.8 ? 0.4 : 0.3) - G.fh * 0.45);   /* tall screens: the logo sits higher, clear of the title */
     frameEl.style.width = G.fw + 'px';
     G.gh = H * 0.84; G.gw = G.gh * STRIP; G.k = G.gh / 1024;    /* the painted landscape strip */
     ground.style.height = G.gh + 'px'; ground.style.width = G.gw + 'px';
@@ -199,6 +199,8 @@
     G.pan0 = clamp(G.tx - W * 0.6, 0, G.gw - W);
     far.forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * Math.min(W, H * 1.7)) + 'px'; });
     fitFX(W, H);
+    if (wave) { wave.style.height = Math.min(W * 1.04 * 567 / 1400, H * 0.6).toFixed(1) + 'px'; wave.style.objectFit = 'cover'; wave.style.objectPosition = '50% 0';
+      wave.style.webkitMaskImage = wave.style.maskImage = 'linear-gradient(to bottom,#000 60%,rgba(0,0,0,.55) 80%,transparent 100%)'; }
   }
   var J = [                                      /* sky actors, in screen space */
     { a: 'plane', w: [0.28, 0.44], kf: [[0, 0.88, 'B'], [0.5, 0.8, 0.5], [1, 0.66, 'T']] },
@@ -272,28 +274,36 @@
       c.beginPath(); c.ellipse(P[0] + (rnd(j2) - 0.5) * rr2, P[1], rr2 * 1.6, rr2 * 0.5, 0, 0, Math.PI * 2); c.fill();
     }
   }
+  function drawSpray(S, ub, now, pan, gTop, bw, bh) {
+    /* little watercolour droplets flicked off both sides of the hull, more as it picks up speed; they keep
+       splashing (on the clock) even while the page is still, because the boat never stops */
+    var c = fxg, b = boatAt(S, ub), b2 = boatAt(S, Math.max(0, ub - 0.004));
+    var hx = b.x - b2.x, hy = b.y - b2.y, hl = Math.hypot(hx, hy) || 1, spd = clamp(hl / (S.W * 0.006), 0.25, 1.6);
+    hx /= hl; hy /= hl;
+    var go = clamp(ub / 0.1, 0, 1), cx = b.x - pan, cy = b.y + gTop + bh * 0.22 * b.sc, sc = b.sc;
+    for (var i = 0; i < 34; i++) {
+      var ph = (now / (430 + rnd(i) * 260) + rnd(i + 11)) % 1;              /* each drop's own life, 0..1 */
+      var side = i % 2 ? 1 : -1, along = (rnd(i + 20) - 0.15) * bw * 0.32 * sc;
+      var x0 = cx + hx * along, y0 = cy + hy * along;
+      var back = (0.2 + rnd(i + 30) * 0.6) * bw * 0.5 * sc * spd, up = (0.15 + rnd(i + 40) * 0.35) * bh * 1.6 * sc * spd;
+      var out = side * (0.1 + rnd(i + 50) * 0.3) * bh * 0.6 * sc;
+      var x = x0 - hx * back * ph - hy * out * ph, y = y0 - hy * back * ph + hx * out * ph * 0.4 - up * ph + up * 1.4 * ph * ph;
+      var sz = bw * sc * (0.025 + rnd(i + 60) * 0.035) * (1 - ph * 0.4);
+      c.globalAlpha = go * Math.min(1, spd) * Math.sin(ph * Math.PI) * 0.9;
+      c.drawImage(DROPS[i % DROPS.length], x - sz / 2, y - sz / 2, sz, sz);
+    }
+    c.globalAlpha = 1;
+  }
   function drawSplash(S, ub, W, H, pan, gTop, bw, bh) {
-    var c = fxg, ND = 90, from = S.UA + (S.UB - S.UA) * 0.5;
-    for (var i = 0; i < ND; i++) {                   /* spray flung off the outside of the turn, coming at us */
+    var c = fxg, ND = 70, from = S.UA + (S.UB - S.UA) * 0.5;
+    for (var i = 0; i < ND; i++) {                   /* a sheet of spray off the outside of the turn, at us */
       var born = from + (1 - from) * 0.85 * rnd(i + 3), age = (ub - born) / 0.09;
       if (age <= 0 || age >= 1) continue;
       var b = boatAt(S, born), x0 = b.x - pan - b.flip * bw * 0.3 * b.sc, y0 = b.y + gTop;
-      var vx = (rnd(i + 50) - 0.5) * W * 0.6, vy = -(0.12 + rnd(i + 90) * 0.3) * H, gz = H * 0.9;
-      var x = x0 + vx * age, y = y0 + vy * age + gz * age * age, sz = bw * b.sc * (0.04 + rnd(i + 7) * 0.07) * (1 + age * 2.5);
-      c.globalAlpha = Math.min(1, (1 - age) * 1.8) * 0.95;
+      var vx = (rnd(i + 50) - 0.5) * W * 0.45, vy = -(0.1 + rnd(i + 90) * 0.25) * H, gz = H * 0.9;
+      var x = x0 + vx * age, y = y0 + vy * age + gz * age * age, sz = bw * b.sc * (0.035 + rnd(i + 7) * 0.06) * (1 + age * 2);
+      c.globalAlpha = Math.min(1, (1 - age) * 1.8) * 0.9;
       c.save(); c.translate(x, y); c.rotate(Math.atan2(vy + 2 * gz * age, vx)); c.drawImage(DROPS[i % DROPS.length], -sz * 0.65, -sz / 2, sz * 1.3, sz); c.restore();
-    }
-    var hit = (ub - S.UB - 0.03) / (1 - S.UB - 0.03); /* then blooms land on the "lens", spread, run down and fade */
-    for (var j = 0; j < 12; j++) {
-      var t0 = rnd(j + 200) * 0.4, a = (hit - t0) / 0.55;
-      if (a <= 0 || a >= 1) continue;
-      var bx = W * (0.06 + 0.88 * rnd(j + 300)), by = H * (0.1 + 0.65 * rnd(j + 400));
-      var bs2 = Math.min(W, H) * (0.12 + 0.28 * rnd(j + 500)) * (0.3 + 0.7 * ease(Math.min(1, a * 3)));
-      var al2 = Math.min(1, a * 8) * (1 - sm((a - 0.5) / 0.5)) * 0.8, run = sm(a / 0.8) * bs2 * 0.9;
-      c.globalAlpha = al2 * 0.35;                    /* the run: a thin streak below the bloom */
-      c.drawImage(BLOOMS[(j + 1) % BLOOMS.length], bx - bs2 * 0.08, by, bs2 * 0.16, run + bs2 * 0.2);
-      c.globalAlpha = al2;
-      c.drawImage(BLOOMS[j % BLOOMS.length], bx - bs2 / 2, by - bs2 / 2 + run * 0.15, bs2, bs2);
     }
     c.globalAlpha = 1;
   }
@@ -381,17 +391,18 @@
       else {
         var b = boatAt(BS, Math.max(0, ub)), bob = Math.sin(now / 700) * 1.5 * (ub <= 0 ? 1 : 0.3);
         show(boat, 1); put(boat, b.x, b.y + bob, 0, b.flip.toFixed(3), b.sc);
-        var go = clamp(ub / 0.12, 0, 1);                                   /* bow spray grows as it picks up speed */
-        show(bs, go * 0.9); put(bs, b.x - b.flip * bw * 0.46 * b.sc, b.y + bh * 0.1 * b.sc, 0, b.flip > 0 ? -1 : 1, (0.7 + 0.3 * Math.abs(b.flip)) * b.sc * (0.5 + 0.5 * go));
+        show(bs, 0);
+        if (ub > 0) drawSpray(BS, ub, now, pan, gTop, bw, bh);
         drawWake(BS, ub, now, pan, bw, bh);
         if (ub > 0) drawSplash(BS, ub, W, H, pan, gTop, bw, bh);
       }
     }
-    /* the splash: a wave rises and covers the scene, then the page carries on below it */
+    /* the wave: rises out of the boat's wash and stops as the floor of the scene, its foot fading to paper right at
+       the bottom of the screen, so "No gear? Drive ours" follows straight under it (Micah 2026-12-07) */
     if (wave) {
-      var w = sm(win(p, 0.95, 1)), wh = wave.offsetHeight, top = H - w * (H + wh * 0.35);
+      var w = sm(win(p, 0.9, 1)), wh = wave.offsetHeight, top = H + 2 - w * (wh + 2);   /* its bottom edge ends on the screen's */
       wave.style.transform = 'translateY(' + top.toFixed(1) + 'px)';
-      fill.style.transform = 'translateY(' + (top + wh * 0.9).toFixed(1) + 'px)';
+      fill.style.transform = 'translateY(' + (top + wh * 0.72).toFixed(1) + 'px)';     /* paper behind the dissolving foot */
     }
   }
 

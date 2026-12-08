@@ -14,9 +14,9 @@ html[data-theme="dark"] .h-skygrad{background:linear-gradient(180deg,#1c2733 0%,
 .sky-back,.sky-front{left:0;top:0;width:100%}
 .h-logo{left:9.77%;top:16.6%;width:45.57%;filter:drop-shadow(0 18px 24px rgba(80,10,15,.18))}
 .h-far,.h-actors,.h-ground{display:none}
-.h-copy{position:absolute;z-index:6;right:max(22px,calc(50vw - 560px));top:50%;transform:translateY(-50%);width:min(500px,42vw)}
+.h-copy{position:absolute;z-index:6;right:max(22px,calc(50vw - 560px));top:50%;transform:translateY(-50%);width:min(500px,42vw);container-type:inline-size}
 .h-copy .kicker{font-family:var(--font-display);font-weight:500;letter-spacing:.3em;text-transform:uppercase;font-size:14px;color:var(--red)}
-.h-copy h1{font-family:var(--font-display);font-weight:700;font-size:clamp(44px,6.4vw,100px);line-height:.92;text-transform:uppercase;margin:10px 0 16px;letter-spacing:.005em;
+.h-copy h1{font-family:var(--font-display);font-weight:700;font-size:min(clamp(40px,6.4vw,100px),19cqi);line-height:.92;text-transform:uppercase;margin:10px 0 16px;letter-spacing:.005em;
   text-shadow:0 0 24px rgba(247,242,233,.9),0 0 40px rgba(247,242,233,.7)}
 .h-copy h1 .thin{font-weight:200;display:block;font-size:.62em;line-height:1.05}
 .h-copy p{max-width:40ch;font-size:18px;margin:0 0 18px;text-shadow:0 0 14px rgba(247,242,233,.95),0 0 24px rgba(247,242,233,.8)}
@@ -55,7 +55,8 @@ html.motion .h-copy{will-change:opacity,transform}
 
 /* big sections (the splash hands over to these) */
 .h-sec{position:relative;padding:80px 0 10px}
-.h-title{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(44px,8vw,116px);line-height:.9;margin:0 0 18px}
+#levels{padding-top:6px;margin-top:-1px}   /* straight under the wave's foot (Micah 2026-12-07) */
+.h-title{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(40px,8vw,116px);overflow-wrap:normal;line-height:.9;margin:0 0 18px}
 .h-title .thin{font-weight:200}
 .h-lead{max-width:60ch;font-size:18px;margin:0 0 10px}
 .h-list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
