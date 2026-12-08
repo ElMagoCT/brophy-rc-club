@@ -373,3 +373,6 @@ html[data-theme="dark"] .h-logo,html[data-theme="dark"] .hero .logo{filter:brigh
 .h-list.pre li i{font-style:normal;font-family:var(--font-display);font-weight:200;font-size:30px;line-height:.9;color:var(--red)}
 @media (max-width:900px){.oprow,.badges{grid-template-columns:1fr}.opban{grid-template-columns:1fr}.opban .art{display:none}}
 .opban .art{width:min(150px,22vw);height:auto;justify-self:end}
+.oppath{margin:0 0 34px}
+.badge{scroll-margin-top:90px}
+.badges{grid-template-columns:repeat(3,1fr)}

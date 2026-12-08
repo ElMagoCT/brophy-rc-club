@@ -1,4 +1,4 @@
-/* Operator Path (2026-12-07): one row of level cards per vehicle (RC cars, RC planes).
+/* Operator Path (2026-12-07): all paths on one page: a row of level cards per vehicle (RC cars, planes, boats).
    Car requirements tied to the club API (l1 = car quiz, l2 = skill, build = car repair, l3) are ticked from your sign-in and can't be
    ticked by hand. Everything else is a personal checklist saved on this device (localStorage rc.op.v1); a Level 3 still signs you off
    in person. The plane and boat quizzes store their passes as p-quiz / b-quiz. */
@@ -7,18 +7,6 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
-
-  /* tabs: #cars / #planes */
-  function showTab(t) {
-    $$('.optabs [data-tab]').forEach(function (a) { a.setAttribute('aria-selected', a.getAttribute('data-tab') === t ? 'true' : 'false'); });
-    $$('.oppath').forEach(function (s) { s.hidden = s.getAttribute('data-path') !== t; });
-    try { localStorage.setItem('rc.op.tab', t); } catch (e) {}
-  }
-  $$('.optabs [data-tab]').forEach(function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); showTab(a.getAttribute('data-tab')); history.replaceState(null, '', a.getAttribute('href')); });
-  });
-  var start = location.hash === '#planes' ? 'plane' : location.hash === '#boats' ? 'boat' : location.hash === '#cars' ? 'car' : (function () { try { return localStorage.getItem('rc.op.tab') || 'car'; } catch (e) { return 'car'; } })();
-  showTab(start);
 
   /* the personal ticks */
   function draw() {
