@@ -133,13 +133,54 @@
       'background:radial-gradient(circle,' + col + ' 0 45%,' + col + '00 72%);will-change:transform,opacity';
     ground.appendChild(sp); dust.push(sp);
   }
+  /* ---- watercolour water FX, all drawn in code (2026-12-07): the boat's wake on the lake (a canvas inside the ground,
+     under the boat) and the splash (a canvas over the scene): droplets thrown up in the U-turn, then blots on the "lens" */
+  var wakeC = document.createElement('canvas'), fxC = document.createElement('canvas');
+  wakeC.style.cssText = 'position:absolute;left:0;top:0;z-index:3;pointer-events:none';
+  fxC.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:6;pointer-events:none';
+  if (ground) ground.appendChild(wakeC);
+  if (pin) pin.appendChild(fxC);
+  var wx = wakeC.getContext('2d'), fxg = fxC.getContext('2d'), DPR = Math.min(2, window.devicePixelRatio || 1);
+  function rnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }   /* repeatable noise */
+  var DROPS = [], BLOOMS = [];
+  function splat(size, seed, lobes, pale) {
+    var dc = document.createElement('canvas'); dc.width = dc.height = size; var g = dc.getContext('2d'), c0 = size / 2, r0 = size * 0.3, n = 40;
+    function shape(sc) {
+      g.beginPath();
+      for (var i = 0; i <= n; i++) {
+        var an = i / n * Math.PI * 2, j = i % n;
+        var rr = r0 * sc * (1 + 0.16 * Math.sin(an * lobes + seed) + 0.1 * Math.sin(an * (lobes + 3) + seed * 1.7) + 0.12 * (rnd(seed * 97 + j) - 0.5));
+        var x = c0 + Math.cos(an) * rr, y = c0 + Math.sin(an) * rr;
+        if (i) g.lineTo(x, y); else g.moveTo(x, y);
+      }
+      g.closePath();
+    }
+    g.filter = 'blur(' + (size * 0.025).toFixed(1) + 'px)';           /* the wash bleeds into the paper */
+    shape(1.06); g.fillStyle = pale ? 'rgba(214,234,243,0.22)' : 'rgba(120,175,200,0.35)'; g.fill();
+    g.filter = 'none';
+    var gr = g.createRadialGradient(c0 - r0 * 0.2, c0 - r0 * 0.2, 0, c0, c0, r0 * 1.15);
+    gr.addColorStop(0, pale ? 'rgba(246,251,253,0.30)' : 'rgba(214,234,242,0.5)'); gr.addColorStop(0.7, pale ? 'rgba(206,230,240,0.30)' : 'rgba(150,196,214,0.55)');
+    gr.addColorStop(1, pale ? 'rgba(96,152,188,0.6)' : 'rgba(72,124,160,0.7)');
+    shape(1); g.fillStyle = gr; g.fill();
+    g.lineWidth = Math.max(1, size * 0.012); g.strokeStyle = 'rgba(58,104,140,0.5)'; g.stroke();   /* the hard pigment edge a drying drop leaves */
+    for (var k2 = 0; k2 < (pale ? 3 : 7); k2++) {                                    /* little satellite flecks */
+      var a2 = rnd(seed * 13 + k2) * Math.PI * 2, d2 = r0 * (1.25 + rnd(seed * 7 + k2) * 0.5), rs = r0 * (0.05 + rnd(seed * 3 + k2) * 0.1);
+      g.fillStyle = 'rgba(90,145,180,0.55)'; g.beginPath(); g.arc(c0 + Math.cos(a2) * d2, c0 + Math.sin(a2) * d2, rs, 0, Math.PI * 2); g.fill();
+    }
+    return dc;
+  }
+  for (var dv = 0; dv < 8; dv++) { DROPS.push(splat(128, dv + 1, 3 + dv % 3, false)); BLOOMS.push(splat(256, dv + 20, 4 + dv % 3, true)); }
+  function fitFX(W, H) {
+    fxC.width = Math.round(W * DPR); fxC.height = Math.round(H * DPR);
+    wakeC.width = Math.round(W * DPR); wakeC.height = Math.round(G.gh * DPR); wakeC.style.width = W + 'px'; wakeC.style.height = G.gh + 'px';
+  }
   var fill = null;
   if (wave) {
     fill = document.createElement('div');
     fill.style.cssText = 'position:absolute;left:0;top:0;right:0;height:130vh;background:linear-gradient(#577991 0,#6d8ea2 8vh,var(--paper) 46vh);z-index:7;will-change:transform;transform:translateY(300vh)';
     wave.parentNode.appendChild(fill);
   }
-  var LAND = {"trail": [[0, 920], [168, 917], [336, 904], [504, 884], [672, 859], [840, 839], [1008, 827], [1176, 831], [1345, 852], [1513, 867], [1621, 875], [1789, 865]], "track": [[1490, 467], [1800, 467], [2109, 447], [2419, 460], [2729, 466], [2978, 473], [3288, 461], [3598, 454], [3907, 455], [4217, 465]], "near": [[1590, 755], [1890, 821], [2189, 824], [2489, 831], [2788, 756], [3028, 784], [3327, 792], [3627, 839], [3926, 810], [4226, 799]], "launch": [2000, 820], "tree": [1250, 600], "water": 650};
+  var LAND = {"trail": [[0, 920], [164, 918], [328, 905], [492, 886], [655, 862], [819, 841], [983, 828], [1147, 829], [1311, 848], [1475, 865], [1579, 875], [1743, 876], [1827, 868], [2150, 717]], "track": [[1490, 467], [1800, 467], [2109, 447], [2419, 460], [2729, 466], [2978, 473], [3288, 461], [3598, 454], [3907, 455], [4217, 465]], "launch": [2150, 727], "tree": [1250, 600], "water": 650};   /* the trail ends up the ramp at the tip of the near shore */
   var STRIP = 0;   /* set from the image */
   var DROP = 3.1;                                /* the camera sinks DROP screen-heights */
   var G = {};                                    /* layout, recomputed on resize */
@@ -157,6 +198,7 @@
     G.tx = LAND.tree[0] * G.k;
     G.pan0 = clamp(G.tx - W * 0.6, 0, G.gw - W);
     far.forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * Math.min(W, H * 1.7)) + 'px'; });
+    fitFX(W, H);
   }
   var J = [                                      /* sky actors, in screen space */
     { a: 'plane', w: [0.28, 0.44], kf: [[0, 0.88, 'B'], [0.5, 0.8, 0.5], [1, 0.66, 'T']] },
@@ -168,16 +210,92 @@
     var k = G.k, cw = ACT.car ? ACT.car.offsetWidth : 300, L0 = LAND.launch[0] * k, Ly = LAND.launch[1] * k;
     var land = LAND.launch[0] + 460, Tx = land * k, Ty = yAt(LAND.track, land) * k + 6, x, y, s = 1, pitch = 0, air = 0;
     if (u < 0.42) {                                                           /* the trail */
-      var t = Math.pow(u / 0.42, 1.25); x = lerp(G.pan0 - cw, L0, t); y = yAt(LAND.trail, x / k) * k + 10;
+      var t = Math.pow(u / 0.42, 1.15); x = lerp(G.pan0 - cw, L0, t); y = yAt(LAND.trail, x / k) * k + 10;
       var y2 = yAt(LAND.trail, x / k + 20) * k + 10; pitch = Math.atan2(y2 - y, 20 * k) * D * 0.8;
     } else if (u < 0.62) {                                                    /* the jump, shrinking into the distance */
       var tj = (u - 0.42) / 0.2, hgt = H * 0.22; x = lerp(L0, Tx, tj); y = lerp(Ly, Ty, tj) - 4 * hgt * tj * (1 - tj);
       s = lerp(1, 0.5, sm(tj)); air = 1; pitch = -18 * (1 - 2 * tj);
     } else {                                                                  /* along the far bank */
-      var tb = (u - 0.62) / 0.38; x = Tx + tb * W * 1.1; y = yAt(LAND.track, x / k) * k + 6; s = 0.5;
+      var tb = (u - 0.62) / 0.38; x = Tx + tb * W * 1.7; y = yAt(LAND.track, x / k) * k + 6; s = 0.5;
     }
     var spin = x / (cw * 0.125 * s) * D + air * 900;
     return { x: x, y: y, s: s, pitch: pitch, spin: spin };
+  }
+  function boatPath(W, H, k, panF, gTop, bw) {
+    var S = { PX: 1720 * k, wy: LAND.water * k, ybot: H * 1.08 - gTop, UA: 0.4, UB: 0.72, R: W * 0.2 };
+    S.Xc = panF + W * 0.42; S.dist = Math.max(W * 0.3, S.Xc - S.PX);
+    S.v = Math.PI * S.R / (S.UB - S.UA);              /* speed through the turn */
+    S.m = Math.min(2.5, S.v * S.UA / S.dist);        /* the run-up ends at exactly that speed (cubic ease from rest) */
+    return S;
+  }
+  function boatAt(S, u) {
+    var x, th = 0, dep;
+    if (u < S.UA) { var t = u / S.UA; x = S.PX + S.dist * ((S.m - 2) * t * t * t + (3 - S.m) * t * t); }
+    else if (u < S.UB) { th = (u - S.UA) / (S.UB - S.UA) * Math.PI; x = S.Xc + S.R * Math.sin(th); }
+    else { th = Math.PI; x = S.Xc - S.v * 0.7 * (u - S.UB); }
+    dep = u < S.UA ? 0 : u < S.UB ? Math.pow((1 - Math.cos(th)) / 2, 1.3) * 0.5 : 0.5 + (u - S.UB) / (1 - S.UB) * 0.6;
+    var flip = Math.cos(th); if (Math.abs(flip) < 0.08) flip = flip < 0 ? -0.08 : 0.08;
+    return { x: x, y: lerp(S.wy, S.ybot, dep), sc: lerp(0.8, 3.2, Math.pow(Math.min(1, dep), 1.8)), flip: flip, th: th, dep: dep };
+  }
+  function drawWake(S, ub, now, pan, bw, bh) {
+    var c = wx;
+    if (ub <= 0) {                                   /* parked: slow rings lapping round the hull */
+      var b0 = boatAt(S, 0);
+      for (var r = 0; r < 3; r++) {
+        var ph = ((now / 2600) + r / 3) % 1;
+        c.strokeStyle = 'rgba(255,255,255,' + (0.35 * (1 - ph)).toFixed(3) + ')'; c.lineWidth = 1.5;
+        c.beginPath(); c.ellipse(b0.x - pan, b0.y + bh * 0.28 * b0.sc, bw * b0.sc * (0.45 + ph * 0.35), bh * b0.sc * (0.14 + ph * 0.1), 0, 0, Math.PI * 2); c.stroke();
+      }
+      return;
+    }
+    var N = 46, L = [], Rr = [], C = [];
+    for (var i = 0; i <= N; i++) {                   /* points the stern passed, newest first */
+      var u = ub - i * 0.006; if (u < 0) break;
+      var a = boatAt(S, u), a2 = boatAt(S, Math.max(0, u - 0.002));
+      var hx = a.x - a2.x, hy = a.y - a2.y, hl = Math.hypot(hx, hy);
+      if (hl < 0.01) { hx = 1; hy = 0; } else { hx /= hl; hy /= hl; }
+      var sx = a.x - hx * bw * 0.42 * a.sc - pan, sy = a.y + bh * 0.25 * a.sc;
+      var age = i / N, spread = bw * a.sc * (0.08 + age * 0.75), sq = 0.35;   /* the V opens with age, flattened onto the water */
+      L.push([sx - hy * spread, sy + hx * spread * sq, age, a.sc]); Rr.push([sx + hy * spread, sy - hx * spread * sq, age, a.sc]); C.push([sx, sy, age, a.sc]);
+    }
+    c.lineCap = 'round';
+    [L, Rr].forEach(function (arm) {                  /* the two arms of the V: a few loose washes, not one hard line */
+      for (var pass = 0; pass < 3; pass++) for (var j = 1; j < arm.length; j++) {
+        var A0 = arm[j - 1], A1 = arm[j], al = Math.pow(1 - A1[2], 1.3) * (pass ? 0.28 : 0.75);
+        c.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; c.lineWidth = (pass ? 7 : 2.6) * A1[3] * (1 + A1[2]);
+        c.beginPath(); c.moveTo(A0[0] + pass * 1.5, A0[1] + pass); c.lineTo(A1[0] + pass * 1.5, A1[1] + pass); c.stroke();
+      }
+    });
+    for (var j2 = 0; j2 < C.length; j2++) {          /* churned foam straight behind the stern */
+      var P = C[j2], fa = Math.pow(1 - P[2], 1.5) * 0.5, rr2 = bw * 0.07 * P[3] * (1 + P[2] * 2);
+      c.fillStyle = 'rgba(250,252,252,' + fa.toFixed(3) + ')';
+      c.beginPath(); c.ellipse(P[0] + (rnd(j2) - 0.5) * rr2, P[1], rr2 * 1.6, rr2 * 0.5, 0, 0, Math.PI * 2); c.fill();
+    }
+  }
+  function drawSplash(S, ub, W, H, pan, gTop, bw, bh) {
+    var c = fxg, ND = 90, from = S.UA + (S.UB - S.UA) * 0.5;
+    for (var i = 0; i < ND; i++) {                   /* spray flung off the outside of the turn, coming at us */
+      var born = from + (1 - from) * 0.85 * rnd(i + 3), age = (ub - born) / 0.09;
+      if (age <= 0 || age >= 1) continue;
+      var b = boatAt(S, born), x0 = b.x - pan - b.flip * bw * 0.3 * b.sc, y0 = b.y + gTop;
+      var vx = (rnd(i + 50) - 0.5) * W * 0.6, vy = -(0.12 + rnd(i + 90) * 0.3) * H, gz = H * 0.9;
+      var x = x0 + vx * age, y = y0 + vy * age + gz * age * age, sz = bw * b.sc * (0.04 + rnd(i + 7) * 0.07) * (1 + age * 2.5);
+      c.globalAlpha = Math.min(1, (1 - age) * 1.8) * 0.95;
+      c.save(); c.translate(x, y); c.rotate(Math.atan2(vy + 2 * gz * age, vx)); c.drawImage(DROPS[i % DROPS.length], -sz * 0.65, -sz / 2, sz * 1.3, sz); c.restore();
+    }
+    var hit = (ub - S.UB - 0.03) / (1 - S.UB - 0.03); /* then blooms land on the "lens", spread, run down and fade */
+    for (var j = 0; j < 12; j++) {
+      var t0 = rnd(j + 200) * 0.4, a = (hit - t0) / 0.55;
+      if (a <= 0 || a >= 1) continue;
+      var bx = W * (0.06 + 0.88 * rnd(j + 300)), by = H * (0.1 + 0.65 * rnd(j + 400));
+      var bs2 = Math.min(W, H) * (0.12 + 0.28 * rnd(j + 500)) * (0.3 + 0.7 * ease(Math.min(1, a * 3)));
+      var al2 = Math.min(1, a * 8) * (1 - sm((a - 0.5) / 0.5)) * 0.8, run = sm(a / 0.8) * bs2 * 0.9;
+      c.globalAlpha = al2 * 0.35;                    /* the run: a thin streak below the bloom */
+      c.drawImage(BLOOMS[(j + 1) % BLOOMS.length], bx - bs2 * 0.08, by, bs2 * 0.16, run + bs2 * 0.2);
+      c.globalAlpha = al2;
+      c.drawImage(BLOOMS[j % BLOOMS.length], bx - bs2 / 2, by - bs2 / 2 + run * 0.15, bs2, bs2);
+    }
+    c.globalAlpha = 1;
   }
   function scene(p) {
     var W = G.W, H = G.H, cam = sm(win(p, 0.02, 0.8)) * DROP * H, now = performance.now();
@@ -205,8 +323,11 @@
       show(el, fadeIO(u, 0.06)); fly(el, j.kf, u, W, H, j.rot);
     });
     /* the ground: rises into view; the camera follows the car once it is on the move */
-    var k = G.k, cw = ACT.car ? ACT.car.offsetWidth : 300, uc = win(p, 0.6, 0.92), c = carAt(clamp(uc, 0, 1), W, H);
-    var pan = uc <= 0 ? G.pan0 : clamp(Math.max(G.pan0, c.x - W * 0.42), 0, G.gw - W);
+    var k = G.k, cw = ACT.car ? ACT.car.offsetWidth : 300, UC0 = 0.6, UC1 = 0.97, uc = win(p, UC0, UC1), c = carAt(clamp(uc, 0, 1), W, H);
+    /* the camera follows the car, then glides to a stop (no jolt) so the car drives off in the background */
+    var PA = 0.83, PD = 0.035, pe = p < PA ? p : PA + 2 * PD * (function (x) { return x - x * x / 2; })(Math.min(1, (p - PA) / (2 * PD)));
+    var cf = carAt(clamp(win(pe, UC0, UC1), 0, 1), W, H);
+    var pan = uc <= 0 ? G.pan0 : clamp(Math.max(G.pan0, cf.x - W * 0.42), 0, G.gw - W);
     G.pan = pan;
     var gTop = (DROP + 1) * H - G.gh - cam;
     ground.style.transform = 'translate(' + (-pan).toFixed(1) + 'px,' + gTop.toFixed(1) + 'px)';
@@ -245,27 +366,25 @@
         });
       }
     }
-    /* the boat: runs alongside the car on the lake, then U-turns toward us and splashes the screen */
-    var boat = ACT.boat, ub = win(p, 0.78, 0.97), bs = ACT.bsplash, burst = ACT.burst;
+    /* the boat: parked at the left end of the lake from the start, it pulls away alongside the car, never stops,
+       swings into one smooth U-turn toward us (the water runs to the bottom of the picture past the ramp) and
+       splashes the screen; a watercolour wake trails it */
+    var boat = ACT.boat, U0 = 0.75, U1 = 0.975, ub = win(p, U0, U1), bs = ACT.bsplash;
+    if (ACT.burst) show(ACT.burst, 0);
+    wx.setTransform(DPR, 0, 0, DPR, 0, 0); wx.clearRect(0, 0, W, G.gh); wakeC.style.transform = 'translateX(' + pan.toFixed(1) + 'px)';
+    fxg.setTransform(DPR, 0, 0, DPR, 0, 0); fxg.clearRect(0, 0, W, H);
     if (boat) {
-      if (ub <= 0 || ub >= 1) { show(boat, 0); show(bs, 0); show(burst, 0); }
+      var bw = boat.offsetWidth, bh = boat.offsetHeight;
+      var panF = clamp(Math.max(G.pan0, carAt(clamp(win(PA + PD, UC0, UC1), 0, 1), W, H).x - W * 0.42), 0, G.gw - W);
+      var BS = boatPath(W, H, k, panF, gTop, bw);
+      if (ub >= 1) { show(boat, 0); show(bs, 0); }
       else {
-        var bw = boat.offsetWidth, bh = boat.offsetHeight, wy = LAND.water * k, turn = 0.62;
-        var bx, by, bsc = 0.8, flip = 1, spray = 0.85;
-        var ax = pan + W * 0.5;                                             /* alongside the car */
-        if (ub < turn) { var t1 = ub / turn; bx = lerp(pan - bw, ax - bw * 0.3, sm(Math.min(1, t1 * 1.6))); by = wy; }
-        else {                                                              /* the U-turn, toward the viewer */
-          var t2 = (ub - turn) / (1 - turn), e = sm(t2);
-          bx = ax - bw * 0.3 + Math.sin(e * Math.PI) * W * 0.12; by = lerp(wy, H * 1.05 - gTop, Math.pow(e, 1.6));
-          flip = Math.cos(e * Math.PI); bsc = lerp(0.8, 3.2, Math.pow(e, 2)); spray = 1;
-          if (Math.abs(flip) < 0.08) flip = flip < 0 ? -0.08 : 0.08;
-        }
-        var fade = Math.min(sm(ub / 0.06), 1);
-        show(boat, fade); put(boat, bx, by, 0, flip.toFixed(3), bsc);
-        show(bs, spray * fade); put(bs, bx - flip * bw * 0.46 * bsc, by + bh * 0.1 * bsc, 0, flip > 0 ? -1 : 1, (0.7 + 0.3 * Math.abs(flip)) * bsc);
-        var bu = (ub - turn - 0.08) / 0.3;                                  /* the spray that hits the screen */
-        if (bu > 0) { show(burst, Math.min(1, bu * 3) * (1 - sm((bu - 0.7) / 0.3))); put(burst, bx, by - bh * bsc * 0.4, 0, 1, 0.8 + Math.pow(bu, 1.5) * 9); }
-        else show(burst, 0);
+        var b = boatAt(BS, Math.max(0, ub)), bob = Math.sin(now / 700) * 1.5 * (ub <= 0 ? 1 : 0.3);
+        show(boat, 1); put(boat, b.x, b.y + bob, 0, b.flip.toFixed(3), b.sc);
+        var go = clamp(ub / 0.12, 0, 1);                                   /* bow spray grows as it picks up speed */
+        show(bs, go * 0.9); put(bs, b.x - b.flip * bw * 0.46 * b.sc, b.y + bh * 0.1 * b.sc, 0, b.flip > 0 ? -1 : 1, (0.7 + 0.3 * Math.abs(b.flip)) * b.sc * (0.5 + 0.5 * go));
+        drawWake(BS, ub, now, pan, bw, bh);
+        if (ub > 0) drawSplash(BS, ub, W, H, pan, gTop, bw, bh);
       }
     }
     /* the splash: a wave rises and covers the scene, then the page carries on below it */

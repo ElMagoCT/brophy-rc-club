@@ -89,4 +89,13 @@ div.act .ac-img{display:block;width:100%;height:auto}
   filter:blur(1.2px);animation:rflick var(--d,.1s) linear infinite}
 @keyframes rspin{to{transform:rotate(360deg)}}
 @keyframes rflick{0%{transform:translate(-50%,-50%) scaleX(1)}50%{transform:translate(-50%,-50%) scaleX(.12)}100%{transform:translate(-50%,-50%) scaleX(1)}}
+/* the camera drone's props (2026-12-07): painted blades removed from drone_np.webp; each prop is an orange blur disc
+   plus a blurred two-blade prop, squashed for perspective; neighbours spin opposite ways like a real quad */
+.rotor.prop{aspect-ratio:1}
+.rotor.prop b{position:absolute;inset:0;transform:scaleY(var(--rs,.22))}
+.rotor.prop b::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(236,120,64,.08) 0 18%,rgba(236,120,64,.2) 50%,rgba(236,120,64,.1) 64%,rgba(236,120,64,0) 71%);filter:blur(1px)}
+.rotor.prop b::after{content:"";position:absolute;left:1%;right:1%;top:43%;height:14%;border-radius:50%;
+  background:linear-gradient(90deg,rgba(214,80,40,0),rgba(226,96,48,.7) 10%,rgba(242,150,90,.45) 38%,rgba(120,110,110,.15) 50%,rgba(242,150,90,.45) 62%,rgba(226,96,48,.7) 90%,rgba(214,80,40,0));
+  filter:blur(1.8px);animation:rspin var(--d,.16s) linear infinite;animation-direction:var(--dir,normal)}
 html:not(.motion) .rotor{display:none}

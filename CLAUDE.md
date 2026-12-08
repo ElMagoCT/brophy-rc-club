@@ -98,3 +98,12 @@ it opens with "Bring your own, or share ours" (#shelf): a shelf anyone can store
 ## Sim PCs
 `tools/sims/` marks the club sim PCs' RC shortcuts (RC Simulation 2.0, PicaSim) with red RC Club icons:
 upload `rc-club-setup.bat` through Chrome Remote Desktop and run it as administrator. Not part of the site.
+
+## Home scene, 2026-12-07 evening (Micah's notes)
+- ground.webp v7: tiles 2-3 repainted by ChatGPT over a new guide (scratchpad land/guide_v2.py): the near shore ENDS at a bigger
+  plank-and-dirt ramp (lip at strip px 2150,717); past it the lake runs to the bottom edge. The trail polyline climbs the ramp.
+- The camera follows the car, then glides to a stop (PA/PD); the car drives off along the far bank in the background.
+- The boat is parked at the lake's left end (x 1720) from the start, pulls away as the car jumps, never stops: one wide U-turn
+  toward the viewer (boatPath/boatAt). Wake + splash are coded watercolour on canvases (drawWake under the boat, drawSplash over
+  the scene: spray off the turn, then blooms on the lens that run down). The old splash.webp burst is hidden.
+- Camera drone: painted blades removed (drone_np.webp); coded .rotor.prop props, neighbours counter-rotating.
