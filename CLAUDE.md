@@ -53,9 +53,9 @@ of the video and an optional window in the level 1 path." So:
   the rules list, DRIVE [start] TODAY, the jeep. No 3D truck on the home page.
 - The 3D truck renders (`img/truck/*.webp`, from fpv-gs-videos/rc-driving/v3/renders) are only in the optional
   "Look around the car" window on `level-1/` (a <details> card) and in the video.
-- Motion is extra: no anime.js = a plain stacked page. It follows the device's reduce-motion setting unless the
-  visitor uses the footer "Motion" switch (localStorage `rc.motion`) or `?motion=1`. Micah's own PC has Windows
-  animations off, so test with `?motion=1`.
+- Motion is extra: no anime.js = a plain stacked page. Since 2026-12-07 it is ON by default, even when the device
+  asks for reduced motion (Micah's PC has Windows animations off and he wanted the scroll scene back); only the footer
+  "Motion" switch (localStorage `rc.motion`) or `?motion=0` turns it off.
 - Light / dark (Micah: "automatically light or dark mode depending on the computer with a switch at the bottom"):
   each page's head sets `<html data-theme>` from localStorage `rc.theme` (nothing saved = follow the device);
   the footer "Theme" switch is in `js/rc.js`; the dark palette is the `html[data-theme="dark"]` block in rc.css.

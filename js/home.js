@@ -10,7 +10,9 @@
   var A = window.anime;
   var q = /[?&]motion=([01])/.exec(location.search), pick = null;
   try { if (q) localStorage.setItem('rc.motion', q[1]); pick = localStorage.getItem('rc.motion'); } catch (e) {}
-  var on = pick ? pick === '1' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Micah 2026-12-07: the scene is the point of the page, so it plays even when the device asks for reduced
+     motion (his own PC has Windows animations off); the footer "Motion" switch turns it off. */
+  var on = pick ? pick === '1' : true;
   var foot = document.querySelector('footer');
   if (foot && A) {
     var sw = document.createElement('button');
