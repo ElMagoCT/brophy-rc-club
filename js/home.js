@@ -227,9 +227,8 @@
   var J = [                                      /* sky actors, in screen space */
     { a: 'plane', w: [0.28, 0.44], kf: [[0, 0.88, 'B'], [0.5, 0.8, 0.5], [1, 0.66, 'T']] },
     { a: 'jet', w: [0.36, 0.52], kf: [[0, 'L', 0.74], [0.5, 0.45, 0.66], [1, 'R', 0.56]], rot: function (r) { return clamp(r, -14, 4); } },
-    { a: 'drone', w: [0.31, 0.5], kf: [[0, 'L', 0.34], [0.45, 0.2, 0.28], [1, 'L', 0.16]], rot: function (r, vx) { return clamp(vx / 600, -1, 1) * 8; } },
-    { a: 'heli', w: [0.46, 0.62], kf: [[0, 'L', 0.16], [0.5, 0.55, 0.12], [1, 'R', 0.1]], rot: function (r, vx) { return 3 + clamp(vx / 400, 0, 1) * 8; } }
-  ];
+    { a: 'drone', w: [0.31, 0.5], kf: [[0, 'L', 0.34], [0.45, 0.2, 0.28], [1, 'L', 0.16]], rot: function (r, vx) { return clamp(vx / 600, -1, 1) * 8; } }
+  ];   /* the helicopter is not a sky actor any more: it circles the tall bell tower (scene(), after the FPV drone) */
   function carAt(u, W, H) {
     var k = G.k, cw = ACT.car ? ACT.car.offsetWidth : 300, L0 = LAND.launch[0] * k, Ly = LAND.launch[1] * k;
     var land = LAND.launch[0] + 460, Tx = land * k, Ty = yAt(LAND.track, land) * k + 6, x, y, s = 1, pitch = 0, air = 0;
@@ -396,6 +395,20 @@
         f.style.zIndex = front ? 3 : 1; tree.style.zIndex = 2;
         show(f, fadeIO(uf, 0.08));
         put(f, fx + Math.cos(th) * 260 * k, fy + Math.sin(th) * 40 * k + Math.sin(th * 0.5) * 30 * k, -Math.sin(th) * 10, -Math.sin(th) >= 0 ? 1 : -1, front ? 1 : 0.82);
+      }
+    }
+    /* the helicopter circles the tall bell tower too (2026-12-08, Micah: "make the helicopter circle the chapel like the
+       plane does"), higher up its shaft and earlier in the drop: it holds about a third of the way down the screen while
+       the camera sinks past the tower, behind the shaft on the far half of each lap */
+    var hl = ACT.heli, uh = win(p, 0.38, 0.62);
+    if (hl) {
+      if (uh <= 0 || uh >= 1) show(hl, 0);
+      else {
+        var hth = uh * Math.PI * 2 * 1.5 + 0.6, hfront = Math.sin(hth) > 0;
+        var hy = clamp(H * 0.32 - gTop, (CH.tt[1] + 260) * k, (CH.orb + 200) * k);
+        hl.style.zIndex = hfront ? 3 : 1;
+        show(hl, fadeIO(uh, 0.08));
+        put(hl, G.tx + Math.cos(hth) * Math.min(340 * k, W * 0.36), hy + Math.sin(hth) * 50 * k, 3 - Math.sin(hth) * 6, -Math.sin(hth) >= 0 ? 1 : -1, hfront ? 1 : 0.85);
       }
     }
     /* the car: along the winding trail, off the kicker at the water's edge, over the lake to the far bank, then along it */

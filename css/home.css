@@ -40,13 +40,13 @@ html.motion .h-skyframe,html.motion .h-ground{will-change:transform}
 .h-arcade-f{z-index:7;clip-path:inset(0 0 0 100%)}
 .h-bronco{z-index:8}
 .act{opacity:0}
-.a-plane{width:min(14vmax,190px)}
+.a-plane{width:min(14svh,150px)}
 .h-skyframe .a-plane0{position:absolute;left:0;top:0;width:9%;height:auto;opacity:0}
 .sky-back,.sky-front{will-change:transform}
-.a-jet{width:min(36vmax,500px)}
-.a-drone{width:min(20vmax,270px)}
-.a-heli{width:min(28vmax,380px)}
-.a-fpv{width:min(17vmax,230px)}
+.a-jet{width:min(28svh,300px)}
+.a-drone{width:min(16svh,180px)}
+.a-heli{width:min(22svh,240px)}
+.a-fpv{width:min(13svh,150px)}
 .a-car{z-index:4;width:min(24vmax,340px);aspect-ratio:1536/1024;transform-origin:46.5% 85.2%}
 .a-car img{position:absolute;display:block}
 .car-b{left:0;top:0;width:100%;height:auto;z-index:2}
