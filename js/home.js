@@ -177,7 +177,7 @@
   var fill = null;
   if (wave) {
     fill = document.createElement('div');
-    fill.style.cssText = 'position:absolute;left:0;top:0;right:0;height:60vh;background:var(--paper);z-index:6;will-change:transform;transform:translateY(300vh)';
+    fill.style.cssText = 'position:absolute;left:0;top:0;right:0;height:60vh;background:linear-gradient(180deg,var(--wave-deep) 0%,var(--wave-mid) 45%,var(--wave-foot) 100%);z-index:6;will-change:transform;transform:translateY(300vh)';
     wave.parentNode.appendChild(fill);
   }
   var LAND = {"trail": [[0, 920], [164, 918], [328, 905], [492, 886], [655, 862], [819, 841], [983, 828], [1147, 829], [1311, 848], [1475, 865], [1579, 875], [1743, 876], [1827, 868], [2150, 717]], "track": [[1490, 467], [1800, 467], [2109, 447], [2419, 460], [2729, 466], [2978, 473], [3288, 461], [3598, 454], [3907, 455], [4217, 465]], "launch": [2150, 727], "tree": [1250, 600], "water": 650};   /* the trail ends up the ramp at the tip of the near shore */
@@ -200,7 +200,7 @@
     far.forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * Math.min(W, H * 1.7)) + 'px'; });
     fitFX(W, H);
     if (wave) { wave.style.height = Math.min(W * 1.04 * 567 / 1400, H * 0.6).toFixed(1) + 'px'; wave.style.objectFit = 'cover'; wave.style.objectPosition = '50% 0';
-      wave.style.webkitMaskImage = wave.style.maskImage = 'linear-gradient(to bottom,#000 60%,rgba(0,0,0,.55) 80%,transparent 100%)'; }
+      wave.style.webkitMaskImage = wave.style.maskImage = 'linear-gradient(to bottom,#000 52%,rgba(0,0,0,.8) 64%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.15) 90%,transparent 100%)'; }
   }
   var J = [                                      /* sky actors, in screen space */
     { a: 'plane', w: [0.28, 0.44], kf: [[0, 0.88, 'B'], [0.5, 0.8, 0.5], [1, 0.66, 'T']] },
@@ -321,9 +321,20 @@
     var c = sm(win(p, 0, 0.06));
     show(copy, 1 - c); copy.style.translate = '0 ' + (-c * 60).toFixed(1) + 'px';
     show(hint, 1 - sm(win(p, 0, 0.03)));
+    /* far clouds; the ones over the lake (data-wind) drift on the wind, slide back with parallax as the camera pans after
+       the car, and wrap round, so they pass by instead of tagging along (Micah 2026-12-07) */
+    var dpan = (G.pan === undefined ? G.pan0 : G.pan) - G.pan0;
     far.forEach(function (o, i) {
-      var x = +o.getAttribute('data-x') * W + (i % 2 ? -1 : 1) * (p * W * 0.12 + Math.sin(now / (11000 + i * 1700) + i) * W * 0.02), y = +o.getAttribute('data-y') * H - cam * 0.72;
-      o.style.transform = 'translate(' + (x - o.offsetWidth / 2).toFixed(1) + 'px,' + (y - o.offsetHeight / 2).toFixed(1) + 'px)';
+      var ow = o.offsetWidth, oh = o.offsetHeight, wind = o.getAttribute('data-wind');
+      var x = +o.getAttribute('data-x') * W, y = +o.getAttribute('data-y') * H - cam * 0.72;
+      if (wind === null) x += (i % 2 ? -1 : 1) * (p * W * 0.12 + Math.sin(now / (11000 + i * 1700) + i) * W * 0.02);
+      else {
+        var span = W + ow * 1.2;
+        x += +wind * W * now / 1000 - dpan * 0.22;
+        x = ((x + ow * 0.6) % span + span) % span - ow * 0.6;
+        y += Math.sin(now / 5200 + i) * H * 0.006;
+      }
+      o.style.transform = 'translate(' + (x - ow / 2).toFixed(1) + 'px,' + (y - oh / 2).toFixed(1) + 'px)' + (o.hasAttribute('data-flip') ? ' scaleX(-1)' : '');
     });
     /* sky actors */
     J.forEach(function (j) {
@@ -402,7 +413,8 @@
     if (wave) {
       var w = sm(win(p, 0.9, 1)), wh = wave.offsetHeight, top = H + 2 - w * (wh + 2);   /* its bottom edge ends on the screen's */
       wave.style.transform = 'translateY(' + top.toFixed(1) + 'px)';
-      fill.style.transform = 'translateY(' + (top + wh * 0.72).toFixed(1) + 'px)';     /* paper behind the dissolving foot */
+      fill.style.height = (wh * 0.5 + 4).toFixed(1) + 'px';                            /* blue behind the dissolving foot, */
+      fill.style.transform = 'translateY(' + (top + wh * 0.5).toFixed(1) + 'px)';      /* ending at the bottom of the screen */
     }
   }
 
@@ -414,7 +426,7 @@
   scrub(words[0], function (p, el) { var k = 1 - ease(p / 0.42); el.style.translate = (-46 * k) + 'vw 0'; el.style.opacity = 1 - k; });
   scrub(words[1], function (p, el) { var k = 1 - ease(p / 0.42); el.style.translate = (46 * k) + 'vw 0'; el.style.opacity = 1 - k; });
   scrub($('.stamp'), function (p, el) { var k = 1 - ease(p / 0.42); el.style.rotate = (-200 * k) + 'deg'; el.style.scale = 1 - 0.6 * k; });
-  scrub($('.footart'), function (p, el) { var k = 1 - ease(p / 0.4); el.style.translate = (-70 * k) + 'vw 0'; });
+  /* the footer crawler loops on its own (CSS .fl-run) */
   var gears = $$('.rung .gear svg');
 
   var raf = 0, ps = -1, last = 0;

@@ -55,7 +55,11 @@ html.motion .h-copy{will-change:opacity,transform}
 
 /* big sections (the splash hands over to these) */
 .h-sec{position:relative;padding:80px 0 10px}
-#levels{padding-top:6px;margin-top:-1px}   /* straight under the wave's foot (Micah 2026-12-07) */
+/* the wave's foot fades into watercolour blue, which carries on under "No gear? Drive ours" and fades to paper gradually (Micah 2026-12-07) */
+:root{--wave-deep:#5b7d93;--wave-mid:#8eaabb;--wave-foot:#b9ccd5}
+html[data-theme="dark"]{--wave-deep:#3d5a6c;--wave-mid:#2f4655;--wave-foot:#263741}
+#levels{padding-top:6px;margin-top:-1px;
+  border-image:linear-gradient(180deg,var(--wave-foot) 0,color-mix(in srgb,var(--wave-foot) 55%,var(--paper)) 26vh,color-mix(in srgb,var(--wave-foot) 22%,var(--paper)) 52vh,var(--paper) 85vh) fill 0//0 100vmax}
 .h-title{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(40px,8vw,116px);overflow-wrap:normal;line-height:.9;margin:0 0 18px}
 .h-title .thin{font-weight:200}
 .h-lead{max-width:60ch;font-size:18px;margin:0 0 10px}
@@ -68,7 +72,23 @@ html.home #you{margin-top:26px}
 .h-form{border:1.5px solid var(--line-hard);border-radius:10px;overflow:hidden;background:#fff;margin:16px 0 10px}
 .h-form iframe{display:block;width:100%;height:min(1500px,180vh);border:0}
 .h-ask{font-size:16px}
-html.home .footart{width:min(760px,96%);margin-top:30px}
+/* footer landscape: the crawler loops across a coded watercolour desert, the footer text sits in the dirt (Micah 2026-12-07) */
+.footland{position:relative;width:100vw;left:50%;margin:40px 0 -72px -50vw;min-height:250px;overflow:hidden;--fl-far:#c7a9ad;--fl-mid:#d8bd8f;--fl-dirt:#e6cfa6;--fl-band:#d6b47f;--fl-rock:#b48d68;--fl-scrub:#9aa36a}
+html[data-theme="dark"] .footland{--fl-far:#4b3f4f;--fl-mid:#5a4a39;--fl-dirt:#4a3b2d;--fl-band:#58462f;--fl-rock:#6e5640;--fl-scrub:#4f5a3a}
+.fl-land{position:absolute;left:50%;top:0;width:3200px;height:420px;transform:translateX(-50%);pointer-events:none}
+.fl-far{fill:var(--fl-far);opacity:.55}.fl-mid{fill:var(--fl-mid);opacity:.75}.fl-dirt{fill:var(--fl-dirt)}.fl-band{fill:var(--fl-band);opacity:.45}
+.fl-rocks{fill:var(--fl-rock);opacity:.85}.fl-scrub{fill:var(--fl-scrub);opacity:.8}
+.fl-run{position:absolute;left:0;--jw:clamp(130px,15vw,210px);top:calc(172px - var(--jw) * .6);width:var(--jw);animation:fl-drive 16s linear infinite;pointer-events:none;z-index:1}
+.fl-jeep{display:block;width:100%;height:auto;animation:fl-bob .42s ease-in-out infinite alternate;transform-origin:50% 90%}
+.fl-dust{position:absolute;left:-6%;bottom:2%;width:26%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--fl-band) 85%,transparent),transparent 70%);animation:fl-dust 1.1s ease-out infinite;opacity:0}
+.fl-dust:nth-child(2){animation-delay:.37s}.fl-dust:nth-child(3){animation-delay:.74s}
+@keyframes fl-drive{from{transform:translateX(calc(-1 * var(--jw) - 40px))}to{transform:translateX(calc(100vw + 40px))}}
+@keyframes fl-bob{from{transform:translateY(0) rotate(-.6deg)}to{transform:translateY(-3px) rotate(.8deg)}}
+@keyframes fl-dust{0%{opacity:.8;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(-90%,-40%) scale(1.5)}}
+html:not(.motion) .fl-run{animation:none;left:50%;margin-left:calc(var(--jw) / -2)}
+html:not(.motion) .fl-jeep,html:not(.motion) .fl-dust{animation:none}
+.footland footer{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:208px 22px 26px;border-top:0;box-sizing:border-box}
+@media (max-width:640px){.footland{margin-bottom:-56px}.footland footer{padding:200px 14px 22px}}
 html[data-theme="dark"] .act,html[data-theme="dark"] .far-cl,html[data-theme="dark"] .h-skyframe img,html[data-theme="dark"] .h-pano,html[data-theme="dark"] .h-tree{filter:brightness(1.08)}
 
 @media (max-width:860px){

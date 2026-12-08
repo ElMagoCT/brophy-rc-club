@@ -1,0 +1,106 @@
+/* Home page only (html.home), 2026-12-07 v5: one watercolour scene, no text in it. It opens on the poster's RC
+   logo resting in painted clouds (with the title), then the camera sinks: planes, a jet, a camera drone and a
+   helicopter high up; an FPV drone weaving round a cottonwood; then the ground (one continuous painted
+   panorama) with the car on the trail and the boat on the lake; a wave splashes into the levels.
+   The ground and the clouds were painted by ChatGPT over outline layouts, so their parts line up.
+   Motion is js/home.js + anime.js; without it the opening frame is a still hero. */
+.h-journey{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);position:relative}
+.h-pin{position:relative;height:calc(100svh - 70px);min-height:520px;overflow:hidden}
+.h-world{position:absolute;inset:0}
+.h-skygrad{position:absolute;inset:0;background:linear-gradient(180deg,#c9d9e6 0%,#e7e6df 55%,var(--paper) 100%)}
+html[data-theme="dark"] .h-skygrad{background:linear-gradient(180deg,#1c2733 0%,#1a1c20 60%,var(--paper) 100%)}
+.h-skyframe{position:absolute;left:0;top:0;width:100%;aspect-ratio:1536/1024;transform-origin:0 0}
+.h-skyframe img{position:absolute;height:auto;display:block}
+.sky-back,.sky-front{left:0;top:0;width:100%}
+.h-logo{left:9.77%;top:16.6%;width:45.57%;filter:drop-shadow(0 18px 24px rgba(80,10,15,.18))}
+.h-far,.h-actors,.h-ground{display:none}
+.h-copy{position:absolute;z-index:6;right:max(22px,calc(50vw - 560px));top:50%;transform:translateY(-50%);width:min(500px,42vw);container-type:inline-size}
+.h-copy .kicker{font-family:var(--font-display);font-weight:500;letter-spacing:.3em;text-transform:uppercase;font-size:14px;color:var(--red)}
+.h-copy h1{font-family:var(--font-display);font-weight:700;font-size:min(clamp(40px,6.4vw,100px),19cqi);line-height:.92;text-transform:uppercase;margin:10px 0 16px;letter-spacing:.005em;
+  text-shadow:0 0 24px rgba(247,242,233,.9),0 0 40px rgba(247,242,233,.7)}
+.h-copy h1 .thin{font-weight:200;display:block;font-size:.62em;line-height:1.05}
+.h-copy p{max-width:40ch;font-size:18px;margin:0 0 18px;text-shadow:0 0 14px rgba(247,242,233,.95),0 0 24px rgba(247,242,233,.8)}
+html[data-theme="dark"] .h-copy h1,html[data-theme="dark"] .h-copy p{text-shadow:0 0 24px rgba(18,16,15,.9)}
+.h-scroll{position:absolute;z-index:6;left:50%;bottom:18px;translate:-50% 0;font-family:var(--font-display);letter-spacing:.3em;text-transform:uppercase;font-size:11px;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;gap:8px}
+.h-scroll i{width:1.5px;height:44px;background:linear-gradient(var(--red),transparent);animation:hs 1.8s infinite}
+@keyframes hs{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.h-wave{display:none}
+
+/* the scene (motion on) */
+html.motion .h-journey{height:600vh}
+html.motion .h-pin{position:sticky;top:0;height:100svh}
+html.motion .h-far,html.motion .h-actors,html.motion .h-ground{display:block;position:absolute;left:0;top:0}
+html.motion .h-far,html.motion .h-actors{inset:0}
+.far-cl,.act,.h-tree,.h-pano{position:absolute;left:0;top:0;height:auto;will-change:transform}
+html.motion .h-skyframe,html.motion .h-ground{will-change:transform}
+.h-pano{height:100%;width:auto}
+.act{opacity:0}
+.a-plane{width:min(14vmax,190px)}
+.h-skyframe .a-plane0{position:absolute;left:0;top:0;width:9%;height:auto;opacity:0}
+.sky-back,.sky-front{will-change:transform}
+.a-jet{width:min(36vmax,500px)}
+.a-drone{width:min(20vmax,270px)}
+.a-heli{width:min(28vmax,380px)}
+.a-fpv{width:min(17vmax,230px)}
+.a-car{z-index:4;width:min(24vmax,340px);aspect-ratio:1536/1024;transform-origin:46.5% 85.2%}
+.a-car img{position:absolute;display:block}
+.car-b{left:0;top:0;width:100%;height:auto;z-index:2}
+.car-w{width:25.3%;height:auto;z-index:1;transform-origin:50% 50%}
+.w-r{left:5.97%;top:47.43%}.w-f{left:61.83%;top:47.43%}
+.a-burst{width:min(22vmax,300px)}
+.a-boat{z-index:4;width:min(26vmax,350px)}
+.a-bsplash{width:min(12vmax,160px)}
+html.motion .h-wave{display:block;position:absolute;left:-2%;width:104%;height:auto;top:0;z-index:7;will-change:transform}
+html.motion .h-copy{will-change:opacity,transform}
+
+/* big sections (the splash hands over to these) */
+.h-sec{position:relative;padding:80px 0 10px}
+/* the wave's foot fades into watercolour blue, which carries on under "No gear? Drive ours" and fades to paper gradually (Micah 2026-12-07) */
+:root{--wave-deep:#5b7d93;--wave-mid:#8eaabb;--wave-foot:#b9ccd5}
+html[data-theme="dark"]{--wave-deep:#3d5a6c;--wave-mid:#2f4655;--wave-foot:#263741}
+#levels{padding-top:6px;margin-top:-1px;
+  border-image:linear-gradient(180deg,var(--wave-foot) 0,color-mix(in srgb,var(--wave-foot) 55%,var(--paper)) 26vh,color-mix(in srgb,var(--wave-foot) 22%,var(--paper)) 52vh,var(--paper) 85vh) fill 0//0 100vmax}
+.h-title{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(40px,8vw,116px);overflow-wrap:normal;line-height:.9;margin:0 0 18px}
+.h-title .thin{font-weight:200}
+.h-lead{max-width:60ch;font-size:18px;margin:0 0 10px}
+.h-list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.h-list li{display:grid;grid-template-columns:86px 1fr;align-items:baseline;gap:8px;padding:16px 0;border-bottom:1.5px solid var(--line-hard);font-size:clamp(17px,2vw,22px);color:var(--ink-soft)}
+.h-list li i{font-style:normal;font-family:var(--font-display);font-weight:200;font-size:clamp(30px,4vw,52px);line-height:.9;color:var(--red)}
+.h-list li b{color:var(--ink);font-weight:600}
+html.home #you{margin-top:26px}
+.h-join .jointoday{margin:0 0 20px}
+.h-form{border:1.5px solid var(--line-hard);border-radius:10px;overflow:hidden;background:#fff;margin:16px 0 10px}
+.h-form iframe{display:block;width:100%;height:min(1500px,180vh);border:0}
+.h-ask{font-size:16px}
+html.home .footart{width:min(440px,72%);margin-top:30px}   /* the crawler on its rocks, smaller (Micah 2026-12-07) */
+html[data-theme="dark"] .act,html[data-theme="dark"] .far-cl,html[data-theme="dark"] .h-skyframe img,html[data-theme="dark"] .h-pano,html[data-theme="dark"] .h-tree{filter:brightness(1.08)}
+
+@media (max-width:860px){
+  .h-copy{left:22px;right:22px;width:auto;top:auto;bottom:70px;transform:none}
+  .h-list li{grid-template-columns:58px 1fr}
+}
+
+/* spinning props and rotors (2026-12-07): blurred discs for props seen face-on, a flickering blur bar for blades seen edge-on */
+div.act{height:auto}
+div.act .ac-img{display:block;width:100%;height:auto}
+.rotor{position:absolute;display:block;pointer-events:none;transform:translate(-50%,-50%)}
+.rotor.disc{aspect-ratio:1}
+.rotor.disc b{position:absolute;inset:0;border-radius:50%;transform:scaleY(var(--rs,1))}
+.rotor.disc b::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(60,50,45,.0) 0 8%,rgba(60,50,45,.55) 12%,rgba(60,50,45,0) 20% 50%,rgba(60,50,45,0) 58%,rgba(60,50,45,.55) 62%,rgba(60,50,45,0) 70% 100%),
+    radial-gradient(circle,rgba(255,250,240,.28) 0 30%,rgba(255,250,240,.12) 62%,rgba(255,250,240,0) 71%);
+  filter:blur(1.5px);animation:rspin var(--d,.12s) linear infinite}
+.rotor.bar{border-radius:50%;background:linear-gradient(90deg,rgba(70,60,55,0),rgba(70,60,55,.45) 20%,rgba(255,250,240,.35) 50%,rgba(70,60,55,.45) 80%,rgba(70,60,55,0));
+  filter:blur(1.2px);animation:rflick var(--d,.1s) linear infinite}
+@keyframes rspin{to{transform:rotate(360deg)}}
+@keyframes rflick{0%{transform:translate(-50%,-50%) scaleX(1)}50%{transform:translate(-50%,-50%) scaleX(.12)}100%{transform:translate(-50%,-50%) scaleX(1)}}
+/* the camera drone's props (2026-12-07): painted blades removed from drone_np.webp; each prop is an orange blur disc
+   plus a blurred two-blade prop, squashed for perspective; neighbours spin opposite ways like a real quad */
+.rotor.prop{aspect-ratio:1}
+.rotor.prop b{position:absolute;inset:0;transform:scaleY(var(--rs,.22))}
+.rotor.prop b::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(236,120,64,.08) 0 18%,rgba(236,120,64,.2) 50%,rgba(236,120,64,.1) 64%,rgba(236,120,64,0) 71%);filter:blur(1px)}
+.rotor.prop b::after{content:"";position:absolute;left:1%;right:1%;top:43%;height:14%;border-radius:50%;
+  background:linear-gradient(90deg,rgba(214,80,40,0),rgba(226,96,48,.7) 10%,rgba(242,150,90,.45) 38%,rgba(120,110,110,.15) 50%,rgba(242,150,90,.45) 62%,rgba(226,96,48,.7) 90%,rgba(214,80,40,0));
+  filter:blur(1.8px);animation:rspin var(--d,.16s) linear infinite;animation-direction:var(--dir,normal)}
+html:not(.motion) .rotor{display:none}
