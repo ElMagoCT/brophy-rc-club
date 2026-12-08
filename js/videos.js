@@ -60,7 +60,7 @@
     'rc-skill-boats': { src:'media/rc-skill-boats.mp4', poster:'media/rc-skill-boats.jpg', srcLight:'media/rc-skill-boats.mp4', posterLight:'media/rc-skill-boats.jpg', captions:'media/rc-skill-boats.vtt', len:'2:02', title:'How to drive an RC boat' },
     'rc-skill-crawling': { src:'media/rc-skill-crawling.mp4', poster:'media/rc-skill-crawling.jpg', srcLight:'media/rc-skill-crawling.mp4', posterLight:'media/rc-skill-crawling.jpg', captions:'media/rc-skill-crawling.vtt', len:'2:12', title:'How to rock crawl' },
     /* Brophy RC (2026-12-04): the Level 1 how-to, made like the FPV ground-school remakes */
-    'rc-driving': { src:'media/rc-driving.mp4', poster:'media/rc-driving.jpg', srcLight:'media/rc-driving.mp4', posterLight:'media/rc-driving.jpg', captions:'media/rc-driving.vtt', len:'1:50', title:'How to drive the club RC cars' }
+    'rc-driving': { src:'media/rc-driving.mp4', poster:'media/rc-driving.jpg', srcLight:'media/rc-driving.mp4', posterLight:'media/rc-driving.jpg', captions:'media/rc-driving.vtt', len:'8:19', title:'How to drive the club RC cars' }
   };
   window.GS_VIDEOS = V;
 
