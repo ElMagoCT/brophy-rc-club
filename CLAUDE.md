@@ -128,6 +128,6 @@ Micah: the home scroll scene is Brophy's front lawn (from his Google Earth recor
   (no building right of the chapel, Micah's call) / car / arcade_front.webp (`.h-arcade`, the walkway's front piers,
   x 1460-4488, base y 490) / boat, bronco.webp fountain, wave. Constants: `CH` in js/home.js.
 - Car waits in the arch (scale CH.sArch 0.72), rolls down to the trail, jumps and lands in the walkway behind the piers
-  (car z-index 3 once uc > 0.56, else 6). FPV drone laps the tower and works down it. Bronco fountain = Xc + R + 0.2W.
+  (car z-index 3 once uc > 0.56, else 6). FPV drone laps the tower and works down it. The boat's U-turn loops round the Bronco fountain (2026-12-08): statue at the turn centre (S.Xc, depth S.sdep 0.14, loop depth S.D1 0.34); boat z 4 behind it on the far side, 9 in front on the near side; the switch is at the loop's far right, clear of the statue. Front arches: .h-arcade-f (a clipped copy, z 7) covers the car's nose as it lands, piers flip only once clear (pierFrom).
 - Art painted by ChatGPT (codex exec) over guide tiles; the sources/guides live in the session scratchpad (land/brophy/campus).
 - Verify the scroll scene with Puppeteer (frameforge's), not the Browser pane: a hidden pane pauses requestAnimationFrame.

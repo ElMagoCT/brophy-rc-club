@@ -245,8 +245,14 @@
     return { x: x, y: y, s: s, pitch: pitch, spin: spin };
   }
   function boatPath(W, H, k, panF, gTop, bw) {
-    var S = { PX: 1720 * k, wy: LAND.water * k, ybot: H * 1.08 - gTop, UA: 0.4, UB: 0.72, R: W * 0.2 };
-    S.Xc = panF + W * 0.42; S.dist = Math.max(W * 0.3, S.Xc - S.PX);
+    /* the U-turn loops round the Bronco fountain (2026-12-08): the statue stands at the turn's centre (Xc, depth sdep),
+       so the boat runs up behind it, swings round its right side and comes back in front of it, toward us.
+       R keeps the hull clear of the statue body (half-width shalf) at the far right of the loop, where the boat
+       changes layer from behind the statue to in front of it; on narrow screens the loop moves left to fit. */
+    var S = { PX: 1720 * k, wy: LAND.water * k, ybot: H * 1.08 - gTop, UA: 0.4, UB: 0.72, D1: 0.34, sdep: 0.14 };   /* sdep = the turn's depth at its far right */
+    S.bh = Math.min(H * 0.32, W * 0.42); S.shalf = S.bh * 0.3;   /* horse + base; the pool reaches ~0.5 bh */
+    S.R = Math.max(W * 0.2, S.shalf + bw * 0.55 + W * 0.02);
+    S.Xc = Math.min(panF + W * 0.42, panF + W - S.R - bw * 0.75); S.dist = Math.max(W * 0.3, S.Xc - S.PX);
     S.v = Math.PI * S.R / (S.UB - S.UA);              /* speed through the turn */
     S.m = Math.min(2.5, S.v * S.UA / S.dist);        /* the run-up ends at exactly that speed (cubic ease from rest) */
     return S;
@@ -256,7 +262,7 @@
     if (u < S.UA) { var t = u / S.UA; x = S.PX + S.dist * ((S.m - 2) * t * t * t + (3 - S.m) * t * t); }
     else if (u < S.UB) { th = (u - S.UA) / (S.UB - S.UA) * Math.PI; x = S.Xc + S.R * Math.sin(th); }
     else { th = Math.PI; x = S.Xc - S.v * 0.7 * (u - S.UB); }
-    dep = u < S.UA ? 0 : u < S.UB ? Math.pow((1 - Math.cos(th)) / 2, 1.3) * 0.5 : 0.5 + (u - S.UB) / (1 - S.UB) * 0.6;
+    dep = u < S.UA ? 0 : u < S.UB ? Math.pow((1 - Math.cos(th)) / 2, 1.3) * S.D1 : S.D1 + (u - S.UB) / (1 - S.UB) * (1.1 - S.D1);   /* tight loop round the statue, then out at us */
     var flip = Math.cos(th); if (Math.abs(flip) < 0.08) flip = flip < 0 ? -0.08 : 0.08;
     return { x: x, y: lerp(S.wy, S.ybot, dep), sc: lerp(0.8, 3.2, Math.pow(Math.min(1, dep), 1.8)), flip: flip, th: th, dep: dep };
   }
@@ -301,7 +307,9 @@
     var c = fxg, b = boatAt(S, ub), b2 = boatAt(S, Math.max(0, ub - 0.004));
     var hx = b.x - b2.x, hy = b.y - b2.y, hl = Math.hypot(hx, hy) || 1, spd = clamp(hl / (S.W * 0.006), 0.25, 1.6);
     hx /= hl; hy /= hl;
-    var go = clamp(ub / 0.1, 0, 1), cx = b.x - pan, cy = b.y + gTop + bh * 0.22 * b.sc, sc = b.sc;
+    var go = clamp(ub / 0.1, 0, 1);
+    if (b.dep < S.sdep) go *= clamp((Math.abs(b.x - S.Xc) - S.shalf) / (bw * 0.5 * b.sc), 0, 1);   /* hidden behind the statue */
+    var cx = b.x - pan, cy = b.y + gTop + bh * 0.22 * b.sc, sc = b.sc;
     for (var i = 0; i < 34; i++) {
       var ph = (now / (430 + rnd(i) * 260) + rnd(i + 11)) % 1;              /* each drop's own life, 0..1 */
       var side = i % 2 ? 1 : -1, along = (rnd(i + 20) - 0.15) * bw * 0.32 * sc;
@@ -430,17 +438,18 @@
       var bw = boat.offsetWidth, bh = boat.offsetHeight;
       var panF = clamp(Math.max(G.pan0, carAt(clamp(win(PA + PD, UC0, UC1), 0, 1), W, H).x - W * 0.42), 0, G.gw - W);
       var BS = boatPath(W, H, k, panF, gTop, bw);
-      /* the Brophy Bronco on its fountain base, in the water just right of where the boat turns */
+      /* the Brophy Bronco on its fountain base, in the middle of the boat's loop */
       var bro = $('.h-bronco');
       if (bro) {
-        var bh2 = Math.min(H * 0.32, W * 0.55); bro.style.height = bh2.toFixed(1) + 'px'; bro.style.width = 'auto';
-        var bx = Math.min(BS.Xc + BS.R + W * 0.2, G.gw - bh2 * 0.6, panF + W - bh2 * 0.62), by = lerp(BS.wy, BS.ybot, 0.1);   /* clear water between it and the turn */
+        var bh2 = BS.bh; bro.style.height = bh2.toFixed(1) + 'px'; bro.style.width = 'auto';
+        var bx = BS.Xc, by = lerp(BS.wy, BS.ybot, BS.sdep);
         bro.style.transform = 'translate(' + (bx - bh2 * 0.46).toFixed(1) + 'px,' + (by - bh2 * 0.87).toFixed(1) + 'px)';
       }
       if (ub >= 1) { show(boat, 0); show(bs, 0); }
       else {
         var b = boatAt(BS, Math.max(0, ub)), bob = Math.sin(now / 700) * 1.5 * (ub <= 0 ? 1 : 0.3);
         show(boat, 1); put(boat, b.x, b.y + bob, 0, b.flip.toFixed(3), b.sc);
+        boat.style.zIndex = b.dep < BS.sdep ? 4 : 9;   /* behind the statue on the far side of the loop, in front on the near side */
         show(bs, 0);
         if (ub > 0) drawSpray(BS, ub, now, pan, gTop, bw, bh);
         drawWake(BS, ub, now, pan, bw, bh);

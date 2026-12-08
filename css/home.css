@@ -52,7 +52,7 @@ html.motion .h-skyframe,html.motion .h-ground{will-change:transform}
 .car-w{width:25.3%;height:auto;z-index:1;transform-origin:50% 50%}
 .w-r{left:5.97%;top:47.43%}.w-f{left:61.83%;top:47.43%}
 .a-burst{width:min(22vmax,300px)}
-.a-boat{z-index:4;width:min(26vmax,350px)}
+.a-boat{z-index:4;width:min(26vmax,350px,45vw)}
 .a-bsplash{width:min(12vmax,160px)}
 html.motion .h-wave{display:block;position:absolute;left:-2%;width:104%;height:auto;top:0;z-index:7;will-change:transform}
 html.motion .h-copy{will-change:opacity,transform}
