@@ -34,6 +34,9 @@ html.motion .h-far,html.motion .h-actors{inset:0}
 .far-cl,.act,.h-tree,.h-towertop,.h-pano,.h-bronco,.h-arcade{position:absolute;left:0;top:0;height:auto;will-change:transform}
 html.motion .h-skyframe,html.motion .h-ground{will-change:transform}
 .h-pano{height:100%;width:auto}
+.h-path{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:visible}
+.h-path .p-edge{fill:#8f7a52;opacity:.28}.h-path .p-fill{fill:#cfb586;opacity:.7}.h-path .p-rut{fill:none;stroke:#b39868;stroke-width:5;stroke-dasharray:2 14;stroke-linecap:round;opacity:.55}
+html[data-theme="dark"] .h-path{filter:brightness(.8)}
 .h-tree{z-index:2;max-width:none}
 .h-towertop{z-index:2;max-width:none}
 .h-arcade{z-index:5;max-width:none}

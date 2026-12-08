@@ -185,7 +185,7 @@
      bottom at strip y CH.bot: 2nd hall (left edge) | walkway | left hall with the open arch the car drives out of
      (CH.arch) | bell tower (foot = LAND.tree, top CH.top) | chapel nave | covered walkway to the end under a mountain line.
      arcade_front.webp = the walkway's front piers, in front of the car once it lands behind them (CH.a0.., CH.af) */
-  var CH = { hu: 1683, bot: 500, top: -1010, arch: [1260, 440], sArch: 0.72, a0: 1460, af: 490, ah: 326,
+  var CH = { hu: 1683, bot: 500, top: -1010, arch: [1260, 440], sArch: 0.36, a0: 1460, af: 490, ah: 326,
     tt: [1471.5, -2340.1, 246.5, 1157.1], orb: -1010 };   /* tt = tower_top.webp (x, y, w, h): the bell tower made extra tall (2026-12-08) so the
     aircraft fly past it as the camera sinks; orb = where the FPV drone's laps are measured from (the old tower top) */
   /* the arcade's piers (arcade_front.webp: 33 px wide every 122.7 px from x 106; 2271 px = 3028 units). pierFrom(x, 'left')
@@ -215,10 +215,21 @@
     $$('.h-arcade').forEach(function (arc) { arc.style.height = (CH.ah * G.k) + 'px'; arc.style.width = ((4488 - CH.a0) * G.k) + 'px';
       arc.style.transform = 'translate(' + (CH.a0 * G.k).toFixed(1) + 'px,' + ((CH.af - CH.ah) * G.k).toFixed(1) + 'px)'; });
     var ax = CH.arch[0];
-    G.route = [CH.arch, [ax + 30, 560], [ax + 80, 690], [ax + 150, 800]].concat(LAND.trail.filter(function (q) { return q[0] > ax + 190; }));
+    /* the car's route (2026-12-08, Micah: "drive out of the gate better and have a path coming from that gate"): from the
+       dark inside of the iron gate, straight out toward us, then a smooth curve down the lawn onto the trail to the kicker.
+       The control points are smoothed (Catmull-Rom) so the car and the dirt path drawn under it follow the same line. */
+    var ctl = [[ax, CH.arch[1] - 30], CH.arch, [ax + 6, 520], [ax + 40, 640], [ax + 110, 760]].concat(LAND.trail.filter(function (q) { return q[0] > ax + 190; }));
+    G.route = [];
+    for (var ci = 0; ci < ctl.length - 1; ci++) {
+      var c0 = ctl[Math.max(0, ci - 1)], c1 = ctl[ci], c2 = ctl[ci + 1], c3 = ctl[Math.min(ctl.length - 1, ci + 2)];
+      for (var cs = 0; cs < 8; cs++) { var t = cs / 8, t2 = t * t, t3 = t2 * t;
+        G.route.push([0, 1].map(function (d) { return 0.5 * (2 * c1[d] + (c2[d] - c0[d]) * t + (2 * c0[d] - 5 * c1[d] + 4 * c2[d] - c3[d]) * t2 + (3 * c1[d] - c0[d] - 3 * c2[d] + c3[d]) * t3); })); }
+    }
+    G.route.push(ctl[ctl.length - 1]);
+    drawPath(G.route.filter(function (q) { return q[0] < LAND.launch[0] - 260; }), G.k);   /* stops short of the kicker ramp */
     G.routeL = [0]; for (var ri = 1; ri < G.route.length; ri++) G.routeL.push(G.routeL[ri - 1] + Math.hypot(G.route[ri][0] - G.route[ri - 1][0], G.route[ri][1] - G.route[ri - 1][1]));
     G.tx = LAND.tree[0] * G.k;
-    G.pan0 = clamp(Math.min(G.tx - W * 0.42, CH.arch[0] * G.k - W * 0.12), 0, G.gw - W);   /* tower left of centre, the gate always in view; Loyola Academy runs off the left edge */
+    G.pan0 = clamp(Math.min(G.tx - W * 0.42, CH.arch[0] * G.k - Math.max(W * 0.12, 95)), 0, G.gw - W);   /* tower left of centre, the gate always in view; Loyola Academy runs off the left edge */
     far.forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * Math.min(W, H * 1.7)) + 'px'; });
     fitFX(W, H);
     if (wave) { wave.style.height = Math.min(W * 1.04 * 567 / 1400, H * 0.6).toFixed(1) + 'px'; wave.style.objectFit = 'cover'; wave.style.objectPosition = '50% 0';
@@ -229,6 +240,29 @@
     { a: 'jet', w: [0.36, 0.52], kf: [[0, 'L', 0.74], [0.5, 0.45, 0.66], [1, 'R', 0.56]], rot: function (r) { return clamp(r, -14, 4); } },
     { a: 'drone', w: [0.31, 0.5], kf: [[0, 'L', 0.34], [0.45, 0.2, 0.28], [1, 'L', 0.16]], rot: function (r, vx) { return clamp(vx / 600, -1, 1) * 8; } }
   ];   /* the helicopter is not a sky actor any more: it circles the tall bell tower (scene(), after the FPV drone) */
+  /* the dirt path from the gate, under the car: a tapering ribbon along G.route (narrow in the gateway, wide near us) */
+  function drawPath(R, k) {
+    var svg = $('.h-path');
+    if (!svg) {
+      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'h-path'); svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = '<path class="p-edge"/><path class="p-fill"/><path class="p-rut"/>';
+      var chapel = $('.h-chapel'); chapel.parentNode.insertBefore(svg, chapel.nextSibling);
+    }
+    svg.setAttribute('width', G.gw); svg.setAttribute('height', G.gh); svg.setAttribute('viewBox', '0 0 4488 1024');
+    function ribbon(grow) {
+      var Lft = [], Rgt = [];
+      R.forEach(function (q, i) {
+        var a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1;
+        var w = (18 + 62 * clamp((q[1] - CH.arch[1] + 30) / 420, 0, 1)) * grow * Math.min(1, (R.length - 1 - i) / 6 + 0.25);   /* fades out into the grass at its end */
+        Lft.push((q[0] - dy / n * w).toFixed(1) + ',' + (q[1] + dx / n * w).toFixed(1));
+        Rgt.push((q[0] + dy / n * w).toFixed(1) + ',' + (q[1] - dx / n * w).toFixed(1));
+      });
+      return 'M' + Lft.join('L') + 'L' + Rgt.reverse().join('L') + 'Z';
+    }
+    $('.p-edge', svg).setAttribute('d', ribbon(1.18));
+    $('.p-fill', svg).setAttribute('d', ribbon(1));
+    $('.p-rut', svg).setAttribute('d', 'M' + R.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join('L'));
+  }
   function carAt(u, W, H) {
     var k = G.k, cw = ACT.car ? ACT.car.offsetWidth : 300, L0 = LAND.launch[0] * k, Ly = LAND.launch[1] * k;
     var land = LAND.launch[0] + 460, Tx = land * k, Ty = yAt(LAND.track, land) * k + 6, x, y, s = 1, pitch = 0, air = 0;
@@ -237,7 +271,7 @@
       while (i < RL.length - 1 && RL[i] < L) i++;
       var a0 = G.route[i - 1], a1 = G.route[i], f = clamp((L - RL[i - 1]) / Math.max(1, RL[i] - RL[i - 1]), 0, 1);
       x = lerp(a0[0], a1[0], f) * k; y = lerp(a0[1], a1[1], f) * k + 10;
-      s = lerp(CH.sArch, 1, sm(clamp((y / k - LAND.tree[1]) / 300, 0, 1)));
+      s = lerp(CH.sArch, 1, sm(clamp((y / k - CH.arch[1] + 30) / 400, 0, 1)));   /* small in the gateway, full size on the lawn */
       pitch = clamp(Math.atan2(a1[1] - a0[1], a1[0] - a0[0]) * D * 0.45, -16, 16);
     } else if (u < 0.62) {                                                    /* the jump, shrinking into the distance */
       var tj = (u - 0.42) / 0.2, hgt = H * 0.22; x = lerp(L0, Tx, tj); y = lerp(Ly, Ty, tj) - 4 * hgt * tj * (1 - tj);
@@ -417,8 +451,11 @@
       if (uc <= 0) show(car, 0);
       else {
         var ch = car.offsetHeight;
-        show(car, clamp((uc - 0.1) / 0.05, 0, 1));
+        show(car, clamp((uc - 0.1) / 0.03, 0, 1));
         car.style.zIndex = 6;
+        /* in the shade of the gateway until it rolls out into the sun */
+        var lit = clamp((c.y / k - CH.arch[1] + 20) / 70, 0, 1);
+        car.style.filter = lit < 1 ? 'brightness(' + (0.25 + 0.75 * lit).toFixed(2) + ')' : '';
         /* through the arcade, not popping behind it: from the moment it crosses the pier line (uc 0.56), the piers ahead of
            it are drawn over it (.h-arcade-f, a clipped copy above the car) and the ones it is still over stay under it, so
            its nose goes behind the next pier while its tail is still in front of the last one. A pier only moves to the
