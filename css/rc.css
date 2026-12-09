@@ -441,3 +441,17 @@ button.req.photo{font:inherit;cursor:pointer;background:var(--red);color:#fff;bo
 .p3d-card .p3d-dl{display:flex;gap:8px;flex-wrap:wrap}
 .p3d-card .btn{font-size:14px;padding:6px 12px}
 .p3d-x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+
+/* Operator Path: jump row + bring-your-own paths (video links, tips) */
+.opjump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.opjump a{font-family:var(--font-display);font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink);border:1.5px solid var(--line-hard);border-radius:999px;padding:5px 12px;background:var(--glass-2)}
+.opjump a:hover{border-color:var(--red);color:var(--red-deep)}
+.opreq .vico{color:var(--red);font-size:11px;margin-right:2px}
+.opreq button.req.clip{font:inherit;font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;background:none;border:1.5px solid var(--red);color:var(--red-deep);border-radius:3px;padding:2px 8px}
+.opreq a.cliplink{margin-right:6px}
+.opreq li.tip{display:block;font-size:14px;color:var(--ink-soft);font-style:italic}
+.opreq li.tip a{font-style:normal;margin-left:4px}
+.clipedit{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.clipedit input{flex:1 1 220px;font:inherit;font-size:14px;padding:6px 8px;border:1.5px solid var(--line-hard);border-radius:3px;background:var(--glass-2);color:var(--ink)}
+.clipedit .btn{font-size:13px;padding:5px 10px}
+.clipedit p{flex:1 1 100%;margin:2px 0 0}
