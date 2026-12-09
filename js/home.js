@@ -287,7 +287,7 @@
        so the boat runs up behind it, swings round its right side and comes back in front of it, toward us.
        R keeps the hull clear of the statue body (half-width shalf) at the far right of the loop, where the boat
        changes layer from behind the statue to in front of it; on narrow screens the loop moves left to fit. */
-    var S = { PX: 1720 * k, wy: LAND.water * k, ybot: H * 1.08 - gTop, UA: 0.4, UB: 0.72, D1: 0.34, sdep: 0.14 };   /* sdep = the turn's depth at its far right */
+    var S = { PX: 1720 * k, wy: LAND.water * k, ybot: H * 1.08 - gTop, UA: 0.4, UB: 0.72, D0: -0.21, D1: 0.5, sdep: 0.2 };   /* D0 = the run-up's depth (up behind the statue, 2026-12-08: it used to plough through the base), sdep = the statue's */
     S.W = W; S.bh = Math.min(H * 0.32, W * 0.42); S.shalf = S.bh * 0.3;   /* horse + base; the pool reaches ~0.5 bh */
     S.R = Math.max(W * 0.2, S.shalf + bw * 0.55 + W * 0.02);
     S.Xc = Math.min(panF + W * 0.42, panF + W - S.R - bw * 0.75); S.dist = Math.max(W * 0.3, S.Xc - S.PX);
@@ -300,9 +300,9 @@
     if (u < S.UA) { var t = u / S.UA; x = S.PX + S.dist * ((S.m - 2) * t * t * t + (3 - S.m) * t * t); }
     else if (u < S.UB) { th = (u - S.UA) / (S.UB - S.UA) * Math.PI; x = S.Xc + S.R * Math.sin(th); }
     else { th = Math.PI; x = S.Xc - S.v * 0.7 * (u - S.UB); }
-    dep = u < S.UA ? 0 : u < S.UB ? Math.pow((1 - Math.cos(th)) / 2, 1.3) * S.D1 : S.D1 + (u - S.UB) / (1 - S.UB) * (1.1 - S.D1);   /* tight loop round the statue, then out at us */
+    dep = u < S.UA ? S.D0 : u < S.UB ? S.D0 + Math.pow((1 - Math.cos(th)) / 2, 1.3) * (S.D1 - S.D0) : S.D1 + (u - S.UB) / (1 - S.UB) * (1.1 - S.D1);   /* tight loop round the statue, then out at us */
     var flip = Math.cos(th); if (Math.abs(flip) < 0.08) flip = flip < 0 ? -0.08 : 0.08;
-    return { x: x, y: lerp(S.wy, S.ybot, dep), sc: lerp(0.8, 3.2, Math.pow(Math.min(1, dep), 1.8)), flip: flip, th: th, dep: dep };
+    return { x: x, y: lerp(S.wy, S.ybot, dep), sc: lerp(0.8, 3.2, Math.pow(clamp(dep, 0, 1), 1.8)) * (dep < 0 ? 1 + dep * 0.6 : 1), flip: flip, th: th, dep: dep, behind: th < Math.PI / 2 };
   }
   function drawWake(S, ub, now, pan, bw, bh) {
     var c = wx;
@@ -346,7 +346,7 @@
     var hx = b.x - b2.x, hy = b.y - b2.y, hl = Math.hypot(hx, hy) || 1, spd = clamp(hl / (S.W * 0.006), 0.25, 1.6);
     hx /= hl; hy /= hl;
     var go = clamp(ub / 0.1, 0, 1);
-    if (b.dep < S.sdep) go *= clamp((Math.abs(b.x - S.Xc) - S.shalf) / (bw * 0.5 * b.sc), 0, 1);   /* hidden behind the statue */
+    if (b.behind) go *= clamp((Math.abs(b.x - S.Xc) - S.shalf) / (bw * 0.5 * b.sc), 0, 1);   /* hidden behind the statue */
     var cx = b.x - pan, cy = b.y + gTop + bh * 0.22 * b.sc, sc = b.sc;
     for (var i = 0; i < 34; i++) {
       var ph = (now / (430 + rnd(i) * 260) + rnd(i + 11)) % 1;              /* each drop's own life, 0..1 */
@@ -362,13 +362,13 @@
     c.globalAlpha = 1;
   }
   function drawSplash(S, ub, W, H, pan, gTop, bw, bh) {
-    var c = fxg, ND = 70, from = S.UA + (S.UB - S.UA) * 0.5;
+    var c = fxg, ND = 130, from = S.UA + (S.UB - S.UA) * 0.45;
     for (var i = 0; i < ND; i++) {                   /* a sheet of spray off the outside of the turn, at us */
-      var born = from + (1 - from) * 0.85 * rnd(i + 3), age = (ub - born) / 0.09;
+      var born = from + (1 - from) * 0.85 * rnd(i + 3), age = (ub - born) / 0.12;
       if (age <= 0 || age >= 1) continue;
       var b = boatAt(S, born), x0 = b.x - pan - b.flip * bw * 0.3 * b.sc, y0 = b.y + gTop;
-      var vx = (rnd(i + 50) - 0.5) * W * 0.45, vy = -(0.1 + rnd(i + 90) * 0.25) * H, gz = H * 0.9;
-      var x = x0 + vx * age, y = y0 + vy * age + gz * age * age, sz = bw * b.sc * (0.035 + rnd(i + 7) * 0.06) * (1 + age * 2);
+      var vx = (rnd(i + 50) - 0.5) * W * 0.6, vy = -(0.14 + rnd(i + 90) * 0.36) * H, gz = H * 1.1;
+      var x = x0 + vx * age, y = y0 + vy * age + gz * age * age, sz = bw * b.sc * (0.05 + rnd(i + 7) * 0.09) * (1 + age * 2.4);
       c.globalAlpha = Math.min(1, (1 - age) * 1.8) * 0.9;
       c.save(); c.translate(x, y); c.rotate(Math.atan2(vy + 2 * gz * age, vx)); c.drawImage(DROPS[i % DROPS.length], -sz * 0.65, -sz / 2, sz * 1.3, sz); c.restore();
     }
@@ -504,7 +504,7 @@
       else {
         var b = boatAt(BS, Math.max(0, ub)), bob = Math.sin(now / 700) * 1.5 * (ub <= 0 ? 1 : 0.3);
         show(boat, 1); put(boat, b.x, b.y + bob, 0, b.flip.toFixed(3), b.sc);
-        boat.style.zIndex = b.dep < BS.sdep ? 4 : 9;   /* behind the statue on the far side of the loop, in front on the near side */
+        boat.style.zIndex = b.behind ? 4 : 9;   /* behind the statue on the far side of the loop, in front on the near side */
         show(bs, 0);
         if (ub > 0) drawSpray(BS, ub, now, pan, gTop, bw, bh);
         drawWake(BS, ub, now, pan, bw, bh);
@@ -532,7 +532,7 @@
   /* the footer crawler loops on its own (CSS .fl-run) */
   var gears = $$('.rung .gear svg');
 
-  var raf = 0, ps = -1, last = 0;
+  var raf = 0, ps = -1, pv = 0, last = 0;
   function target() { var top = rest(jr); return clamp(-top / Math.max(1, jr.offsetHeight - innerHeight), 0, 1); }
   function frame(now) {
     var dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
@@ -541,8 +541,10 @@
     if (jr) {
       if (pin.offsetWidth !== G.W || pin.offsetHeight !== G.H) layout(pin.offsetWidth, pin.offsetHeight);
       var t = target();
-      ps = ps < 0 ? t : ps + (t - ps) * (1 - Math.exp(-dt * 7));      /* glide toward the scroll position */
-      if (Math.abs(t - ps) < 0.0002) ps = t;
+      /* a damped spring toward the scroll position (Micah 2026-12-08): the scene has momentum, so it eases round
+         when you change direction and coasts a little after you stop instead of halting dead */
+      if (ps < 0) { ps = t; pv = 0; }
+      else { var w = 4.2, n = 4, h = dt / n; for (var i = 0; i < n; i++) { pv += (w * w * (t - ps) - 2 * w * pv) * h; ps += pv * h; } ps = clamp(ps, 0, 1); }
       var top = rest(jr);
       if (top < vh && top + jr.offsetHeight > 0) scene(ps);
     }
@@ -556,7 +558,7 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = 0; raf = requestAnimationFrame(frame); } });
   raf = requestAnimationFrame(frame);
-  window.__rcScene = function (p) { layout(pin.offsetWidth, pin.offsetHeight); ps = p; scene(p); };   /* testing hook */
+  window.__rcScene = function (p) { layout(pin.offsetWidth, pin.offsetHeight); ps = p; pv = 0; scene(p); };   /* testing hook */
 
   /* ---- reveals: each block plays once as it comes into view ---- */
   var plays = [];
