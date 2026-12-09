@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/rc.css?v=11">
+<link rel="stylesheet" href="../css/rc.css?v=12">
 <link rel="stylesheet" href="../css/signin.css">
 </head>
 <body>
@@ -194,6 +194,18 @@
     </details>
   </div>
 
+  <div id="print" class="card">
+    <h2>Print your own parts</h2>
+    <p>The parts that break most, redrawn for a 3D printer. <b>Click a coloured part to download it</b>
+      (red = print in TPU 95A, blue = PETG). Drag to turn the truck, scroll to zoom. The grey truck is the stock car, for fit.
+      Sizes are from the manual and photos: print one and check the fit before printing a set.</p>
+    <div id="p3d" class="p3d" data-base="print/">
+      <div class="p3d-view"><div class="p3d-msg">Loading the 3D truck…</div><div class="p3d-tip" hidden></div></div>
+      <div class="p3d-bar"><button class="btn" data-p3d="car">Car: ghost</button> <button class="btn" data-p3d="reset">Reset view</button></div>
+      <div class="p3d-card" hidden></div>
+    </div>
+  </div>
+
   <div id="build" class="card">
     <div class="grid2">
       <div>
@@ -245,5 +257,7 @@
   [].forEach.call(items,hover);
 })();
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="../js/parts3d.js?v=5"></script>
 </body>
 </html>

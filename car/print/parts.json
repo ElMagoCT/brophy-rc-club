@@ -1,0 +1,235 @@
+{
+ "parts": {
+  "front_bumper_16012-1": {
+   "label": "Front bumper",
+   "pn": "16012-1",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/front_bumper_16012-1_TPU.stl",
+    "PETG": "stl/front_bumper_16012-1_PETG.stl"
+   },
+   "note": "Bolts to the front of the chassis with the stock screws. TPU 95A soaks up hits; the light bar clips in.",
+   "qty": "1"
+  },
+  "bumper_brace_16012-1": {
+   "label": "Bumper brace",
+   "pn": "16012-1",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/bumper_brace_16012-1_TPU.stl",
+    "PETG": "stl/bumper_brace_16012-1_PETG.stl"
+   },
+   "note": "Bolts to the front of the chassis with the stock screws. TPU 95A soaks up hits; the light bar clips in.",
+   "qty": "1"
+  },
+  "rear_bumper_16013": {
+   "label": "Rear bumper",
+   "pn": "16013",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/rear_bumper_16013_TPU.stl",
+    "PETG": "stl/rear_bumper_16013_PETG.stl"
+   },
+   "note": "Four M2.5 screws up into the tail of the chassis plate.",
+   "qty": "1"
+  },
+  "lower_arm_16001": {
+   "label": "Lower arm",
+   "pn": "16001",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/lower_arm_16001_TPU.stl",
+    "PETG": "stl/lower_arm_16001_PETG.stl"
+   },
+   "note": "Fits all four corners. Reuse the stock hinge pins (16029).",
+   "qty": "4"
+  },
+  "steering_cup_L_16005": {
+   "label": "Steering cup (L)",
+   "pn": "16005",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/steering_cup_L_16005_TPU.stl",
+    "PETG": "stl/steering_cup_L_16005_PETG.stl"
+   },
+   "note": "Uses the stock bearings, kingpin bushings and ball studs.",
+   "qty": "1"
+  },
+  "c_hub_L_16004": {
+   "label": "C-hub (L)",
+   "pn": "16004",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/c_hub_L_16004_TPU.stl",
+    "PETG": "stl/c_hub_L_16004_PETG.stl"
+   },
+   "note": "Holds the steering cup on the kingpin screws.",
+   "qty": "1"
+  },
+  "rear_hub_L_16006": {
+   "label": "Rear hub (L)",
+   "pn": "16006",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/rear_hub_L_16006_TPU.stl",
+    "PETG": "stl/rear_hub_L_16006_PETG.stl"
+   },
+   "note": "Uses the stock bearings.",
+   "qty": "1"
+  },
+  "wheel_hex_single": {
+   "label": "Wheel hex",
+   "pn": "16041",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/wheel_hexes_x4_16041_TPU.stl",
+    "PETG": "stl/wheel_hexes_x4_16041_PETG.stl"
+   },
+   "note": "Print a set of four.",
+   "qty": "4 (one plate)"
+  },
+  "steering_cup_R_16005": {
+   "label": "Steering cup (R)",
+   "pn": "16005",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/steering_cup_R_16005_TPU.stl",
+    "PETG": "stl/steering_cup_R_16005_PETG.stl"
+   },
+   "note": "Uses the stock bearings, kingpin bushings and ball studs.",
+   "qty": "1"
+  },
+  "c_hub_R_16004": {
+   "label": "C-hub (R)",
+   "pn": "16004",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/c_hub_R_16004_TPU.stl",
+    "PETG": "stl/c_hub_R_16004_PETG.stl"
+   },
+   "note": "Holds the steering cup on the kingpin screws.",
+   "qty": "1"
+  },
+  "rear_hub_R_16006": {
+   "label": "Rear hub (R)",
+   "pn": "16006",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/rear_hub_R_16006_TPU.stl",
+    "PETG": "stl/rear_hub_R_16006_PETG.stl"
+   },
+   "note": "Uses the stock bearings.",
+   "qty": "1"
+  },
+  "front_shock_tower_16017": {
+   "label": "Front shock tower",
+   "pn": "16017",
+   "main": "PETG",
+   "files": {
+    "PETG": "stl/front_shock_tower_16017_PETG.stl"
+   },
+   "note": "PETG only: an emergency spare, the aluminium tower is far stronger. Use screws 2 mm longer.",
+   "qty": "1"
+  },
+  "rear_shock_tower_16018": {
+   "label": "Rear shock tower",
+   "pn": "16018",
+   "main": "PETG",
+   "files": {
+    "PETG": "stl/rear_shock_tower_16018_PETG.stl"
+   },
+   "note": "PETG only: an emergency spare, the aluminium tower is far stronger. Use screws 2 mm longer.",
+   "qty": "1"
+  },
+  "body_post_mount_front_16075": {
+   "label": "Body post mount (front)",
+   "pn": "16075",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/body_post_mount_front_16075_TPU.stl",
+    "PETG": "stl/body_post_mount_front_16075_PETG.stl"
+   },
+   "note": "The body posts are built in; they bend on a roll-over instead of snapping.",
+   "qty": "1"
+  },
+  "body_post_mount_rear_16075": {
+   "label": "Body post mount (rear)",
+   "pn": "16075",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/body_post_mount_rear_16075_TPU.stl",
+    "PETG": "stl/body_post_mount_rear_16075_PETG.stl"
+   },
+   "note": "The body posts are built in; they bend on a roll-over instead of snapping.",
+   "qty": "1"
+  }
+ },
+ "instances": {
+  "front_bumper": "front_bumper_16012-1",
+  "bumper_brace": "bumper_brace_16012-1",
+  "rear_bumper": "rear_bumper_16013",
+  "arm_fl": "lower_arm_16001",
+  "arm_fr": "lower_arm_16001",
+  "arm_rl": "lower_arm_16001",
+  "arm_rr": "lower_arm_16001",
+  "knuckle_l": "steering_cup_L_16005",
+  "chub_l": "c_hub_L_16004",
+  "rearhub_l": "rear_hub_L_16006",
+  "hex_fl": "wheel_hex_single",
+  "hex_rl": "wheel_hex_single",
+  "knuckle_r": "steering_cup_R_16005",
+  "chub_r": "c_hub_R_16004",
+  "rearhub_r": "rear_hub_R_16006",
+  "hex_fr": "wheel_hex_single",
+  "hex_rr": "wheel_hex_single",
+  "tower_f": "front_shock_tower_16017",
+  "tower_r": "rear_shock_tower_16018",
+  "posts_f": "body_post_mount_front_16075",
+  "posts_r": "body_post_mount_rear_16075"
+ },
+ "groups": {
+  "tires": "Tyre",
+  "rims": "Wheel rim",
+  "shocks": "Shock",
+  "battery": "Battery (3S LiPo)",
+  "esc": "ESC",
+  "motor": "Motor",
+  "steer": "Steering linkage",
+  "power": "Power wires",
+  "receiver": "Receiver",
+  "spur": "Spur gear",
+  "balance": "Balance lead",
+  "shafts": "Drive shaft",
+  "links": "Camber link",
+  "servo": "Steering servo",
+  "diffgears": "Diff gears",
+  "chassis": "Chassis plate",
+  "wheelie": "Wheelie bar",
+  "rails": "Battery rails",
+  "housings": "Gearbox",
+  "switch": "Power switch",
+  "nuts": "Wheel nut",
+  "pinion": "Pinion",
+  "axles": "Axle",
+  "pinholders": "Hinge-pin holder",
+  "housings_hw": "Gearbox screws",
+  "chubs": "C-hub",
+  "knuckles": "Steering cup",
+  "towers": "Shock tower",
+  "arms": "Lower arm",
+  "posts": "Body posts",
+  "bumpers": "Bumper",
+  "pins": "Hinge pin",
+  "kingpins": "Kingpin",
+  "wheelpins": "Wheel pin"
+ },
+ "groupColors": {
+  "tires": "#2b2724",
+  "rims": "#8a8580",
+  "battery": "#5d5852",
+  "motor": "#77716b",
+  "chassis": "#55595e",
+  "housings": "#5c5f63",
+  "spur": "#d8d4cf"
+ }
+}
