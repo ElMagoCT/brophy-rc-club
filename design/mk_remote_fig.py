@@ -25,11 +25,11 @@ VIEWS = [
     (10, ['power'],               (0.70, 0.80)),
   ]),
 ]
-NAMES = {1:'Steering wheel',2:'Trigger',3:'Lid',4:'CH3 and CH4 buttons',5:'Power light',6:'Base',7:'Steering trim',8:'Second trim row',9:'Speed dial',10:'Power button'}
+NAMES = {1:'Steering wheel',2:'Trigger',3:'Lid',4:'CH3 and CH4 buttons',5:'Power light',6:'Base',7:'Steering trim',8:'Steering amount',9:'Speed dial',10:'Power button'}
 TAG = ('lid', (0.375, 0.70), 'LEVEL 1: 25%')   # just under the dial's printed 25
 ALT = {
   'outside': 'The club remote from the side: steering wheel, trigger, lid, extra buttons, power light and base, numbered 1 to 6',
-  'lid': 'The club remote with the lid open: steering trim, second trim row, speed dial set to 25 and power button, numbered 7 to 10',
+  'lid': 'The club remote with the lid open: steering trim, steering amount trim, speed dial set to 25 and power button, numbered 7 to 10',
 }
 
 def crop_pt(p, c):
