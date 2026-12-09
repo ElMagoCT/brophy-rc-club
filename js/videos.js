@@ -68,7 +68,7 @@
     'rc-skill-boats': { yt:'F560amC1isg', poster:'media/rc-skill-boats.jpg', len:'2:02', title:'How to drive an RC boat' },
     'rc-skill-crawling': { yt:'t8yQeyLGHUc', poster:'media/rc-skill-crawling.jpg', len:'2:12', title:'How to rock crawl' },
     /* Brophy RC (2026-12-04): the Level 1 how-to, made like the FPV ground-school remakes */
-    'rc-battery': { yt:'', poster:'media/rc-battery.jpg', len:'2:30', title:'Battery care' },
+    'rc-battery': { yt:'ZPlXRnz7vgI', poster:'media/rc-battery.jpg', len:'2:03', title:'Battery care' },
     'rc-driving': { yt:'BmLDzPTh5XI', poster:'media/rc-driving.jpg', len:'8:19', title:'How to drive the club RC cars' }
   };
   window.GS_VIDEOS = V;

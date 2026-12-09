@@ -64,7 +64,7 @@ def page(slug, title, sub, intro, art, video_html, look_html, lesson, extra_js='
 </div>
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
 <script src="../../js/rc.js?v=5"></script>
-<script src="../../js/videos.js?v=3"></script>
+<script src="../../js/videos.js?v=4"></script>
 <script>window.LESSON = ''' + json.dumps(lesson, ensure_ascii=False) + ''';</script>
 <script>GS_VIDEOS.mount(document);</script>
 <script src="../../js/lesson.js?v=1"></script>
