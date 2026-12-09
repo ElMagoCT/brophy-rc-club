@@ -79,7 +79,12 @@ page (10/10) that ticks `p-quiz`. Home aircraft have CSS rotor overlays (.rotor 
 ## The car
 = JIUSI MT14R (sold as Jyscend). Manual self-hosted at `docs/car-manual-MT14R.pdf`; `car/#parts` lists part numbers.
 Jyscend 1/14 brushless 4x4 truggy (Amazon B0FKG62FT2): 3S LiPo, rated ~50 mph, splash-resistant,
-2.4 GHz pistol-grip remote with ST/TH trims, a speed DIAL (not a 70/100% switch) and a light button.
+2.4 GHz pistol-grip remote: wheel, trigger, CH3/CH4 on top, and under a front-hinged lid the ST trim, a second
+"Trim" row (Amazon listing: "rudder amplitude", unconfirmed on our remotes), the TH speed DIAL (not a 70/100% switch;
+white dot = pointer) and a power push button + LED. No confirmed light button. The Equipment card's two labelled views
+(img/remote/outside.webp, lid.webp, 2026-12-08) are renders of the 3D model in fpv-gs-videos/rc-driving/v3/blender/remote.py
+(remote_stills.py -> renders/remote_web + anchors.json); pins/leader lines come from design/mk_remote_fig.py: if the
+model changes, re-render and re-place pins from anchors.json. car/index.html is edited by hand now (design/car.body.html is old).
 `car/` explains it (parts, how it works, the remote, who sets what by level, LiPo care, water, build
 sessions); `remote/` redirects there. Since 2026-12-07 the nav calls `car/` **Equipment** (URL unchanged):
 it opens with "Bring your own, or share ours" (#shelf): a shelf anyone can store stuff on with a name tag, and some club cars to share. `design/build_car_page.py` built car/ from `design/car.body.html`.

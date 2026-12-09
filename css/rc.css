@@ -210,8 +210,6 @@ a.how:hover{text-decoration:underline}
 /* ---- the car + remote diagrams ---- */
 .fig{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:24px;align-items:center}
 .fig svg{width:100%;height:auto;display:block;overflow:visible}
-.remote-fig{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:24px;align-items:center}
-.remote-fig svg{width:100%;height:auto;color:var(--ink)}
 .parts{display:grid;gap:9px;margin:0;padding:0!important;list-style:none}
 .parts li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;margin:0}
 .parts .dot{width:26px;height:26px;border-radius:50%;background:var(--grad);color:#fff;font-family:var(--font-display);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}
@@ -220,7 +218,28 @@ a.how:hover{text-decoration:underline}
 .spec div{background:var(--glass-2);border:1.5px solid var(--line);border-radius:5px;padding:10px 12px}
 .spec b{display:block;font-family:var(--font-display);font-weight:700;font-size:24px;line-height:1.05;text-transform:uppercase}
 .spec span{font-size:13px;color:var(--ink-soft)}
-@media (max-width:760px){.fig,.remote-fig{grid-template-columns:1fr}.spec{grid-template-columns:1fr 1fr}}
+/* ---- the remote, rendered (2026-12-08): two labelled views from the 3D model ---- */
+.rmt{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:center;margin:6px 0 18px}
+.rmt.flip{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.rmt figure{margin:0;background:radial-gradient(ellipse at 50% 42%,#fbf8f2 0,#ece3d4 78%);border:1.5px solid var(--line-hard);border-radius:var(--r);padding:10px 10px 8px;position:relative}
+.rmt figcaption{font-family:var(--font-display);font-weight:600;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 4px 4px}
+.rmt .pic{position:relative}
+.rmt .pic img{display:block;width:100%;height:auto;border-radius:4px}
+.rmt .pic svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.rmt .pic svg .ld{stroke:#c4202a;stroke-width:2.2;fill:none;vector-effect:non-scaling-stroke}
+.rmt .pic svg .tip{fill:#fff;stroke:#c4202a;stroke-width:2;vector-effect:non-scaling-stroke}
+.rmt .pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--grad);color:#fff;font-family:var(--font-display);font-weight:700;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 3px 8px -2px rgba(40,10,5,.55);transition:transform .15s}
+.rmt .pin:hover,.rmt .pin.on{transform:translate(-50%,-50%) scale(1.22)}
+.rmt .pin:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.rmt .tag25{position:absolute;transform:translate(-50%,-50%);font-family:var(--font-display);font-weight:700;font-size:13px;letter-spacing:.08em;color:#fff;background:#c4202a;border-radius:3px;padding:1px 7px;white-space:nowrap;pointer-events:none}
+.parts.rparts{gap:8px}
+.parts.rparts li{border-radius:5px;padding:4px 6px;margin:-4px -6px;transition:background .15s}
+.parts.rparts li.on{background:rgba(211,40,43,.1)}
+.rmt-note{font-size:13.5px;color:var(--ink-soft);margin:10px 0 0}
+@media (max-width:760px){.rmt,.rmt.flip{grid-template-columns:1fr}}
+html[data-theme="dark"] .rmt figcaption{color:#6c5f56}
+html[data-theme="dark"] .rmt figure{background:radial-gradient(ellipse at 50% 42%,#efe8dc 0,#d8ccb8 80%)}
+@media (max-width:760px){.fig{grid-template-columns:1fr}.spec{grid-template-columns:1fr 1fr}}
 .who-sets{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
 .who-sets th,.who-sets td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .who-sets th{font-family:var(--font-display);font-weight:600;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);border-bottom:2px solid var(--ink)}
