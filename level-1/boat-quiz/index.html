@@ -15,8 +15,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/rc.css?v=13">
 <link rel="stylesheet" href="../../css/signin.css">
+<link rel="stylesheet" href="../../css/focus.css?v=2">
 </head>
-<body>
+<body data-focus="quiz-l1" data-focus-path="boats">
 <div class="wrap">
 
   <header class="title">
@@ -25,7 +26,6 @@
       <h1>Boat <span class="a">Quiz</span></h1>
       <div class="sub">Operator Path &middot; Boats &middot; 8 questions &middot; all 8 to pass</div>
       <p>Everything here is in the boats video and the boat rules. The water does not give boats back, so you need every one right.</p>
-      <div class="acts" style="margin-top:14px"><a class="btn" href="../#boats">&larr; Back to the boat path</a> <a class="btn" href="../../skills/#boats">Boats video</a></div>
     </div>
     <img class="art" src="../../img/scene/boat.webp" alt="" width="1200" height="418" style="width:min(150px,24vw)">
   </header>
@@ -49,7 +49,8 @@
   </footer>
 </div>
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
-<script src="../../js/rc.js?v=5"></script>
+<script src="../../js/paths.js?v=1"></script>
+<script src="../../js/rc.js?v=6"></script>
 <script>
 (function () {
   /* a practice quiz: graded here. A pass ticks "Pass the boat quiz" on the Operator Path (this device). */
@@ -91,7 +92,7 @@
     }
     msg.textContent = ''; res.hidden = false;
     if (!wrong.length) {
-      res.className = 'qres pass'; res.innerHTML = '<b>8 of 8.</b> Passed. It is ticked on your boat path. <a href="../#boats">Back to the boat path &rarr;</a>';
+      res.className = 'qres pass'; res.innerHTML = '<b>8 of 8.</b> Passed. It is ticked on your boat path.<div class="backpath"><a class="btn primary" href="../#boats">&larr; Back to RC boats on the Operator Path</a></div>';
       try { var o = JSON.parse(localStorage.getItem('rc.op.v1') || '{}') || {}; o['b-quiz'] = Date.now(); localStorage.setItem('rc.op.v1', JSON.stringify(o)); } catch (err) {}
     } else {
       res.className = 'qres fail';

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>(function(){var t;try{t=localStorage.getItem('rc.theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'||t==='dark'?t:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz · Operator Path · Brophy RC</title>
+<meta name="description" content="Brophy RC Operator Path: a path quiz, graded on this page.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#efe8dc">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/rc.css?v=13">
+<link rel="stylesheet" href="../../css/signin.css">
+<link rel="stylesheet" href="../../css/focus.css?v=2">
+</head>
+<body data-focus="quiz-l1" data-focus-path="cars">
+<!-- The path quizzes (2026-12-08): level-1/q/?path=<path id>&l=<1|2|3>&from=<path id>. Questions in js/quizbank.js, paths in
+     js/paths.js. Graded here: every answer right to pass (retry reshuffles). A pass writes localStorage rc.op.v1[<key>-quiz-l<N>]
+     (RC_PATHS.quizKey), which the Operator Path shows as a ticked, locked box. -->
+<div id="paper-bg" aria-hidden="true"><div class="vignette"></div></div>
+<div class="wrap">
+
+  <header class="title">
+    <div>
+      <h1 id="qzTitle">The <span class="a">Quiz</span></h1>
+      <div class="sub" id="qzSub">Operator Path</div>
+      <p id="qzIntro"></p>
+    </div>
+  </header>
+
+  <div class="card" id="qzCard">
+    <div id="qzDone" class="qres pass" hidden></div>
+    <div id="qzBody"></div>
+  </div>
+
+  <footer>
+    <span>Questions: ask a Level 3.</span>
+  </footer>
+</div>
+<script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
+<script src="../../js/paths.js?v=1"></script>
+<script src="../../js/quizbank.js?v=2"></script>
+<script>
+/* which quiz: set before rc.js draws the banner. The three quizzes that have their own pages go there. */
+(function () {
+  var P = RC_PATHS, id = P.param('path') || P.param('from'), l = +P.param('l') || 1;
+  if (!P.get(id)) id = 'cars';
+  var own = { 'cars:1': 'level-1/quiz/', 'planes:1': 'level-1/plane-quiz/', 'boats:1': 'level-1/boat-quiz/' }[id + ':' + l];
+  if (own && !(window.QUIZ && QUIZ[id] && QUIZ[id][l])) { location.replace(P.href(id, own)); return; }
+  document.body.setAttribute('data-focus', 'quiz-l' + l);
+  document.body.setAttribute('data-focus-path', id);
+  window.QZ_AT = { id: id, l: l };
+})();
+</script>
+<script src="../../js/rc.js?v=6"></script>
+<script src="../../js/videos.js?v=4"></script>
+<script>
+(function () {
+  if (!window.QZ_AT) return;
+  var P = RC_PATHS, id = QZ_AT.id, l = QZ_AT.l, path = P.get(id), Z = QUIZ[id] && QUIZ[id][l], esc = RC.esc;
+  var OP = 'rc.op.v1', KEY = P.quizKey(id, l), $ = function (x) { return document.getElementById(x); };
+  var body = $('qzBody');
+  function load() { try { return JSON.parse(localStorage.getItem(OP) || '{}') || {}; } catch (e) { return {}; } }
+  function backBtn(primary) {
+    return '<a class="btn' + (primary ? ' primary' : '') + '" href="' + P.back(id) + '">&larr; Back to ' + esc(path.name) + ' on the Operator Path</a>';
+  }
+  function nextRes() {
+    var r = path.res, k = 'quiz-l' + l;
+    for (var i = 0; i < r.length - 1; i++) if (r[i].k === k) return r[i + 1];
+    return null;
+  }
+  if (!Z || !Z.questions || !Z.questions.length) {
+    $('qzTitle').innerHTML = 'No <span class="a">quiz</span>';
+    $('qzSub').textContent = path.name;
+    body.innerHTML = '<p>There is no Level ' + l + ' quiz for ' + esc(path.name) + ' yet.</p><div class="backpath">' + backBtn(true) + '</div>';
+    return;
+  }
+  var tw = (Z.title || 'Level ' + l + ' quiz').split(' '), tl = tw.pop();
+  $('qzTitle').innerHTML = esc(tw.join(' ')) + ' <span class="a">' + esc(tl) + '</span>';
+  document.title = (Z.title || 'Quiz') + ' · ' + path.name + ' · Brophy RC';
+  var N = Z.questions.length, PASS = Math.min(Z.pass || N, N);
+  $('qzSub').innerHTML = esc(path.name) + ' &middot; ' + N + ' question' + (N === 1 ? '' : 's') + ' &middot; ' + (PASS === N ? 'all ' + (N === 1 ? '' : N + ' ') + 'right to pass' : PASS + ' to pass');
+  var ve = Z.video && GS_VIDEOS.get(Z.video);
+  $('qzIntro').innerHTML = esc(Z.intro || '') + (ve ? ' Answers are in <a href="' + P.href(id, 'level-1/watch/?v=' + Z.video) + '">' + esc(ve.title) + '</a>.' : '');
+
+  function done() {
+    var at = load()[KEY], box = $('qzDone');
+    box.hidden = !at;
+    if (at) box.innerHTML = '<b>Passed' + (typeof at === 'number' ? ' on ' + new Date(at).toLocaleDateString() : '') + '.</b> It&rsquo;s ticked on your Operator Path. Take it again any time.';
+  }
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var order, opt, got, cur;
+  function start() {
+    order = shuffle(Z.questions.map(function (q, i) { return i; }));
+    opt = order.map(function (qi) { return shuffle(Z.questions[qi].opts.map(function (o, i) { return i; })); });
+    got = []; cur = 0; draw();
+  }
+  function pins(q) {
+    var l2 = q.pin ? [].concat(q.pin) : [];
+    return l2.map(function (p, i) {
+      return '<span class="qz-pin" style="left:' + (p.x * 100) + '%;top:' + (p.y * 100) + '%">' + esc(p.label || String(i + 1)) + '</span>';
+    }).join('');
+  }
+  function dots() {
+    return '<div class="qz-dots" aria-hidden="true">' + order.map(function (qi, i) {
+      return '<i class="' + (i === cur ? 'cur ' : '') + (got[i] == null ? '' : got[i] ? 'ok' : 'no') + '"></i>';
+    }).join('') + '</div>';
+  }
+  function draw() {
+    var qi = order[cur], q = Z.questions[qi], answered = got[cur] != null;
+    body.innerHTML =
+      '<div class="qz-head"><div class="qcount">Question ' + (cur + 1) + ' of ' + N + '</div>' + dots() + '</div>' +
+      '<div class="qprog" aria-hidden="true"><i style="width:' + ((cur + (answered ? 1 : 0)) / N * 100) + '%"></i></div>' +
+      '<div class="qz-q' + (q.img ? ' has-img' : '') + '">' +
+        (q.img ? '<figure class="qz-fig"><img src="' + P.BASE + esc(q.img) + '" alt="">' + pins(q) + '</figure>' : '') +
+        '<div><p class="qz-qt" id="qzQ">' + esc(q.q) + '</p>' +
+          '<div class="qz-opts" role="group" aria-labelledby="qzQ">' + opt[cur].map(function (oi, k) {
+            return '<button type="button" data-o="' + oi + '"><i>' + 'ABCDEF'.charAt(k) + '</i><span>' + esc(q.opts[oi]) + '</span></button>';
+          }).join('') + '</div>' +
+          '<div id="qzWhy" role="status" aria-live="polite"></div>' +
+          '<div class="acts" style="margin-top:14px"><button type="button" class="btn primary" id="qzNext" hidden>' +
+            (cur === N - 1 ? 'See my result' : 'Next question') + ' &rarr;</button></div>' +
+        '</div>' +
+      '</div>';
+    [].forEach.call(body.querySelectorAll('.qz-opts button'), function (b) {
+      b.onclick = function () { pick(+b.getAttribute('data-o')); };
+    });
+    $('qzNext').onclick = function () { if (cur < N - 1) { cur++; draw(); focusQ(); } else result(); };
+  }
+  function focusQ() { var b = body.querySelector('.qz-opts button'); if (b) b.focus({ preventScroll: true }); }
+  function pick(oi) {
+    if (got[cur] != null) return;
+    var q = Z.questions[order[cur]], ok = oi === q.a;
+    got[cur] = ok;
+    [].forEach.call(body.querySelectorAll('.qz-opts button'), function (b) {
+      var o = +b.getAttribute('data-o'); b.disabled = true;
+      if (o === q.a) b.classList.add('right'); else if (o === oi) b.classList.add('wrong');
+    });
+    var w = $('qzWhy'); w.className = 'qz-why ' + (ok ? 'ok' : 'no');
+    w.innerHTML = '<b>' + (ok ? 'Right.' : 'Not quite.') + '</b>' + esc(q.why || '');
+    body.querySelector('.qz-dots').outerHTML = dots();
+    body.querySelector('.qprog i').style.width = ((cur + 1) / N * 100) + '%';
+    var nb = $('qzNext'); nb.hidden = false; nb.focus({ preventScroll: true });
+  }
+  function result() {
+    var right = got.filter(Boolean).length, pass = right >= PASS, nx = nextRes();
+    if (pass) { var o = load(); o[KEY] = Date.now(); try { localStorage.setItem(OP, JSON.stringify(o)); } catch (e) {} }
+    var miss = order.map(function (qi, i) { return got[i] ? null : Z.questions[qi]; }).filter(Boolean);
+    body.innerHTML = '<div class="qz-res">' + dots() +
+      '<h3 style="margin-top:12px">' + right + ' of ' + N + (pass ? ': passed' : '') + '</h3>' +
+      (pass
+        ? '<p>' + esc(Z.title || 'The quiz') + ' is ticked on your ' + esc(path.name) + ' path (on this device).</p>' +
+          '<div class="backpath">' + backBtn(true) + (nx ? '<a class="btn" href="' + P.href(id, nx.url) + '">Next: ' + esc(nx.label) + ' &rarr;</a>' : '') + '</div>'
+        : '<p>You need ' + (PASS === N ? 'every one right' : PASS + ' right') + '. Here&rsquo;s what to look at again:</p>' +
+          '<ul class="qz-missing">' + miss.map(function (q) { return '<li>' + (q.img ? '<figure class="qz-fig qz-thumb"><img src="' + P.BASE + esc(q.img) + '" alt="">' + pins(q) + '</figure>' : '') + '<div><b>' + esc(q.q) + '</b> ' + esc(q.why || '') + '</div></li>'; }).join('') + '</ul>' +
+          '<div class="backpath"><button type="button" class="btn primary" id="qzAgain">Try again (new order) &rarr;</button>' + backBtn(false) + '</div>') +
+      '</div>';
+    var again = $('qzAgain'); if (again) again.onclick = function () { start(); focusQ(); };
+    $('qzDone').hidden = true;
+    $('qzCard').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  done(); start();
+})();
+</script>
+</body>
+</html>

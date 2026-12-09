@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>(function(){var t;try{t=localStorage.getItem('rc.theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'||t==='dark'?t:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How-to video · Operator Path · Brophy RC</title>
+<meta name="description" content="Brophy RC Operator Path: a how-to video, full size.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#efe8dc">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/rc.css?v=13">
+<link rel="stylesheet" href="../../css/signin.css">
+<link rel="stylesheet" href="../../css/focus.css?v=2">
+</head>
+<body data-focus="video" data-focus-path="cars">
+<!-- The how-to video page (2026-12-08): level-1/watch/?v=<GS_VIDEOS id>&from=<path id>. Replaces the skills/ links and the car
+     video that used to sit on the Operator Path page. Watching to 90 % writes rc.seen.v1[id] (js/videos.js), which ticks the
+     "Watch the ... video" box and opens the car quiz (rc-driving). -->
+<div id="paper-bg" aria-hidden="true"><div class="vignette"></div></div>
+<div class="wrap">
+
+  <header class="title">
+    <div>
+      <h1 id="wTitle">How-to <span class="a">video</span></h1>
+      <div class="sub" id="wSub">Operator Path</div>
+    </div>
+  </header>
+
+  <div class="watchbox">
+    <div class="gsv" id="wVideo"></div>
+    <p class="watch-about" id="wAbout"></p>
+    <div class="nextup" id="wNext"></div>
+  </div>
+
+  <details class="card viewer" id="viewer" hidden style="margin-top:22px">
+    <summary><span class="n">+</span> Look around the car <em>optional</em></summary>
+    <div class="vw-stage">
+      <img id="vwImg" src="../../img/truck/hero.webp" alt="3D view of the club truck: Outside" width="1600" height="900" loading="lazy">
+      <button type="button" class="vw-arrow prev" id="vwPrev" aria-label="Previous view">&larr;</button>
+      <button type="button" class="vw-arrow next" id="vwNext" aria-label="Next view">&rarr;</button>
+    </div>
+    <div class="vw-tabs" id="vwTabs" role="tablist">
+      <button type="button" role="tab" data-v="hero" data-c="The whole truck: body, light bar, wing and wheelie bar." aria-selected="true">Outside</button>
+      <button type="button" role="tab" data-v="chassis" data-c="Battery on the left, ESC on the right, receiver up front, motor at the back.">Body off</button>
+      <button type="button" role="tab" data-v="drive" data-c="The small pinion on the motor drives the big spur gear, with the slipper clutch on it.">Drivetrain</button>
+      <button type="button" role="tab" data-v="steering" data-c="Servo horn, two bellcranks, and a rod out to each front wheel. The blue spring is the servo saver.">Steering</button>
+      <button type="button" role="tab" data-v="suspension" data-c="A-arms on hinge pins, with an oil shock at each corner.">Suspension</button>
+      <button type="button" role="tab" data-v="wheel" data-c="Wheel nut, wheel, hex hub, and the tiny pin that does the driving.">Wheel</button>
+      <button type="button" role="tab" data-v="topdown" data-c="Everything on the chassis, seen from the top.">From above</button>
+    </div>
+    <p class="vw-cap" id="vwCap">The whole truck: body, light bar, wing and wheelie bar.</p>
+    <p class="muted small">A 3D model of the club's truck, the same one the video uses. Arrow keys work too.</p>
+  </details>
+
+  <footer>
+    <span>Questions: ask a Level 3.</span>
+  </footer>
+</div>
+<script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
+<script src="../../js/paths.js?v=1"></script>
+<script>
+/* which video, and which path it belongs to: set before rc.js draws the banner */
+(function () {
+  var v = RC_PATHS.param('v'), own = RC_PATHS.forVideo(v), from = RC_PATHS.pick(own || 'cars');
+  document.body.setAttribute('data-focus-path', own || 'cars');
+  /* this path's "How-to video" tab is only marked when this is that video */
+  if (RC_PATHS.get(from).video !== v) document.body.setAttribute('data-focus', 'video-other');
+})();
+</script>
+<script src="../../js/rc.js?v=6"></script>
+<script src="../../js/videos.js?v=4"></script>
+<script>
+(function () {
+  var P = RC_PATHS, v = P.param('v'), id = RC_PATHS.current || P.pick('cars'), path = P.get(id), e = GS_VIDEOS.get(v);
+  var ABOUT = {
+    'rc-driving': 'The whole car course in one video: the parts, how it works, the remote, switching on and off, driving, the levels and the rules. Every Level 1 quiz question is answered in it.',
+    'rc-battery': 'LiPo packs: what 3S means, healthy vs puffy, low battery, charging in the bag, and what to do if one goes wrong.',
+    'rc-skill-cinema-drones': 'How they hold still on their own, what the four controls do, a first flight, why it feels backwards when it faces you, a few easy smooth shots, and when to head back.',
+    'rc-skill-fpv-drones': 'Goggles and acro mode, how you actually fly one, starting on a simulator, crashing safely with a spotter, and where to learn it fully.',
+    'rc-skill-planes': 'The control surfaces, taking off into the wind, stalls, turning, and landing.',
+    'rc-skill-helicopters': 'Coaxial vs collective pitch, why helis are so twitchy, and how to practise hovering.',
+    'rc-skill-boats': 'Only go where you can get it back, LiPos and water, and what to do when the battery dies mid-pond.',
+    'rc-skill-crawling': 'Low gearing, slow throttle, picking a line, and putting every tyre in the right spot.'
+  };
+  var esc = RC.esc, t = document.getElementById('wTitle');
+  if (!e) {
+    t.innerHTML = 'No <span class="a">video</span>';
+    document.getElementById('wAbout').innerHTML = 'That video isn&rsquo;t here. <a href="' + P.back(id) + '">Back to ' + esc(path.name) + ' on the Operator Path</a>.';
+    return;
+  }
+  var words = e.title.split(' '), last = words.pop();
+  t.innerHTML = esc(words.join(' ')) + ' <span class="a">' + esc(last) + '</span>';
+  document.title = e.title + ' · ' + path.name + ' · Brophy RC';
+  document.getElementById('wSub').innerHTML = esc(path.name) + ' &middot; how-to video' + (e.len ? ' &middot; ' + esc(e.len) : '');
+  document.getElementById('wAbout').textContent = ABOUT[v] || '';
+  var box = document.getElementById('wVideo'); box.setAttribute('data-gsv', v);
+  GS_VIDEOS.mount(document);
+
+  /* what comes next on this path, and the way back */
+  var res = path.res, i = -1;
+  for (var k = 0; k < res.length; k++) if (res[k].k === 'video') i = k;
+  var nx = path.video === v && i >= 0 && res[i + 1];
+  document.getElementById('wNext').innerHTML =
+    (nx ? '<a class="btn primary" href="' + P.href(id, nx.url) + '">Next: ' + esc(nx.label) + ' &rarr;</a>' : '') +
+    '<a class="btn" href="' + P.back(id) + '">&larr; Back to ' + esc(path.name) + ' on the Operator Path</a>';
+
+  /* the car video: the old Operator Path key too, and the optional 3D look-around */
+  if (v === 'rc-driving') {
+    document.addEventListener('gsv-progress', function (ev) {
+      var d = ev.detail || {};
+      if (d.id === 'rc-driving' && d.d && d.t / d.d > 0.9) try { localStorage.setItem('rc.watched.v1', '1'); } catch (x) {}
+    });
+    var vw = document.getElementById('viewer'); vw.hidden = false;
+    var tabs = [].slice.call(document.querySelectorAll('#vwTabs button')), img = document.getElementById('vwImg'), cur = 0;
+    function view(j) {
+      cur = (j + tabs.length) % tabs.length;
+      tabs.forEach(function (b, n) { b.setAttribute('aria-selected', n === cur ? 'true' : 'false'); });
+      var b = tabs[cur];
+      img.classList.remove('in'); void img.offsetWidth;
+      img.src = '../../img/truck/' + b.getAttribute('data-v') + '.webp';
+      img.alt = '3D view of the club truck: ' + b.textContent;
+      img.classList.add('in');
+      document.getElementById('vwCap').textContent = b.getAttribute('data-c');
+    }
+    tabs.forEach(function (b, n) { b.onclick = function () { view(n); }; });
+    document.getElementById('vwPrev').onclick = function () { view(cur - 1); };
+    document.getElementById('vwNext').onclick = function () { view(cur + 1); };
+    vw.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowRight') view(cur + 1); else if (ev.key === 'ArrowLeft') view(cur - 1); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -16,17 +16,17 @@
 <link rel="stylesheet" href="../../css/rc.css?v=13">
 <link rel="stylesheet" href="../../css/signin.css">
 <link rel="stylesheet" href="../../css/lesson.css?v=1">
+<link rel="stylesheet" href="../../css/focus.css?v=2">
 </head>
-<body>
+<body data-focus="radio" data-focus-path="cars">
 <div class="wrap">
 
   <header class="title">
     <div class="dots"></div>
     <div>
       <h1>Radio <span class="a">Setup</span></h1>
-      <div class="sub">Knowledge badge &middot; cars, planes and boats &middot; 6 questions</div>
+      <div class="sub">Knowledge badge &middot; every path &middot; 6 questions</div>
       <p>Every control on the club remote, and how to set one up safely. Watch the remote part of the car video, go through the labelled remote, then the quiz.</p>
-      <div class="acts" style="margin-top:14px"><a class="btn" href="../">&larr; Back to the Operator Path</a></div>
     </div>
     <img class="art" src="../../img/scene/car.webp" alt="" style="width:min(150px,24vw)">
   </header>
@@ -109,11 +109,12 @@
   </footer>
 </div>
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
-<script src="../../js/rc.js?v=5"></script>
+<script src="../../js/paths.js?v=1"></script>
+<script src="../../js/rc.js?v=6"></script>
 <script src="../../js/videos.js?v=4"></script>
 <script>window.LESSON = {"badge": "radio", "name": "Radio setup", "video": "rc-driving", "quiz": [{"q": "What do you switch on first?", "a": ["The car, then the remote", "The remote, then the car", "Either order is fine"], "r": 1}, {"q": "The steering trim (7) is for...", "a": ["Making the car drive straight when you let go of the wheel", "Top speed", "Braking harder"], "r": 0}, {"q": "The second trim row (8), steering amount, sets...", "a": ["How fast the car goes", "How hard it brakes", "How far the front wheels turn at full lock"], "r": 2}, {"q": "The speed dial (9) is at 25. The car gets...", "a": ["About a quarter of its power", "25 mph", "Full power for 25 seconds"], "r": 0}, {"q": "On Level 1, who sets the speed dial and the trims?", "a": ["You", "A Level 3", "Nobody: they stay at 100"], "r": 1}, {"q": "Failsafe test: wheels off the ground, you switch the remote off. The motor should...", "a": ["Keep running at the last speed", "Speed up", "Stop"], "r": 2}]};</script>
 <script>GS_VIDEOS.mount(document);</script>
-<script src="../../js/lesson.js?v=1"></script>
+<script src="../../js/lesson.js?v=2"></script>
 <script>
 /* remote figure: hovering or focusing a pin (or its list line) lights both up; a tap also brings the line into view */
 (function(){

@@ -15,8 +15,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/rc.css?v=13">
 <link rel="stylesheet" href="../../css/signin.css">
+<link rel="stylesheet" href="../../css/focus.css?v=2">
 </head>
-<body>
+<body data-focus="quiz-l1" data-focus-path="planes">
 <div class="wrap">
 
   <header class="title">
@@ -25,7 +26,6 @@
       <h1>Plane <span class="a">Quiz</span></h1>
       <div class="sub">Operator Path &middot; Planes &middot; 10 questions &middot; all 10 to pass</div>
       <p>Everything here is in the planes video and the preflight checklist. Flying is unforgiving, so you need every one right.</p>
-      <div class="acts" style="margin-top:14px"><a class="btn" href="../#planes">&larr; Back to the plane path</a> <a class="btn" href="../../skills/#planes">Planes video</a></div>
     </div>
     <img class="art" src="../../img/scene/plane.webp" alt="" width="1002" height="1071" style="width:min(150px,24vw)">
   </header>
@@ -49,7 +49,8 @@
   </footer>
 </div>
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
-<script src="../../js/rc.js?v=5"></script>
+<script src="../../js/paths.js?v=1"></script>
+<script src="../../js/rc.js?v=6"></script>
 <script>
 (function () {
   /* a practice quiz: graded here. A pass ticks "Pass the plane quiz" on the Operator Path (this device). */
@@ -91,7 +92,7 @@
     }
     msg.textContent = ''; res.hidden = false;
     if (!wrong.length) {
-      res.className = 'qres pass'; res.innerHTML = '<b>10 of 10.</b> Passed. It is ticked on your plane path. Next: the sim. <a href="../#planes">Back to the plane path &rarr;</a>';
+      res.className = 'qres pass'; res.innerHTML = '<b>10 of 10.</b> Passed. It is ticked on your plane path.<div class="backpath"><a class="btn primary" href="../#planes">&larr; Back to RC planes on the Operator Path</a></div>';
       try { var o = JSON.parse(localStorage.getItem('rc.op.v1') || '{}') || {}; o['p-quiz'] = Date.now(); localStorage.setItem('rc.op.v1', JSON.stringify(o)); } catch (err) {}
     } else {
       res.className = 'qres fail';

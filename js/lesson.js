@@ -9,6 +9,9 @@
   function load(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function save(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
   var $ = function (id) { return document.getElementById(id); };
+  /* 2026-12-08: the way back is to the path this lesson was opened from (js/paths.js, ?from) */
+  var PT = window.RC_PATHS, PID = PT && (PT.current || PT.pick('cars')), PNAME = PT ? PT.get(PID).name : 'the Operator Path';
+  function backA(cls) { return '<a class="' + cls + '" href="' + (PT ? PT.back(PID) : '../') + '">' + (PT ? 'Back to ' + esc(PNAME) + ' on the Operator Path' : 'Back to the Operator Path') + ' &rarr;</a>'; }
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
 
   /* gate */
@@ -22,7 +25,7 @@
     var open = seen() || !L.video, done = !!load(OP)[L.badge];
     $('gate').hidden = open; $('quizBody').hidden = !open;
     $('done').hidden = !done;
-    if (done) $('done').innerHTML = '<b>Badge earned.</b> ' + esc(L.name) + ' is ticked on your Operator Path. <a href="../">Back to the path &rarr;</a>';
+    if (done) $('done').innerHTML = '<b>Badge earned.</b> ' + esc(L.name) + ' is ticked on your Operator Path. ' + backA('mlink');
   }
   $('skip').onclick = function () { var o = load(SEEN); o['lesson:' + L.badge] = Date.now(); save(SEEN, o); gate(); };
   document.addEventListener('gsv-progress', function (e) {
@@ -68,7 +71,7 @@
     var got = N - wrong.length;
     if (got >= PASS) {
       var o = load(OP); o[L.badge] = Date.now(); save(OP, o);
-      res.className = 'qres pass'; res.innerHTML = '<b>' + got + ' of ' + N + '.</b> Passed: you have the ' + esc(L.name) + ' badge. <a href="../">Back to the Operator Path &rarr;</a>';
+      res.className = 'qres pass'; res.innerHTML = '<b>' + got + ' of ' + N + '.</b> Passed: you have the ' + esc(L.name) + ' badge.<div class="backpath">' + backA('btn primary') + '</div>';
       gate();
     } else {
       res.className = 'qres fail';

@@ -27,21 +27,51 @@
   function link(href, key, text, extra) {
     return '<a href="' + BASE + href + '"' + (page === key ? ' aria-current="page"' : '') + (extra || '') + '>' + text + '</a>';
   }
-  bar.innerHTML =
-    '<nav class="sitenav" aria-label="Site">' +
-      '<a class="mark" href="' + BASE + '"><img src="' + BASE + 'img/mark.svg" alt=""><span>Brophy RC</span></a>' +
-      link('', 'home', 'Home') +
-      link('level-1/', 'l1', 'Operator Path') +
-      link('car/', 'car', 'Equipment') +
-      link('skills/', 'skills', 'Other skills') +
-      /* only Level 3s see it (and the page itself says so to anyone else) */
-      link('mentors/', 'mentors', 'Check-offs', ' id="rcMentors" hidden') +
-    '</nav>' +
-    '<div class="sitme">' +
+  var ME_HTML = '<div class="sitme">' +
       '<button type="button" class="mebtn" id="rcMe" aria-haspopup="dialog" aria-expanded="false"></button>' +
       '<div class="mepanel" id="rcPanel" role="dialog" aria-label="Profile" hidden></div>' +
     '</div>';
+  /* A focus page (2026-12-08, Micah: "when you're doing videos and things specific to a badge, it should just put up a banner that
+     says Club RC Cars, for example, with its logo ... there's not like a navigation between the videos and quizzes and stuff other
+     than the operator path"): <body data-focus="<resource key>" data-focus-path="<default path>">. The site bar becomes the PATH
+     BANNER: the path's art + name, Home, back to that path on the Operator Path, and only that path's own resources (js/paths.js),
+     the current one marked. The path is ?from=<path id>, else the page's default, else the cars. */
+  var FOCUS = document.body && document.body.getAttribute('data-focus'), PT = window.RC_PATHS;
+  var FP = FOCUS && PT ? PT.pick(document.body.getAttribute('data-focus-path')) : '';
+  if (FP) {
+    var pp = PT.get(FP);
+    bar.className = 'pathbar';
+    bar.setAttribute('data-path', FP);
+    bar.innerHTML =
+      '<div class="pb-top">' +
+        '<a class="pb-home" href="' + BASE + '" title="Brophy RC home"><img src="' + BASE + 'img/mark.svg" alt=""><span>Home</span></a>' +
+        '<a class="pb-id" href="' + PT.back(FP) + '"><img class="pb-art" src="' + BASE + 'img/scene/' + pp.art + '" alt="">' +
+          '<span class="pb-name"><small>Operator Path</small><b>' + esc(pp.name) + '</b></span></a>' +
+        '<a class="pb-back" href="' + PT.back(FP) + '">&larr; <span>Back to the path</span></a>' +
+        ME_HTML +
+      '</div>' +
+      '<nav class="pb-res" aria-label="' + esc(pp.name) + ' resources">' +
+        pp.res.map(function (r) {
+          return '<a href="' + PT.href(FP, r.url) + '"' + (r.k === FOCUS ? ' aria-current="page"' : '') + '>' + esc(r.label) + '</a>';
+        }).join('') +
+      '</nav>';
+    document.documentElement.classList.add('focus');
+    RC_PATHS.current = FP;
+  } else {
+    bar.innerHTML =
+      '<nav class="sitenav" aria-label="Site">' +
+        '<a class="mark" href="' + BASE + '"><img src="' + BASE + 'img/mark.svg" alt=""><span>Brophy RC</span></a>' +
+        link('', 'home', 'Home') +
+        link('level-1/', 'l1', 'Operator Path') +
+        link('car/', 'car', 'Equipment') +
+        /* only Level 3s see it (and the page itself says so to anyone else) */
+        link('mentors/', 'mentors', 'Check-offs', ' id="rcMentors" hidden') +
+      '</nav>' + ME_HTML;
+  }
   (document.querySelector('.wrap') || document.body).insertAdjacentElement('afterbegin', bar);
+  /* keep the marked resource in view when the row scrolls sideways (phones) */
+  var curRes = bar.querySelector('.pb-res [aria-current]');
+  if (curRes) { var row = curRes.parentNode; row.scrollLeft = Math.max(0, curRes.offsetLeft - row.clientWidth / 2 + curRes.offsetWidth / 2); }
   var btn = bar.querySelector('#rcMe'), panel = bar.querySelector('#rcPanel'), open = false;
 
   var RC = window.RC = { board: null, BASE: BASE, FPVSITE: FPVSITE, esc: esc };
@@ -92,7 +122,7 @@
   }
   function draw() {
     var m = RC.me();
-    bar.querySelector('#rcMentors').hidden = !(m && m.level === 'mentor');
+    var ml = bar.querySelector('#rcMentors'); if (ml) ml.hidden = !(m && m.level === 'mentor');
     btn.innerHTML = m
       ? '<span class="av">' + esc(initials(m.name)) + '</span><span class="t"><b>' + esc(m.pending ? 'Signed in' : RC.levelName(m.level)) + '</b><small>' + esc(m.name) + '</small></span>'
       : '<span class="av none">?</span><span class="t"><b>Sign in</b></span>';

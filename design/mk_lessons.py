@@ -7,15 +7,18 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda p: open(os.path.join(R, p), encoding='utf-8').read()
 
 head = rd('level-1/plane-quiz/index.html')
-head = head[:head.index('<body>')]
+head = head[:head.index('<body')]
 head = head.replace('<link rel="stylesheet" href="../../css/signin.css">', '<link rel="stylesheet" href="../../css/signin.css">\n<link rel="stylesheet" href="../../css/lesson.css?v=1">')
 assert 'lesson.css' in head
+if 'focus.css' not in head:  # 2026-12-08: the lessons are focus pages (the path banner from js/paths.js + js/rc.js)
+    head = head.replace('css/lesson.css?v=1">', 'css/lesson.css?v=1">\n<link rel="stylesheet" href="../../css/focus.css?v=2">')
+assert 'focus.css' in head
 
 def page(slug, title, sub, intro, art, video_html, look_html, lesson, extra_js=''):
     h = head.replace('<title>Plane quiz', '<title>' + title)
     h = re.sub(r'<title>[^<]*</title>', '<title>' + title + ' · Operator Path · Brophy RC</title>', h)
     h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Brophy RC knowledge badge: ' + title + '. Watch, look, then a short quiz.">', h)
-    return h + '''<body>
+    return h + '''<body data-focus="''' + lesson['badge'] + '''" data-focus-path="cars">
 <div class="wrap">
 
   <header class="title">
@@ -24,7 +27,6 @@ def page(slug, title, sub, intro, art, video_html, look_html, lesson, extra_js='
       <h1>''' + title.split(' ')[0] + ' <span class="a">' + ' '.join(title.split(' ')[1:]) + '''</span></h1>
       <div class="sub">''' + sub + '''</div>
       <p>''' + intro + '''</p>
-      <div class="acts" style="margin-top:14px"><a class="btn" href="../">&larr; Back to the Operator Path</a></div>
     </div>
     <img class="art" src="../../img/scene/''' + art + '''" alt="" style="width:min(150px,24vw)">
   </header>
@@ -63,11 +65,12 @@ def page(slug, title, sub, intro, art, video_html, look_html, lesson, extra_js='
   </footer>
 </div>
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
-<script src="../../js/rc.js?v=5"></script>
+<script src="../../js/paths.js?v=1"></script>
+<script src="../../js/rc.js?v=6"></script>
 <script src="../../js/videos.js?v=4"></script>
 <script>window.LESSON = ''' + json.dumps(lesson, ensure_ascii=False) + ''';</script>
 <script>GS_VIDEOS.mount(document);</script>
-<script src="../../js/lesson.js?v=1"></script>
+<script src="../../js/lesson.js?v=2"></script>
 ''' + extra_js + '''</body>
 </html>
 '''
@@ -163,8 +166,13 @@ BATT = {'badge': 'battery', 'name': 'Battery care', 'video': 'rc-battery', 'quiz
 
 # ---------------------------------------------------------------- radio
 car = rd('car/index.html')
-a = car.index('<div class="rmt">'); b = car.index('<table class="who-sets">', a)
-rmt = car[a:b].replace('src="../img/', 'src="../../img/').replace('href="../', 'href="../../')
+if '<div class="rmt">' in car:
+    a = car.index('<div class="rmt">'); b = car.index('<table class="who-sets">', a)
+    rmt = car[a:b].replace('src="../img/', 'src="../../img/').replace('href="../', 'href="../../')
+else:  # 2026-12-08: the remote left car/ (Equipment = resources); the radio lesson is its own source since
+    car = rd('level-1/radio/index.html')
+    a = car.index('<div class="rmt">'); b = car.index('\n    <h3 class="lk-h">Setting up a remote', a)
+    rmt = car[a:b]
 sa = car.index('/* remote figure:'); sa = car.rindex('<script>', 0, sa); sb = car.index('</script>', sa) + len('</script>')
 RADIO_JS = car[sa:sb] + '\n'
 RADIO_LOOK = '''    <p>Point at (or tap) a number to find it in the list. The lid flips forward to show 7 to 10.</p>
@@ -190,10 +198,10 @@ RADIO = {'badge': 'radio', 'name': 'Radio setup', 'video': 'rc-driving', 'quiz':
 ]}
 
 pages = {
-    'level-1/battery/index.html': page('Battery Care', 'Battery Care', 'Knowledge badge &middot; cars, planes and boats &middot; 8 questions',
+    'level-1/battery/index.html': page('Battery Care', 'Battery Care', 'Knowledge badge &middot; every path &middot; 8 questions',
         'LiPo packs are the one part of RC that can start a fire. Watch the video, go through the two pictures, then the quiz. The badge counts on every path.',
         'car.webp', '    <div class="gsv" data-gsv="rc-battery"></div>', BATT_LOOK, BATT, BATT_JS),
-    'level-1/radio/index.html': page('Radio Setup', 'Radio Setup', 'Knowledge badge &middot; cars, planes and boats &middot; 6 questions',
+    'level-1/radio/index.html': page('Radio Setup', 'Radio Setup', 'Knowledge badge &middot; every path &middot; 6 questions',
         'Every control on the club remote, and how to set one up safely. Watch the remote part of the car video, go through the labelled remote, then the quiz.',
         'car.webp', '    <p>The remote part starts at <b>4:58</b> (&ldquo;The remote&rdquo;) and runs through &ldquo;Level 1&rdquo;.</p>\n    <div class="gsv" data-gsv="rc-driving"></div>', RADIO_LOOK, RADIO, RADIO_JS),
 }

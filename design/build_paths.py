@@ -5,6 +5,11 @@ Every other path is a few lessons, then videos you film yourself: paste a Google
 "The club isn't providing something, so it doesn't need to be super monitored": the links are kept on this device
 (localStorage rc.clips.v1, see js/oppath.js), and nobody signs anything off.
 Run:  python design/build_paths.py   (rewrites the <section class="oppath"> blocks after the cars, keeps everything else)
+
+2026-12-08 (Micah: no site nav on videos/quizzes, the path banner carries the path's own resources; "you can make a level 3 quiz too"):
+every requirement link goes to a focus page and carries ?from=<path id> (add_from), the how-to videos open level-1/watch/, and each
+path has Level 1/2/3 quizzes on level-1/q/ (questions in js/quizbank.js, resources in js/paths.js): "%q1".."%q3" in a level list
+become the quiz item, ticked by rc.op.v1[<key>-quiz-l<N>] (planes/boats Level 1 keep p-quiz / b-quiz and their own pages).
 """
 import re
 from pathlib import Path
@@ -14,9 +19,9 @@ PAGE = ROOT / "level-1" / "index.html"
 GEAR = '<div class="gear"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gear" fill="url(#rg)"/></svg><b>{n}</b></div>'
 
 
-def video(k, vid, href, what):
+def video(k, vid, what):
     return (f'<li><label><input type="checkbox" data-k="{k}" data-seen="{vid}" disabled> <span>Watch the {what} video</span></label>'
-            f' <a class="req" href="{href}">Video &rarr;</a></li>')
+            f' <a class="req" href="watch/?v={vid}">Video &rarr;</a></li>')
 
 
 def quiz(k, href, what):
@@ -47,64 +52,64 @@ TRUST = clip("trust", "Pass the FAA <b>TRUST</b> test (free, online) and link a 
 SIM = tip("Practise on the club sim PCs first: it costs nothing to crash there.", "#sims", "Sims")
 
 PATHS = [
-    dict(id="planes", path="plane", img="plane.webp", title="RC planes",
+    dict(id="planes", key="p", path="plane", img="plane.webp", title="RC planes",
          blurb="Bring your own plane (a foam trainer is the way to start). Learn on the ground and in the sim, then film yourself.",
          levels=[
-             ("Ground school", [video("p-video", "rc-skill-planes", "../skills/#planes", "planes how-to"),
+             ("Ground school", [video("p-video", "rc-skill-planes", "planes how-to"),
                                 quiz("p-quiz", "plane-quiz/", "plane quiz, 10 of 10"), BATTERY, SIM,
                                 tip("Before every flight: the preflight list.", "#preflight", "Checklist")]),
-             ("First flights", [clip("p-clip-circuit", "Take off, fly one circuit and land on the field"),
+             ("First flights", ["%q2", clip("p-clip-circuit", "Take off, fly one circuit and land on the field"),
                                 clip("p-clip-eight", "A figure 8, both turns the same height"), RADIO]),
-             ("Pilot", [clip("p-clip-aero", "A loop and a roll, level at the end of each"),
+             ("Pilot", ["%q3", clip("p-clip-aero", "A loop and a roll, level at the end of each"),
                         clip("p-clip-deadstick", "A power-off (dead-stick) landing", "motor off on the downwind leg"),
                         "@p-repair"]),
          ]),
-    dict(id="helicopters", path="heli", img="heli.webp", title="RC helicopters",
+    dict(id="helicopters", key="h", path="heli", img="heli.webp", title="RC helicopters",
          blurb="Coaxial or collective pitch, bring your own. Helis are all about hovering: get it rock still before you go anywhere.",
          levels=[
-             ("Ground school", [video("h-video", "rc-skill-helicopters", "../skills/#helicopters", "helicopters how-to"), BATTERY,
+             ("Ground school", [video("h-video", "rc-skill-helicopters", "helicopters how-to"), "%q1", BATTERY,
                                 tip("PicaSim on the club sim PCs has helicopters: hover there first.", "#sims", "Sims")]),
-             ("Hover", [clip("h-clip-hover", "30 seconds of hover, tail toward you, inside a 1 m circle"),
+             ("Hover", ["%q2", clip("h-clip-hover", "30 seconds of hover, tail toward you, inside a 1 m circle"),
                         clip("h-clip-turn", "Hover, turn slowly to face sideways, hold it, turn back"), RADIO]),
-             ("Pilot", [clip("h-clip-nosein", "30 seconds of nose-in hover (facing you)"),
+             ("Pilot", ["%q3", clip("h-clip-nosein", "30 seconds of nose-in hover (facing you)"),
                         clip("h-clip-circuit", "Fly a circuit and land on a spot you marked")]),
          ]),
-    dict(id="boats", path="boat", img="boat.webp", title="RC boats",
+    dict(id="boats", key="b", path="boat", img="boat.webp", title="RC boats",
          blurb="Bring your own boat. The water does not give boats back, so it's all about launching, running and getting it home.",
          levels=[
-             ("Water basics", [video("b-video", "rc-skill-boats", "../skills/#boats", "boats how-to"),
+             ("Water basics", [video("b-video", "rc-skill-boats", "boats how-to"),
                                quiz("b-quiz", "boat-quiz/", "boat quiz, 8 of 8"), BATTERY,
                                tip("Never wade or swim after a boat. The rules and the preflight:", "#boatrules", "Rules")]),
-             ("Skipper", [clip("b-clip-launch", "Launch from the shore, run a lap and bring it back in"),
+             ("Skipper", ["%q2", clip("b-clip-launch", "Launch from the shore, run a lap and bring it back in"),
                           clip("b-clip-eight", "A figure 8 round two markers, both ways"), RADIO]),
-             ("Captain", [clip("b-clip-speed", "A full-speed straight and a clean turn without a spin-out"), "@b-care"]),
+             ("Captain", ["%q3", clip("b-clip-speed", "A full-speed straight and a clean turn without a spin-out"), "@b-care"]),
          ]),
-    dict(id="crawlers", path="crawl", img="jeep.webp", title="Rock crawlers",
+    dict(id="crawlers", key="r", path="crawl", img="jeep.webp", title="Rock crawlers",
          blurb="Bring your own crawler. Slow is the whole sport: pick a line and put every tyre where you want it.",
          levels=[
-             ("Basics", [video("r-video", "rc-skill-crawling", "../skills/#crawling", "rock crawling how-to"), BATTERY]),
-             ("Trail", [clip("r-clip-step", "Climb a step taller than your tyres without bouncing it"),
+             ("Basics", [video("r-video", "rc-skill-crawling", "rock crawling how-to"), "%q1", BATTERY]),
+             ("Trail", ["%q2", clip("r-clip-step", "Climb a step taller than your tyres without bouncing it"),
                         clip("r-clip-off", "Go down a steep drop slowly, all four wheels on the ground"), RADIO]),
-             ("Crawler", [clip("r-clip-side", "A side-hill traverse without tipping over"),
+             ("Crawler", ["%q3", clip("r-clip-side", "A side-hill traverse without tipping over"),
                           clip("r-clip-course", "A course of 5 gates you set up, no gate touched, no reverse")]),
          ]),
-    dict(id="camera-drones", path="cam", img="drone.webp", title="Camera drones",
+    dict(id="camera-drones", key="c", path="cam", img="drone.webp", title="Camera drones",
          blurb="DJI and friends, bring your own. Know where you're allowed to fly, then get smooth.",
          levels=[
-             ("Ground school", [video("c-video", "rc-skill-cinema-drones", "../skills/#cinema-drones", "camera drones how-to"), BATTERY,
+             ("Ground school", [video("c-video", "rc-skill-cinema-drones", "camera drones how-to"), "%q1", BATTERY,
                                 TRUST]),
-             ("Smooth", [clip("c-clip-reveal", "A slow reveal: rise or fly forward past something to show the view"),
+             ("Smooth", ["%q2", clip("c-clip-reveal", "A slow reveal: rise or fly forward past something to show the view"),
                          clip("c-clip-orbit", "An orbit round a person or a tree, the subject staying in the middle")]),
-             ("Filmmaker", [clip("c-clip-edit", "A 30-second edit of a place, made from your own shots")]),
+             ("Filmmaker", ["%q3", clip("c-clip-edit", "A 30-second edit of a place, made from your own shots")]),
          ]),
-    dict(id="fpv-drones", path="fpv", img="fpv.webp", title="FPV drones",
+    dict(id="fpv-drones", key="f", path="fpv", img="fpv.webp", title="FPV drones",
          blurb="Goggles, acro mode and a lot of sim time. The FPV Club has the full Pilot Path; this is the short version.",
          levels=[
-             ("Ground school", [video("f-video", "rc-skill-fpv-drones", "../skills/#fpv-drones", "FPV drones how-to"), BATTERY, TRUST,
+             ("Ground school", [video("f-video", "rc-skill-fpv-drones", "FPV drones how-to"), "%q1", BATTERY, TRUST,
                                 tip("Learn in a sim before the real thing.", "#sims", "Sims")]),
-             ("First packs", [clip("f-clip-laps", "Three clean laps round two markers, with a spotter next to you"),
+             ("First packs", ["%q2", clip("f-clip-laps", "Three clean laps round two markers, with a spotter next to you"),
                               clip("f-clip-gap", "Fly through a gap (two trees, a gate) and back")]),
-             ("Pilot", [clip("f-clip-trick", "A power loop or a split-S over something"), "@solder",
+             ("Pilot", ["%q3", clip("f-clip-trick", "A power loop or a split-S over something"), "@solder",
                         tip("The rest of the way:", "https://elmagoct.github.io/brophy-fpv-club/", "FPV Club Pilot Path")]),
          ]),
 ]
@@ -119,15 +124,41 @@ SIMS_P = ("The club sim PCs run <b>PicaSim</b> (planes, gliders and helicopters)
           "Practise there as much as you like before the real thing.")
 
 
+# links to focus pages (level-1/<page>/ and ../waiver/) carry ?from=<path id>, so the page shows that path's banner
+FOCUS_HREF = re.compile(r'href="((?:battery|radio|plane-quiz|boat-quiz|quiz|q|watch|car)/|\.\./waiver/)([^"#]*)(#[^"]*)?"')
+
+
+def add_from(html, pid):
+    def f(m):
+        q = m.group(2)
+        if "from=" in q:
+            return m.group(0)
+        q = (q + "&amp;" if q else "?") + "from=" + pid
+        return f'href="{m.group(1)}{q}{m.group(3) or ""}"'
+    return FOCUS_HREF.sub(f, html)
+
+
+def level_quiz(p, n):
+    return quiz(f'{p["key"]}-quiz-l{n}', f'q/?path={p["id"]}&amp;l={n}', f"Level {n} quiz, every answer right")
+
+
+def item(p, x, photo_items):
+    if x.startswith("@"):
+        return photo_items[x[1:]]
+    if x.startswith("%q"):
+        return level_quiz(p, int(x[2:]))
+    return x
+
+
 def section(p, photo_items):
     cards = []
     for i, (name, items) in enumerate(p["levels"], 1):
-        lis = "".join(photo_items[x[1:]] if x.startswith("@") else x for x in items)
+        lis = "".join(item(p, x, photo_items) for x in items)
         cards.append(f'<div class="opcard" data-l="{i}">{GEAR.format(n=i)}<div class="k">Level {i}</div><div class="n">{name}</div>'
                      f'<ul class="opreq">{lis}</ul></div>')
     return (f'<section class="oppath" id="{p["id"]}" data-path="{p["path"]}"><div class="opbanner"><img src="../img/scene/{p["img"]}" alt="" '
             f'loading="lazy"><div><h2>{p["title"]}</h2><p>{p["blurb"]} Ticks and video links are saved on this device.</p></div></div>'
-            f'<div class="oprow">{"".join(cards)}</div></section>')
+            f'<div class="oprow">{add_from("".join(cards), p["id"])}</div></section>')
 
 
 def main():
@@ -136,6 +167,12 @@ def main():
     s = raw.replace("\r\n", "\n")
     photo_items = {k: re.search(r'<li class="bdgreq"><label><input type="checkbox" data-k="%s".*?</li>' % k, s, re.S).group(0)
                    for k in ("p-repair", "b-care", "solder")}
+    # their "... video" links went to skills/ (no longer linked from the site): the path's watch page now
+    photo_items = {k: re.sub(r'href="\.\./skills/#([\w-]+)"', lambda m: 'href="watch/?v=rc-skill-%s"' % m.group(1), v)
+                   for k, v in photo_items.items()}
+    # Build sessions are a club-car thing (Car Basics): open them under the Club RC cars banner
+    photo_items = {k: re.sub(r'href="car/(?:\?from=[\w-]+)?#build"', 'href="car/?from=cars#build"', v)
+                   for k, v in photo_items.items()}
     first = s.index('<section class="oppath" id="planes"')
     tail = s.index("\n", s.rindex('<section class="oppath"'))
     jump = ('<nav class="opjump" aria-label="Paths"><a href="#cars">Club RC cars</a>'

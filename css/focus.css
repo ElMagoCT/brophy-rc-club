@@ -1,0 +1,106 @@
+/* Focus pages (2026-12-08): a lesson, quiz, video or the waiver, reached from one path on the Operator Path.
+   js/rc.js swaps the site bar for the PATH BANNER (.pathbar) when <body data-focus> is set; the content fills the width under it. */
+body[data-focus] .wrap{max-width:1200px}
+
+.pathbar{position:relative;z-index:5;margin:0 0 14px;border-radius:12px;background:var(--grad);color:#fff;box-shadow:var(--shadow)}
+.pathbar::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.6px) 0 0/9px 9px;-webkit-mask:linear-gradient(100deg,transparent 35%,#000 100%);mask:linear-gradient(100deg,transparent 35%,#000 100%)}
+.pb-top{position:relative;display:flex;align-items:center;gap:10px 16px;padding:12px 16px 10px}
+.pathbar a{color:#fff;text-decoration:none}
+.pb-home{display:inline-flex;align-items:center;gap:8px;flex:none;font-family:var(--font-display);font-weight:600;font-size:15px;letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 12px 5px 5px;border-radius:999px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35)}
+.pb-home img{width:28px;height:28px;display:block;background:#fff;border-radius:50%;padding:2px}
+.pb-home:hover,.pb-back:hover{background:rgba(255,255,255,.26)}
+.pb-id{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
+.pb-art{height:64px;width:auto;max-width:120px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}
+.pb-name{display:flex;flex-direction:column;min-width:0;line-height:1}
+.pb-name small{font-family:var(--font-display);font-weight:500;font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;opacity:.85;margin-bottom:5px}
+.pb-name b{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,3.2vw,38px);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-back{flex:none;font-family:var(--font-display);font-weight:500;font-size:15px;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35)}
+.pathbar .mebtn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+.pathbar .mebtn:hover{border-color:#fff}
+.pathbar .mebtn .av{background:#fff;color:var(--red-deep)}
+html[data-theme="dark"] .pathbar .mebtn .av{color:#8e121a}
+.pathbar .mebtn .av.none{background:rgba(255,255,255,.85);color:#8e121a}
+.pathbar .mebtn small{color:rgba(255,255,255,.8)}
+.pathbar .mepanel{color:var(--ink)}
+.pathbar .mepanel a{color:var(--red)}
+
+/* the path's own resources: tabs along the bottom edge, the current one cut out of the paper */
+.pb-res{position:relative;display:flex;gap:4px;padding:0 12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pb-res::-webkit-scrollbar{display:none}
+.pb-res a{flex:none;font-family:var(--font-display);font-weight:500;font-size:15.5px;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;
+  padding:8px 14px 9px;border-radius:8px 8px 0 0;color:rgba(255,255,255,.9)}
+.pb-res a:hover{background:rgba(255,255,255,.14);color:#fff}
+.pb-res a[aria-current]{background:var(--paper);color:var(--red-deep);font-weight:700}
+.pathbar a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pb-res a:focus-visible{outline-offset:-3px}
+
+/* the page's own title, compact under the banner; its art is in the banner now */
+body[data-focus] header.title{grid-template-columns:minmax(0,1fr);padding:8px 0 10px}
+body[data-focus] .title h1{font-size:clamp(38px,5.4vw,62px);line-height:.92}
+body[data-focus] .title .art,body[data-focus] .title .dots{display:none}
+body[data-focus] .title p{max-width:80ch}
+body[data-focus] .card{max-width:none}
+
+/* after a pass: back to the path */
+.backpath{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+@media (max-width:700px){
+  .pb-top{gap:8px 10px;padding:10px 10px 8px;flex-wrap:wrap}
+  .pb-home span,.pb-back span{display:none}
+  .pb-home{padding:4px}
+  .pb-top{flex-wrap:nowrap}
+  .pb-art{height:40px;max-width:60px}
+  .pb-id{gap:8px}
+  .pb-name small{font-size:10.5px;letter-spacing:.14em;margin-bottom:3px;white-space:nowrap}
+  .pb-name b{font-size:20px;white-space:normal;line-height:1.02}
+  .pb-back{padding:6px 10px}
+  .pathbar .mebtn{padding:3px}
+  .pathbar .mebtn .t{display:none}
+  .pb-res{padding:0 6px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent)}
+  .pb-res a{font-size:14px;padding:7px 11px 8px}
+}
+
+/* ---------------------------------------------------------------- the watch page (level-1/watch/) */
+.watchbox{margin:0 auto;width:min(100%,max(640px,calc((100svh - 250px) * 16 / 9)))}
+.watchbox .gsv{width:100%}
+.watch-about{margin:12px 0 0;font-size:16.5px;max-width:80ch}
+.nextup{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+
+/* ---------------------------------------------------------------- the quiz page (level-1/q/) */
+.qz-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:8px}
+.qz-head .qcount{margin:0}
+.qz-q{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 28px;align-items:start}
+.qz-q.has-img{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.qz-fig{position:relative;margin:0;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:var(--glass-2)}
+.qz-fig img{display:block;width:100%;height:auto}
+.qz-pin{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--red);color:#fff;border:3px solid #fff;
+  display:flex;align-items:center;justify-content:center;font:700 17px var(--font-display);box-shadow:0 0 0 2px var(--red),0 4px 10px rgba(0,0,0,.35);animation:qzpulse 1.6s ease-in-out infinite}
+@keyframes qzpulse{50%{box-shadow:0 0 0 7px rgba(211,40,43,.25),0 4px 10px rgba(0,0,0,.35)}}
+.qz-qt{font-family:var(--font-display);font-weight:500;font-size:clamp(21px,2.4vw,27px);line-height:1.2;margin:0 0 14px}
+.qz-opts{display:grid;gap:8px}
+.qz-opts button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:16.5px;color:var(--ink);background:var(--glass-2);
+  border:1.5px solid var(--line-hard);border-radius:8px;padding:12px 14px;cursor:pointer}
+.qz-opts button:hover:not(:disabled){border-color:var(--ink)}
+.qz-opts button i{font-style:normal;font-family:var(--font-display);font-weight:600;width:26px;height:26px;flex:none;border-radius:50%;border:1.5px solid var(--line-hard);display:flex;align-items:center;justify-content:center;font-size:14px}
+.qz-opts button:disabled{cursor:default}
+.qz-opts button.right{border-color:#2f8a4c;background:rgba(47,138,76,.12)}
+.qz-opts button.right i{background:#2f8a4c;border-color:#2f8a4c;color:#fff}
+.qz-opts button.wrong{border-color:var(--red);background:rgba(211,40,43,.10)}
+.qz-opts button.wrong i{background:var(--red);border-color:var(--red);color:#fff}
+.qz-why{margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--line-hard);background:var(--glass-2);border-radius:0 6px 6px 0;font-size:15.5px}
+.qz-why.ok{border-left-color:#2f8a4c}.qz-why.no{border-left-color:var(--red)}
+.qz-why b{font-family:var(--font-display);letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+.qz-dots{display:flex;flex-wrap:wrap;gap:5px}
+.qz-dots i{width:11px;height:11px;border-radius:50%;background:var(--line);border:1.5px solid var(--line-hard)}
+.qz-dots i.cur{border-color:var(--ink)}
+.qz-dots i.ok{background:#2f8a4c;border-color:#2f8a4c}.qz-dots i.no{background:var(--red);border-color:var(--red)}
+.qz-res{text-align:left}
+.qz-res h3{font-family:var(--font-display);font-weight:700;font-size:clamp(26px,3vw,36px);text-transform:uppercase;margin:0 0 6px}
+.qz-missing{margin:10px 0 0;padding-left:20px}
+.qz-missing li{margin:6px 0}
+.qz-missing li:has(.qz-thumb){display:flex;gap:12px;align-items:flex-start;list-style:none;margin-left:-20px}
+.qz-thumb{flex:0 0 128px;width:128px;margin:0}
+.qz-thumb .qz-pin{transform:scale(.7)}
+@media (max-width:760px){.qz-q.has-img{grid-template-columns:minmax(0,1fr)}}

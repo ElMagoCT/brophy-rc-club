@@ -13,10 +13,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/rc.css?v=11">
+<link rel="stylesheet" href="../../css/rc.css?v=13">
 <link rel="stylesheet" href="../../css/signin.css">
+<link rel="stylesheet" href="../../css/focus.css?v=2">
 </head>
-<body>
+<body data-focus="quiz-l1" data-focus-path="cars">
 <div id="paper-bg" aria-hidden="true"><div class="vignette"></div></div>
 <div class="wrap">
 
@@ -27,7 +28,6 @@
       <div class="sub">Operator Path &middot; Cars &middot; 10 questions &middot; 8 to pass</div>
       <p>Every question is answered in the video. Get 8 of 10 right and you're <b>Level 1</b>. Sign in first so
         your result saves.</p>
-      <div class="acts" style="margin-top:14px"><a class="btn" href="../">&larr; Back to the video</a></div>
     </div>
     <img class="art" src="../../img/art/plane.webp" alt="" width="310" height="495" style="width:min(170px,26vw)">
   </header>
@@ -35,7 +35,7 @@
   <div class="card" id="quizCard">
     <h2>Questions</h2>
     <div id="done" class="qres pass" hidden></div>
-    <p class="note gate" id="gate" hidden>The quiz opens when you've watched <a href="../">the video</a> to the end.
+    <p class="note gate" id="gate" hidden>The quiz opens when you've watched <a href="../watch/?v=rc-driving&amp;from=cars">the video</a> to the end.
       <button type="button" class="mlink" id="skip">Already watched it?</button></p>
     <div class="qprog" id="qprog" aria-hidden="true"><i></i></div>
     <div class="qcount" id="qcount"></div>
@@ -55,14 +55,16 @@
 </div>
 <!-- sign-in: the FPV Club site's own (same accounts, same browser sign-in) -->
 <script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
-<script src="../../js/rc.js?v=5"></script>
-<script src="../../js/videos.js"></script>
+<script src="../../js/paths.js?v=1"></script>
+<script src="../../js/rc.js?v=6"></script>
+<script src="../../js/videos.js?v=4"></script>
 <script src="../../js/quiz.js?v=2"></script>
 <script>
 (function () {
   var KEY = 'rc.watched.v1', form = document.getElementById('quiz'), esc = RC.esc;
   var hasVideo = GS_VIDEOS.ready('rc-driving');
-  function watched() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  /* watched to 90 %: on the old Operator Path video (rc.watched.v1) or on level-1/watch/ (js/videos.js writes rc.seen.v1) */
+  function watched() { try { return localStorage.getItem(KEY) === '1' || !!(JSON.parse(localStorage.getItem('rc.seen.v1') || '{}') || {})['rc-driving']; } catch (e) { return false; } }
   function lockUI() {
     var lock = hasVideo && !watched() && !(RC.me() && RC.me().level);
     document.getElementById('gate').hidden = !lock;
@@ -147,12 +149,12 @@
       res.className = 'qres ' + (j.pass ? 'pass' : 'fail');
       res.innerHTML = j.pass
         ? '<b>Passed: ' + j.right + ' of ' + j.of + '.</b> You\'re Level 1. Find a Level 3 to set your speed dial to 25%, and drive. ' +
-          '<a href="../#drive">What\'s next &rarr;</a>'
+          '<div class="backpath"><a class="btn primary" href="../#cars">&larr; Back to Club RC cars on the Operator Path</a></div>'
         : '<b>' + j.right + ' of ' + j.of + '.</b> You need ' + (RC.board && RC.board.pass || 8) + '. Look again at ' +
           (j.wrong || []).map(function (id) {
             var k = RC_QUIZ.map(function (q) { return q.id; }).indexOf(id);
             return '<button type="button" class="mlink qjump" data-i="' + k + '">question ' + (k + 1) + '</button>';
-          }).join(', ') + '. <a href="../">The video</a> covers every one.';
+          }).join(', ') + '. <a href="../watch/?v=rc-driving&amp;from=cars">The video</a> covers every one.';
       if (!j.pass && j.wrong && j.wrong.length) show(RC_QUIZ.map(function (q) { return q.id; }).indexOf(j.wrong[0]));
       res.scrollIntoView({ block: 'center', behavior: 'smooth' });
       if (j.pass) RC.load();
