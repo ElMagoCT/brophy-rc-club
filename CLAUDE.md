@@ -162,12 +162,14 @@ knowledge badge ... you can't check boxes yourself ... just go through the lesso
   pack states + charging steps; radio: the labelled remote copied from car/#remote), 3 Quiz (all right to pass). Built by
   `design/mk_lessons.py` (edit there, then run it); quiz logic `js/lesson.js`, styles `css/lesson.css`. A pass writes rc.op.v1[badge].
   Quiz opens after 90 % of the lesson video (rc.seen.v1) or "Already watched it?"; with no video uploaded yet it is open.
-- Battery video = `rc-battery` in js/videos.js = YouTube ZPlXRnz7vgI (2:03, source fpv-gs-videos/rc-skills/battery: film.html on
+- Battery video = `rc-battery` in js/videos.js = YouTube UH3D37rzAJU (2:03, 1440p, source fpv-gs-videos/rc-skills/battery: film.html on
   the skills kit, Micah's voice take vo/takeA, render `node ../../tools/render.js film.html light out/battery.mp4 vo/take.mp3 0.4`). Radio uses rc-driving ("The remote" chapter at 4:58).
 - Operator Path: no box can be ticked by hand. data-lesson (lesson/quiz pages), data-seen (video watched to 90 %, written by videos.js
   into rc.seen.v1), data-api (Level 3 on the API), data-badge (photo passed), data-person (signed off in person; not counted for a
   card's "done"). The waiver is one line with a Photo button that opens a print-and-sign-first dialog (#wvDlg) before RC.photo.
-- rc-driving is now YouTube BmLDzPTh5XI (2026-12-08: "throttle trim" line replaced with "steering amount trim").
+- rc-driving is now YouTube 5dlKYt7sktk (2026-12-08: "throttle trim" line replaced with "steering amount trim"; re-uploaded at 1440p).
+- All 8 RC videos are 2560x1440 since 2026-12-08 (Micah: "higher resolution videos, 1440p ideally"): fpv-gs-videos/tools/render.js
+  renders at deviceScaleFactor 2 by default (RENDER_SCALE=1 = 720p); rc-driving's Blender assets were re-rendered at 2x (see v3/PENDING.md).
 
 ## Print your own parts (car/#print, 2026-12-08)
 Micah asked to be able to click any part on a 3D model to download its STL. `js/parts3d.js` is three.js 0.170 from jsdelivr
