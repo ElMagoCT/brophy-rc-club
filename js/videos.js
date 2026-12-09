@@ -61,14 +61,14 @@
 (function(){
   var V = {
     /* Other RC skills (2026-12-06): general RC how-tos on skills/, not part of the levels */
-    'rc-skill-cinema-drones': { yt:'4kzqtMCQkFk', poster:'media/rc-skill-cinema-drones.jpg', len:'2:58', title:'How to fly a camera drone' },
-    'rc-skill-fpv-drones': { yt:'fhzPmLfLVw0', poster:'media/rc-skill-fpv-drones.jpg', len:'2:00', title:'How to fly FPV' },
-    'rc-skill-planes': { yt:'C8me9zw37GA', poster:'media/rc-skill-planes.jpg', len:'2:46', title:'How to fly an RC plane' },
-    'rc-skill-helicopters': { yt:'NGhpNnQMCEk', poster:'media/rc-skill-helicopters.jpg', len:'2:18', title:'How to fly an RC helicopter' },
-    'rc-skill-boats': { yt:'F560amC1isg', poster:'media/rc-skill-boats.jpg', len:'2:02', title:'How to drive an RC boat' },
-    'rc-skill-crawling': { yt:'t8yQeyLGHUc', poster:'media/rc-skill-crawling.jpg', len:'2:12', title:'How to rock crawl' },
+    'rc-skill-cinema-drones': { yt:'-ByYZawKDmE', poster:'media/rc-skill-cinema-drones.jpg', len:'2:58', title:'How to fly a camera drone' },
+    'rc-skill-fpv-drones': { yt:'FsusCMdyoZk', poster:'media/rc-skill-fpv-drones.jpg', len:'2:00', title:'How to fly FPV' },
+    'rc-skill-planes': { yt:'nDqV2lnb50I', poster:'media/rc-skill-planes.jpg', len:'2:46', title:'How to fly an RC plane' },
+    'rc-skill-helicopters': { yt:'7eiCz8m2MmM', poster:'media/rc-skill-helicopters.jpg', len:'2:18', title:'How to fly an RC helicopter' },
+    'rc-skill-boats': { yt:'f3g8WIXktJo', poster:'media/rc-skill-boats.jpg', len:'2:02', title:'How to drive an RC boat' },
+    'rc-skill-crawling': { yt:'SJ_oW5L3I0w', poster:'media/rc-skill-crawling.jpg', len:'2:12', title:'How to rock crawl' },
     /* Brophy RC (2026-12-04): the Level 1 how-to, made like the FPV ground-school remakes */
-    'rc-battery': { yt:'ZPlXRnz7vgI', poster:'media/rc-battery.jpg', len:'2:03', title:'Battery care' },
+    'rc-battery': { yt:'UH3D37rzAJU', poster:'media/rc-battery.jpg', len:'2:03', title:'Battery care' },
     'rc-driving': { yt:'BmLDzPTh5XI', poster:'media/rc-driving.jpg', len:'8:19', title:'How to drive the club RC cars' }
   };
   window.GS_VIDEOS = V;
