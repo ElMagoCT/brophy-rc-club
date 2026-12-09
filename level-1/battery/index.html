@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>(function(){var t;try{t=localStorage.getItem('rc.theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'||t==='dark'?t:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battery Care · Operator Path · Brophy RC</title>
+<meta name="description" content="Brophy RC knowledge badge: Battery Care. Watch, look, then a short quiz.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#efe8dc">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/rc.css?v=12">
+<link rel="stylesheet" href="../../css/signin.css">
+<link rel="stylesheet" href="../../css/lesson.css?v=1">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="title">
+    <div class="dots"></div>
+    <div>
+      <h1>Battery <span class="a">Care</span></h1>
+      <div class="sub">Knowledge badge &middot; cars, planes and boats &middot; 8 questions</div>
+      <p>LiPo packs are the one part of RC that can start a fire. Watch the video, go through the two pictures, then the quiz. The badge counts on every path.</p>
+      <div class="acts" style="margin-top:14px"><a class="btn" href="../">&larr; Back to the Operator Path</a></div>
+    </div>
+    <img class="art" src="../../img/scene/car.webp" alt="" style="width:min(150px,24vw)">
+  </header>
+
+  <div class="card">
+    <h2><span class="n">1</span> Watch</h2>
+    <div class="gsv" data-gsv="rc-battery"></div>
+  </div>
+
+  <div class="card lesson-look">
+    <h2><span class="n">2</span> Look</h2>
+    <h3 class="lk-h">Look first</h3>
+    <div class="lk-tabs" role="tablist" id="pkTabs">
+      <button type="button" role="tab" data-s="ok" aria-selected="true">Healthy</button>
+      <button type="button" role="tab" data-s="puffy" aria-selected="false">Puffy</button>
+      <button type="button" role="tab" data-s="hurt" aria-selected="false">Damaged</button>
+    </div>
+    <svg class="lk-svg" viewBox="0 0 640 250" role="img" aria-labelledby="pkCap">
+      <line x1="40" y1="214" x2="600" y2="214" class="lk-ground"/>
+      <g id="pk">
+        <path id="pkBody" class="lk-pack" d=""/>
+        <rect x="200" y="112" width="190" height="46" rx="4" class="lk-label"/>
+        <text x="295" y="132" class="lk-lt">3S LiPo</text>
+        <text x="295" y="150" class="lk-ls">11.1 V &#183; 2200 mAh</text>
+        <path d="M470 128 C520 128 520 90 560 90" class="lk-wire red" id="wRed"/>
+        <path d="M470 140 C525 140 530 104 560 104" class="lk-wire blk"/>
+        <rect x="556" y="80" width="34" height="34" rx="4" class="lk-plug" id="pkPlug"/>
+        <text x="573" y="72" class="lk-tag">main plug</text>
+        <path d="M470 176 C510 176 515 196 545 196" class="lk-bal"/>
+        <rect x="542" y="188" width="26" height="16" rx="2" class="lk-white"/>
+        <text x="555" y="236" class="lk-tag">balance plug</text>
+        <g id="pkNick" opacity="0"><circle cx="512" cy="118" r="13" class="lk-ring"/><path d="M504 110l16 16M520 110l-16 16" class="lk-x"/></g>
+        <g id="pkDent" opacity="0"><path d="M150 88 q14 16 34 4" class="lk-dent"/></g>
+      </g>
+    </svg>
+    <p class="lk-cap" id="pkCap"></p>
+
+    <h3 class="lk-h">Charging, in order</h3>
+    <div class="lk-steps" id="chSteps"></div>
+    <svg class="lk-svg" viewBox="0 0 640 260" role="img" aria-labelledby="chCap">
+      <rect x="20" y="196" width="600" height="14" class="lk-table" id="cTable"/>
+      <text x="40" y="236" class="lk-tag" id="cTableT" text-anchor="start">hard surface (never carpet or a couch)</text>
+      <g id="cBag"><path d="M50 196 V96 q0 -14 14 -14 H222 q14 0 14 14 V196 Z" class="lk-bag"/><text x="143" y="72" class="lk-tag">LiPo bag</text></g>
+      <g id="cPack"><rect x="78" y="140" width="130" height="50" rx="8" class="lk-pack"/><text x="143" y="170" class="lk-ls">3S LiPo</text></g>
+      <path id="cBal" d="M208 152 C270 152 280 150 330 150" class="lk-bal"/>
+      <g id="cChg"><rect x="330" y="120" width="120" height="76" rx="8" class="lk-chg"/><text x="390" y="112" class="lk-tag">the box charger</text>
+        <circle id="cLed" cx="420" cy="140" r="9" class="lk-led"/></g>
+      <path id="cCord" d="M450 176 C510 176 520 120 566 120" class="lk-cord"/>
+      <g id="cWall"><rect x="566" y="92" width="40" height="58" rx="5" class="lk-wall"/><circle cx="580" cy="114" r="3" class="lk-hole"/><circle cx="592" cy="114" r="3" class="lk-hole"/><text x="586" y="80" class="lk-tag">wall</text></g>
+      <g id="cHeat" opacity="0"><path d="M110 128 q8 -12 0 -24 q-8 -12 0 -24" class="lk-heat"/><path d="M143 128 q8 -12 0 -24 q-8 -12 0 -24" class="lk-heat"/><path d="M176 128 q8 -12 0 -24 q-8 -12 0 -24" class="lk-heat"/></g>
+      <g id="cPerson"><circle cx="290" cy="40" r="14" class="lk-person"/><path d="M290 54 v40 M270 70 h40" class="lk-person"/><text x="290" y="16" class="lk-tag">someone there</text></g>
+    </svg>
+    <p class="lk-cap" id="chCap"></p>
+    <p class="note"><b>If it goes wrong</b> (a pack swells, smokes or gets really hot while charging): don't grab it. Unplug the charger at the wall if you can do it safely, get back, and get a Level 3.</p>
+
+  </div>
+
+  <div class="card" id="quizCard">
+    <h2><span class="n">3</span> Quiz</h2>
+    <div id="done" class="qres pass" hidden></div>
+    <p class="note gate" id="gate" hidden>The quiz opens when you've watched the video to the end. <button type="button" class="mlink" id="skip">Already watched it?</button></p>
+    <div id="quizBody">
+      <p>8 questions, all from the video and the pictures above. Get every one right and the badge is yours.</p>
+      <div class="qprog" aria-hidden="true"><i id="bar"></i></div>
+      <div class="qcount" id="qcount"></div>
+      <form id="quiz" class="one" novalidate></form>
+      <div class="acts" style="margin-top:12px">
+        <button class="btn" id="back" type="button">&larr; Back</button>
+        <button class="btn primary" id="next" type="button">Next &rarr;</button>
+        <button class="btn primary" id="submit" type="submit" form="quiz" hidden>Check my answers</button>
+      </div>
+      <div class="msg" id="qmsg" role="status" aria-live="polite"></div>
+      <div id="qres" class="qres" hidden></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Questions: ask a Level 3.</span>
+  </footer>
+</div>
+<script src="https://elmagoct.github.io/brophy-fpv-club/config.js"></script>
+<script src="../../js/rc.js?v=5"></script>
+<script src="../../js/videos.js?v=3"></script>
+<script>window.LESSON = {"badge": "battery", "name": "Battery care", "video": "rc-battery", "quiz": [{"q": "Our car battery is a 3S LiPo. That means...", "a": ["Three batteries you can swap one at a time", "Three cells in a row, 11.1 volts in all", "It charges in 3 seconds"], "r": 1}, {"q": "A pack looks puffy or swollen. You...", "a": ["Don't use it and don't charge it: give it to a Level 3", "Use it, but drive gently", "Press it flat, then charge it"], "r": 0}, {"q": "The car keeps getting slower. That means...", "a": ["Turn the speed dial up", "Keep driving until it stops", "The battery is low: stop, switch the car off and unplug it"], "r": 2}, {"q": "You just finished driving. Before the pack is charged...", "a": ["Let it cool down and check it again", "Charge it right away while it is warm", "Put it in the freezer"], "r": 0}, {"q": "Where does a pack go while it charges?", "a": ["On the couch, so it is soft", "In the LiPo bag, on a hard surface", "In your backpack"], "r": 1}, {"q": "The charger light turns green. You...", "a": ["Leave it overnight to top it off", "Plug in a second pack too", "Unplug it: green means full"], "r": 2}, {"q": "A pack starts smoking while it charges. You...", "a": ["Don't grab it: unplug at the wall if it's safe, get back, get a Level 3", "Pick it up and run it outside", "Pour water on it"], "r": 0}, {"q": "While a pack is charging...", "a": ["You can leave once the light is red", "Somebody stays with it the whole time", "It is fine overnight in the bag"], "r": 1}]};</script>
+<script>GS_VIDEOS.mount(document);</script>
+<script src="../../js/lesson.js?v=1"></script>
+<script>
+/* the battery lesson's two graphics: pack states, and the charging steps */
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function body(b){ /* b = bulge in px: a flat pack is a rounded box; puffy bows the top and bottom out */
+    return 'M110 80 Q290 '+(80-b)+' 470 80 Q480 80 480 92 V188 Q480 200 470 200 Q290 '+(200+b)+' 110 200 Q100 200 100 188 V92 Q100 80 110 80 Z'}
+  var S={ok:[0,'Flat and firm, no cuts or nicks on the wires, the plugs not melted: good to use.'],
+         puffy:[34,'Puffy or swollen means gas is building up inside. Don’t use it and don’t charge it. Give it to a Level 3.'],
+         hurt:[0,'A cut or nicked wire, a melted plug, a dent, or a pack that’s hot: same thing. Don’t use it, don’t charge it, give it to a Level 3.']};
+  var tabs=[].slice.call(document.querySelectorAll('#pkTabs button'));
+  function pk(s){ tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.s===s?'true':'false')});
+    $('pkBody').setAttribute('d',body(S[s][0])); $('pkBody').classList.toggle('bad',s!=='ok');
+    $('pkNick').setAttribute('opacity',s==='hurt'?1:0); $('pkDent').setAttribute('opacity',s==='hurt'?1:0);
+    $('pkCap').textContent=S[s][1]; }
+  tabs.forEach(function(t){t.onclick=function(){pk(t.dataset.s)}}); pk('ok');
+
+  var ALL=['cTable','cTableT','cBag','cPack','cBal','cChg','cCord','cWall','cPerson'];
+  var ST=[['Cool and check',['cPack','cHeat'],'Let the pack cool down after driving, then look at it again. Puffy or dented means it doesn’t get charged.','off'],
+          ['In the bag',['cBag','cPack','cTable','cTableT'],'It goes in the LiPo bag, on a hard surface. Never carpet or a couch.','off'],
+          ['Charger in the wall',['cChg','cCord','cWall'],'Plug the box charger into the wall.','off'],
+          ['Balance plug in',['cBal','cChg','cPack'],'Then the battery’s small white balance plug goes into the charger.','off'],
+          ['Red: charging',['cChg','cPerson'],'Red means it’s charging. Somebody stays with it the whole time, every time. No overnight, no backpacks.','red'],
+          ['Green: unplug',['cChg','cBal'],'Green means it’s full. Unplug it as soon as it’s green.','green']];
+  var box=$('chSteps');
+  ST.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.innerHTML='<i>'+(i+1)+'</i>'+s[0];b.onclick=function(){ch(i)};box.appendChild(b)});
+  function ch(i){ var s=ST[i]; [].forEach.call(box.children,function(b,k){b.classList.toggle('on',k===i);b.classList.toggle('past',k<i)});
+    ALL.forEach(function(id){$(id).classList.toggle('dim',s[1].indexOf(id)<0)});
+    $('cHeat').setAttribute('opacity',i===0?1:0);
+    $('cLed').setAttribute('class','lk-led '+s[3]); $('chCap').textContent=(i+1)+'. '+s[2]; }
+  ch(0);
+})();
+</script>
+</body>
+</html>

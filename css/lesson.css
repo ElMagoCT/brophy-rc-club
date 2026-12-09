@@ -1,0 +1,51 @@
+/* Knowledge-badge lessons (level-1/battery/, level-1/radio/) and the Operator Path's locked boxes + waiver prompt. 2026-12-08 */
+.lk-h{margin-top:6px!important}
+.lk-tabs,.lk-steps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.lk-tabs button,.lk-steps button{font-family:var(--font-display);font-weight:600;font-size:15px;letter-spacing:.05em;text-transform:uppercase;
+  background:var(--glass-2);color:var(--ink);border:1.5px solid var(--line-hard);border-radius:3px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.lk-tabs button[aria-selected="true"],.lk-steps button.on{background:var(--grad);color:#fff;border-color:transparent}
+.lk-steps button.past{border-color:var(--sea)}
+.lk-steps i{font-style:normal;font-weight:300;opacity:.8}
+.lk-tabs button:focus-visible,.lk-steps button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.lk-svg{display:block;width:100%;max-width:720px;height:auto;margin:4px auto 0;background:var(--glass-2);border:1.5px solid var(--line);border-radius:6px}
+.lk-svg *{transition:opacity .25s ease,fill .25s ease}
+.lk-svg .dim{opacity:.22}
+.lk-cap{min-height:3em;margin:8px 0 18px;font-size:16px}
+.lk-ground,.lk-table{stroke:var(--ink-faint);stroke-width:2;fill:var(--paper-3)}
+.lk-pack{fill:#3b4a5a;stroke:var(--ink);stroke-width:3}
+.lk-pack.bad{fill:#6a4a3c}
+.lk-label{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+.lk-lt{font:700 20px var(--font-display);fill:var(--red-deep);text-anchor:middle;letter-spacing:.06em}
+.lk-ls{font:600 13px var(--font-body);fill:var(--ink);text-anchor:middle}
+#cPack .lk-ls{fill:#fff}
+.lk-wire{fill:none;stroke-width:7;stroke-linecap:round}
+.lk-wire.red{stroke:#c4202a}.lk-wire.blk{stroke:#1d1d1d}
+.lk-plug{fill:#e7c63b;stroke:var(--ink);stroke-width:2}
+.lk-bal{fill:none;stroke:#e8e4dc;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 1px #555)}
+.lk-white{fill:#fff;stroke:var(--ink);stroke-width:1.5}
+.lk-tag{font:600 13px var(--font-body);fill:var(--ink-soft);text-anchor:middle}
+.lk-ring{fill:none;stroke:var(--red);stroke-width:3}
+.lk-x,.lk-dent{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round}
+.lk-bag{fill:#d9692c;stroke:var(--ink);stroke-width:2.5}
+.lk-chg{fill:#2a2f36;stroke:var(--ink);stroke-width:2.5}
+.lk-led{fill:#555;stroke:#000;stroke-width:1.5}
+.lk-led.red{fill:#ff2a2a;filter:drop-shadow(0 0 6px #ff2a2a)}
+.lk-led.green{fill:#2bdc5c;filter:drop-shadow(0 0 6px #2bdc5c)}
+.lk-cord{fill:none;stroke:#1d1d1d;stroke-width:5;stroke-linecap:round}
+.lk-wall{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.lk-hole{fill:var(--ink)}
+.lk-heat{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round}
+.lk-person{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+html[data-theme="dark"] .lk-pack{fill:#55677a}
+html[data-theme="dark"] .lk-pack.bad,.lk-pack.bad{fill:#7a4a36}
+
+/* Operator Path: boxes nobody ticks by hand */
+.opreq input[data-k][disabled]{cursor:default}
+.opreq .how{font-size:12.5px;color:var(--ink-soft);font-style:italic;margin-left:4px;white-space:nowrap}
+/* the waiver: a photo button that opens the print-first prompt */
+dialog.wv{max-width:min(460px,92vw);border:2px solid var(--ink);border-radius:6px;padding:20px 22px;background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+dialog.wv::backdrop{background:rgba(20,10,8,.45)}
+dialog.wv h3{font-family:var(--font-display);font-weight:700;font-size:22px;text-transform:uppercase;margin:0 0 8px}
+dialog.wv ol{margin:8px 0 14px;padding-left:22px}
+dialog.wv ol li{margin:4px 0}
+dialog.wv .acts{display:flex;flex-wrap:wrap;gap:8px}

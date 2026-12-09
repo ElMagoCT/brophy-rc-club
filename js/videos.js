@@ -68,7 +68,8 @@
     'rc-skill-boats': { yt:'F560amC1isg', poster:'media/rc-skill-boats.jpg', len:'2:02', title:'How to drive an RC boat' },
     'rc-skill-crawling': { yt:'t8yQeyLGHUc', poster:'media/rc-skill-crawling.jpg', len:'2:12', title:'How to rock crawl' },
     /* Brophy RC (2026-12-04): the Level 1 how-to, made like the FPV ground-school remakes */
-    'rc-driving': { yt:'iTT5V7hFgJg', poster:'media/rc-driving.jpg', len:'8:19', title:'How to drive the club RC cars' }
+    'rc-battery': { yt:'', poster:'media/rc-battery.jpg', len:'2:30', title:'Battery care' },
+    'rc-driving': { yt:'BmLDzPTh5XI', poster:'media/rc-driving.jpg', len:'8:19', title:'How to drive the club RC cars' }
   };
   window.GS_VIDEOS = V;
 
@@ -305,7 +306,10 @@
           prog = setInterval(function(){
             if(!el.isConnected){ ystop(); return; }
             try{ var t = yp.getCurrentTime(), d = yp.getDuration();
-              if(d > 0) document.dispatchEvent(new CustomEvent('gsv-progress', { detail:{ id:id, t:t, d:d } })); }catch(x){}
+              if(d > 0){ document.dispatchEvent(new CustomEvent('gsv-progress', { detail:{ id:id, t:t, d:d } }));
+                /* 2026-12-08: 90 % of a video = watched, for the Operator Path's "Watch the ... video" boxes (localStorage rc.seen.v1) */
+                if(t / d > 0.9){ var sn = {}; try{ sn = JSON.parse(localStorage.getItem('rc.seen.v1') || '{}') || {}; }catch(z){}
+                  if(!sn[id]){ sn[id] = Date.now(); try{ localStorage.setItem('rc.seen.v1', JSON.stringify(sn)); }catch(z){} } } } }catch(x){}
           }, 1000);
         });
       }

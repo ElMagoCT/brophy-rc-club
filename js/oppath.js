@@ -4,10 +4,15 @@
    in person. The plane and boat quizzes store their passes as p-quiz / b-quiz.
    2026-12-08: the badges live inside the level cards (one badge = one data-k, ticked everywhere it shows). The waiver (box
    `waiver`) and the photo badges (`data-badge`: p-repair, b-care, solder, from the API's `badges`) are ticked when a Level 3
-   passes the photo sent with "Submit a photo" (RC.photo); .pstat shows "waiting" / "sent back" for your latest photo. */
+   passes the photo sent with "Submit a photo" (RC.photo); .pstat shows "waiting" / "sent back" for your latest photo.
+   2026-12-08 late (Micah: "you can't check boxes yourself ... just go through the lesson and complete the short quiz"): nobody ticks a
+   box by hand any more. data-lesson = ticked by a lesson/quiz page (rc.op.v1[k]: battery/, radio/, plane-quiz/, boat-quiz/);
+   data-seen = ticked once that video played to 90 % (rc.seen.v1, written by videos.js); data-person = signed off in person by a
+   Level 3 (no tick here, and it doesn't hold a level card back from "done"). The waiver's Photo button opens a print-first prompt. */
 (function () {
   var KEY = 'rc.op.v1';
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function load2(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
 
@@ -23,8 +28,14 @@
       } else if (c.hasAttribute('data-api')) {
         var on = !!(me && me[k]) || (k === 'l1' && !!lv) || (k === 'l3' && lv === 'mentor');
         c.checked = on; c.title = on ? 'Checked off on your sign-in' : (m ? 'A Level 3 checks this off' : 'Sign in to see your check-offs');
+      } else if (c.hasAttribute('data-seen')) {
+        var id = c.getAttribute('data-seen'), sn = load2('rc.seen.v1'), w = false;
+        try { w = id === 'rc-driving' && localStorage.getItem('rc.watched.v1') === '1'; } catch (e) {}
+        c.checked = w || !!sn[id]; c.title = c.checked ? 'Watched' : 'Ticks itself when you watch the video to the end';
+      } else if (c.hasAttribute('data-person')) {
+        c.checked = false; c.title = 'A Level 3 signs this off in person';
       } else {
-        c.checked = !!o[k];
+        c.checked = !!o[k]; c.title = c.checked ? 'Passed' : 'Ticks itself when you pass the lesson quiz';
       }
     });
     /* your latest photo of each kind */
@@ -37,28 +48,26 @@
     });
     /* a level card is done when every box in it is ticked */
     $$('.opcard').forEach(function (card) {
-      var boxes = card.querySelectorAll('input[data-k]'), all = boxes.length > 0;
+      var boxes = card.querySelectorAll('input[data-k]:not([data-person])'), all = boxes.length > 0;
       [].forEach.call(boxes, function (b) { if (!b.checked) all = false; });
       card.classList.toggle('done', all);
     });
   }
-  document.addEventListener('change', function (e) {
-    var c = e.target;
-    if (!c.matches || !c.matches('.opreq input[data-k]') || c.hasAttribute('data-api')) return;
-    var o = load(), k = c.getAttribute('data-k');
-    if (c.checked) o[k] = Date.now(); else delete o[k];
-    save(o);
-    /* the same badge can appear in both paths: keep its boxes in step */
-    $$('.opreq input[data-k="' + k + '"]').forEach(function (x) { x.checked = c.checked; });
-    draw();
-  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.photo[data-photo]');
     if (!b || !window.RC || !RC.photo) return;
-    e.preventDefault(); RC.photo(b.getAttribute('data-photo'), b.getAttribute('data-hint'));
+    e.preventDefault();
+    var k = b.getAttribute('data-photo'), hint = b.getAttribute('data-hint'), dlg = document.getElementById('wvDlg');
+    if (k === 'waiver' && dlg && dlg.showModal) {
+      document.getElementById('wvGo').onclick = function () { dlg.close(); RC.photo(k, hint); };
+      document.getElementById('wvNo').onclick = function () { dlg.close(); };
+      dlg.showModal(); return;
+    }
+    RC.photo(k, hint);
   });
   document.addEventListener('rc:board', draw);
   document.addEventListener('auth:change', draw);
-  window.addEventListener('storage', function (e) { if (e.key === KEY) draw(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === 'rc.seen.v1' || e.key === 'rc.watched.v1') draw(); });
+  document.addEventListener('gsv-progress', function (e) { var d = e.detail || {}; if (d.d && d.t / d.d > 0.9) setTimeout(draw, 50); });
   draw();
 })();

@@ -154,3 +154,17 @@ Micah: the home scroll scene is Brophy's front lawn (from his Google Earth recor
   campus.webp (v1) is unused now. The boat's hull spray (drawSpray) works since S.W was set (it was NaN before).
 - Art painted by ChatGPT (codex exec) over guide tiles; the sources/guides live in the session scratchpad (land/brophy/campus).
 - Verify the scroll scene with Puppeteer (frameforge's), not the Browser pane: a hidden pane pauses requestAnimationFrame.
+
+## Knowledge-badge lessons and locked boxes (2026-12-08 late)
+Micah: "the battery care thing should be a lesson. just make each requirement a link to a video -> graphic/model -> quiz to get each
+knowledge badge ... you can't check boxes yourself ... just go through the lesson and complete the short quiz."
+- Knowledge badges = **battery care** (`level-1/battery/`) and **radio setup** (`level-1/radio/`): 1 Watch, 2 Look (battery: coded SVG
+  pack states + charging steps; radio: the labelled remote copied from car/#remote), 3 Quiz (all right to pass). Built by
+  `design/mk_lessons.py` (edit there, then run it); quiz logic `js/lesson.js`, styles `css/lesson.css`. A pass writes rc.op.v1[badge].
+  Quiz opens after 90 % of the lesson video (rc.seen.v1) or "Already watched it?"; with no video uploaded yet it is open.
+- Battery video = `rc-battery` in js/videos.js, `yt:''` until made (source fpv-gs-videos/rc-skills/battery, poster look of the skills
+  films, Micah's voice). Radio uses rc-driving ("The remote" chapter at 4:58).
+- Operator Path: no box can be ticked by hand. data-lesson (lesson/quiz pages), data-seen (video watched to 90 %, written by videos.js
+  into rc.seen.v1), data-api (Level 3 on the API), data-badge (photo passed), data-person (signed off in person; not counted for a
+  card's "done"). The waiver is one line with a Photo button that opens a print-and-sign-first dialog (#wvDlg) before RC.photo.
+- rc-driving is now YouTube BmLDzPTh5XI (2026-12-08: "throttle trim" line replaced with "steering amount trim").
