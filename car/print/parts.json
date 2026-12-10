@@ -1,23 +1,12 @@
 {
  "parts": {
-  "front_bumper_16012-1": {
-   "label": "Front bumper",
+  "front_bumper_with_brace_16012-1": {
+   "label": "Front bumper + brace",
    "pn": "16012-1",
    "main": "TPU",
    "files": {
-    "TPU": "stl/front_bumper_16012-1_TPU.stl",
-    "PETG": "stl/front_bumper_16012-1_PETG.stl"
-   },
-   "note": "Bolts to the front of the chassis with the stock screws. TPU 95A soaks up hits; the light bar clips in.",
-   "qty": "1"
-  },
-  "bumper_brace_16012-1": {
-   "label": "Bumper brace",
-   "pn": "16012-1",
-   "main": "TPU",
-   "files": {
-    "TPU": "stl/bumper_brace_16012-1_TPU.stl",
-    "PETG": "stl/bumper_brace_16012-1_PETG.stl"
+    "TPU": "stl/front_bumper_with_brace_16012-1_TPU.stl",
+    "PETG": "stl/front_bumper_with_brace_16012-1_PETG.stl"
    },
    "note": "Bolts to the front of the chassis with the stock screws. TPU 95A soaks up hits; the light bar clips in.",
    "qty": "1"
@@ -162,11 +151,236 @@
    },
    "note": "The body posts are built in; they bend on a roll-over instead of snapping.",
    "qty": "1"
+  },
+  "pin_holder_FF_16015": {
+   "label": "Hinge-pin holder (FF)",
+   "pn": "16015",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/pin_holder_FF_16015_TPU.stl",
+    "PETG": "stl/pin_holder_FF_16015_PETG.stl"
+   },
+   "note": "The FF bar takes the bumper's two long screws. Reuse the stock hinge pins.",
+   "qty": "1"
+  },
+  "pin_holder_16015": {
+   "label": "Hinge-pin holder",
+   "pn": "16015",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/pin_holder_16015_TPU.stl",
+    "PETG": "stl/pin_holder_16015_PETG.stl"
+   },
+   "note": "The FF bar takes the bumper's two long screws. Reuse the stock hinge pins.",
+   "qty": "3"
+  },
+  "dummy_shock_front": {
+   "label": "Dummy shock",
+   "pn": "shock",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/dummy_shock_front_TPU.stl",
+    "PETG": "stl/dummy_shock_front_PETG.stl"
+   },
+   "note": "A fixed-length stand-in so a car with a broken shock can still drive (gently). Not a damper.",
+   "qty": "2"
+  },
+  "dummy_shock_rear": {
+   "label": "Dummy shock",
+   "pn": "shock",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/dummy_shock_rear_TPU.stl",
+    "PETG": "stl/dummy_shock_rear_PETG.stl"
+   },
+   "note": "A fixed-length stand-in so a car with a broken shock can still drive (gently). Not a damper.",
+   "qty": "2"
+  },
+  "camber_link_front": {
+   "label": "Camber link",
+   "pn": "link",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/camber_link_front_TPU.stl"
+   },
+   "note": "TPU only: the cups snap onto the stock ball studs and pop off in a crash instead of breaking them.",
+   "qty": "2"
+  },
+  "camber_link_rear": {
+   "label": "Camber link",
+   "pn": "link",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/camber_link_rear_TPU.stl"
+   },
+   "note": "TPU only: the cups snap onto the stock ball studs and pop off in a crash instead of breaking them.",
+   "qty": "2"
+  },
+  "steering_link": {
+   "label": "Steering link",
+   "pn": "link",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/steering_link_TPU.stl"
+   },
+   "note": "TPU only: the cups snap onto the stock ball studs and pop off in a crash instead of breaking them.",
+   "qty": "2"
+  },
+  "drag_link": {
+   "label": "Drag link",
+   "pn": "link",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/drag_link_TPU.stl"
+   },
+   "note": "TPU only: the cups snap onto the stock ball studs and pop off in a crash instead of breaking them.",
+   "qty": "1"
+  },
+  "servo_link": {
+   "label": "Servo link",
+   "pn": "link",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/servo_link_TPU.stl"
+   },
+   "note": "TPU only: the cups snap onto the stock ball studs and pop off in a crash instead of breaking them.",
+   "qty": "1"
+  },
+  "bellcrank_L": {
+   "label": "Bellcrank (L)",
+   "pn": "16016",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/bellcrank_L_TPU.stl",
+    "PETG": "stl/bellcrank_L_PETG.stl"
+   },
+   "note": "The right bellcrank's thin TPU arm is the servo saver: it bends on a hit and springs back.",
+   "qty": "1"
+  },
+  "bellcrank_R_saver": {
+   "label": "Bellcrank + servo saver (R)",
+   "pn": "16016",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/bellcrank_R_saver_TPU.stl",
+    "PETG": "stl/bellcrank_R_saver_PETG.stl"
+   },
+   "note": "The right bellcrank's thin TPU arm is the servo saver: it bends on a hit and springs back.",
+   "qty": "1"
+  },
+  "steering_bridge_16016": {
+   "label": "Steering bridge",
+   "pn": "16016",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/steering_bridge_16016_TPU.stl",
+    "PETG": "stl/steering_bridge_16016_PETG.stl"
+   },
+   "note": "The right bellcrank's thin TPU arm is the servo saver: it bends on a hit and springs back.",
+   "qty": "1"
+  },
+  "servo_mount": {
+   "label": "Servo mount",
+   "pn": "chassis",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/servo_mount_TPU.stl",
+    "PETG": "stl/servo_mount_PETG.stl"
+   },
+   "note": "Estimated from the 3D model of the truck: check the fit before relying on it.",
+   "qty": "1"
+  },
+  "battery_rail_L": {
+   "label": "Battery rail (L)",
+   "pn": "chassis",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/battery_rail_L_TPU.stl",
+    "PETG": "stl/battery_rail_L_PETG.stl"
+   },
+   "note": "Estimated from the 3D model of the truck: check the fit before relying on it.",
+   "qty": "1"
+  },
+  "battery_rail_R": {
+   "label": "Battery rail (R)",
+   "pn": "chassis",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/battery_rail_R_TPU.stl",
+    "PETG": "stl/battery_rail_R_PETG.stl"
+   },
+   "note": "Estimated from the 3D model of the truck: check the fit before relying on it.",
+   "qty": "1"
+  },
+  "rx_lid_16003": {
+   "label": "Receiver box lid",
+   "pn": "16003",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/rx_lid_16003_TPU.stl",
+    "PETG": "stl/rx_lid_16003_PETG.stl"
+   },
+   "note": "",
+   "qty": "1"
+  },
+  "wheelie_bar": {
+   "label": "Wheelie bar",
+   "pn": "chassis",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/wheelie_bar_TPU.stl",
+    "PETG": "stl/wheelie_bar_PETG.stl"
+   },
+   "note": "Estimated from the 3D model of the truck: check the fit before relying on it.",
+   "qty": "1"
+  },
+  "wheelie_wheel": {
+   "label": "Wheelie bar wheel",
+   "pn": "chassis",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/wheelie_wheel_TPU.stl",
+    "PETG": "stl/wheelie_wheel_PETG.stl"
+   },
+   "note": "Estimated from the 3D model of the truck: check the fit before relying on it.",
+   "qty": "1"
+  },
+  "rear_wing_16009": {
+   "label": "Rear wing",
+   "pn": "16009",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/rear_wing_16009_TPU.stl",
+    "PETG": "stl/rear_wing_16009_PETG.stl"
+   },
+   "note": "",
+   "qty": "1"
+  },
+  "wing_mount_16009": {
+   "label": "Wing mount",
+   "pn": "16009",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/wing_mount_16009_TPU.stl",
+    "PETG": "stl/wing_mount_16009_PETG.stl"
+   },
+   "note": "",
+   "qty": "1"
+  },
+  "battery_strap": {
+   "label": "Battery strap",
+   "pn": "chassis",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/battery_strap_TPU.stl",
+    "PETG": "stl/battery_strap_PETG.stl"
+   },
+   "note": "Estimated from the 3D model of the truck: check the fit before relying on it.",
+   "qty": "2"
   }
  },
  "instances": {
-  "front_bumper": "front_bumper_16012-1",
-  "bumper_brace": "bumper_brace_16012-1",
+  "front_bumper": "front_bumper_with_brace_16012-1",
   "rear_bumper": "rear_bumper_16013",
   "arm_fl": "lower_arm_16001",
   "arm_fr": "lower_arm_16001",
@@ -185,7 +399,36 @@
   "tower_f": "front_shock_tower_16017",
   "tower_r": "rear_shock_tower_16018",
   "posts_f": "body_post_mount_front_16075",
-  "posts_r": "body_post_mount_rear_16075"
+  "posts_r": "body_post_mount_rear_16075",
+  "pinholder_ff": "pin_holder_FF_16015",
+  "pinholder_fr": "pin_holder_16015",
+  "pinholder_rf": "pin_holder_16015",
+  "pinholder_rr": "pin_holder_16015",
+  "shock_fl": "dummy_shock_front",
+  "shock_fr": "dummy_shock_front",
+  "shock_rl": "dummy_shock_rear",
+  "shock_rr": "dummy_shock_rear",
+  "camber_fl": "camber_link_front",
+  "camber_fr": "camber_link_front",
+  "camber_rl": "camber_link_rear",
+  "camber_rr": "camber_link_rear",
+  "steerlink_l": "steering_link",
+  "steerlink_r": "steering_link",
+  "draglink": "drag_link",
+  "servolink": "servo_link",
+  "bellcrank_l": "bellcrank_L",
+  "bellcrank_r_saver": "bellcrank_R_saver",
+  "steering_bridge_16016": "steering_bridge_16016",
+  "servo_mount": "servo_mount",
+  "battery_rail_l": "battery_rail_L",
+  "battery_rail_r": "battery_rail_R",
+  "rx_lid_16003": "rx_lid_16003",
+  "wheelie_bar": "wheelie_bar",
+  "wheelie_wheel": "wheelie_wheel",
+  "rear_wing_16009": "rear_wing_16009",
+  "wing_mount_16009": "wing_mount_16009",
+  "strap_r": "battery_strap",
+  "strap_f": "battery_strap"
  },
  "groups": {
   "tires": "Tyre",
