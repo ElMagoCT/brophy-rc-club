@@ -206,3 +206,10 @@ then the video or quiz ... filling up the page", the banner linking that path's 
 - `level-1/q/?path=<id>&l=<1|2|3>` = the path quizzes, questions in `js/quizbank.js` (format in its header), graded in the page, all
   right to pass; a pass writes rc.op.v1[<key>-quiz-l<N>] (car-, p-, h-, b-, r-, c-, f-). Cars L1 (API), planes L1 (p-quiz), boats L1
   (b-quiz) keep their own pages; q/ redirects there. build_paths.py adds the quiz items ("%q1".."%q3") and ?from on every link.
+
+## Home page memory and the wave hand-over (2026-12-10)
+Micah: the tab used ~1 GB; a hard line came with the wave and its dip looked bad; a rough edge above "You". Measured (headless, GPU):
+most of it was the two full-screen effect canvases (wake + splash) at devicePixelRatio. Now they are at most 1x and only allocated
+while the boat is on the water (fxOn/wkOn in js/home.js): 2560x1440@1.5x 1430 -> ~900 MB. The opaque blue block behind the wave is gone:
+`.h-wash` is a translucent --wave-foot wash masked to the wave's own outline, laid over it; #levels' band fades to transparent so the
+paper shows through. Home uses smaller actor copies img/scene/*_h.webp (old/ and other pages keep the originals); the join form iframe is lazy.

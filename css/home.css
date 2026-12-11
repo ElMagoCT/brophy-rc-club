@@ -60,14 +60,24 @@ html[data-theme="dark"] .h-path{filter:brightness(.8)}
 .a-bsplash{width:min(12vmax,160px)}
 html.motion .h-wave{display:block;position:absolute;left:-2%;width:104%;height:auto;top:0;z-index:7;will-change:transform}
 html.motion .h-copy{will-change:opacity,transform}
+/* the wave's wash (2026-12-10): translucent --wave-foot cut to the wave's outline (the wave image as a mask) and fading in toward
+   its foot, plus a feather band so whatever shows through a dip melts into the foot colour; replaces the opaque block */
+html.motion .h-wash{display:block;position:absolute;left:-2%;top:0;width:104%;z-index:7;pointer-events:none;will-change:transform;background:var(--wave-foot);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 60%,rgba(0,0,0,.18) 72%,rgba(0,0,0,.6) 86%,#000 97%),url(../img/scene/splash_wave.webp),linear-gradient(to bottom,transparent 55%,rgba(0,0,0,.25) 70%,rgba(0,0,0,.7) 85%,#000 96%);
+          mask-image:linear-gradient(to bottom,transparent 60%,rgba(0,0,0,.18) 72%,rgba(0,0,0,.6) 86%,#000 97%),url(../img/scene/splash_wave.webp),linear-gradient(to bottom,transparent 55%,rgba(0,0,0,.25) 70%,rgba(0,0,0,.7) 85%,#000 96%);
+  -webkit-mask-size:100% 100%,cover,100% 100%;mask-size:100% 100%,cover,100% 100%;
+  -webkit-mask-position:0 0,50% 0,0 0;mask-position:0 0,50% 0,0 0;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-composite:source-over,source-in,source-over;mask-composite:add,intersect,add}
+.h-wash{display:none}
 
 /* big sections (the splash hands over to these) */
 .h-sec{position:relative;padding:80px 0 10px}
 /* the wave's foot fades into watercolour blue, which carries on under "No gear? Drive ours" and fades to paper gradually (Micah 2026-12-07) */
-:root{--wave-deep:#5b7d93;--wave-mid:#8eaabb;--wave-foot:#b9ccd5}
-html[data-theme="dark"]{--wave-deep:#3d5a6c;--wave-mid:#2f4655;--wave-foot:#263741}
-#levels{padding-top:6px;margin-top:-1px;
-  border-image:linear-gradient(180deg,var(--wave-foot) 0,color-mix(in srgb,var(--wave-foot) 55%,var(--paper)) 26vh,color-mix(in srgb,var(--wave-foot) 22%,var(--paper)) 52vh,var(--paper) 85vh) fill 0//0 100vmax}
+:root{--wave-foot:#b9ccd5}
+html[data-theme="dark"]{--wave-foot:#263741}
+#levels{padding-top:6px;margin-top:-1px;   /* a translucent blue wash over the paper that fades to nothing before the section ends: no seam above "You" (Micah 2026-12-10) */
+  border-image:linear-gradient(180deg,var(--wave-foot) 0,color-mix(in srgb,var(--wave-foot) 72%,transparent) 16%,color-mix(in srgb,var(--wave-foot) 34%,transparent) 45%,color-mix(in srgb,var(--wave-foot) 10%,transparent) 70%,transparent 90%) fill 0//0 100vmax}
 .h-title{font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:clamp(40px,8vw,116px);overflow-wrap:normal;line-height:.9;margin:0 0 18px}
 .h-title .thin{font-weight:200}
 .h-lead{max-width:60ch;font-size:18px;margin:0 0 10px}

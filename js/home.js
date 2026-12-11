@@ -140,7 +140,8 @@
   fxC.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:6;pointer-events:none';
   if (ground) ground.appendChild(wakeC);
   if (pin) pin.appendChild(fxC);
-  var wx = wakeC.getContext('2d'), fxg = fxC.getContext('2d'), DPR = Math.min(2, window.devicePixelRatio || 1);
+  var wx = wakeC.getContext('2d'), fxg = fxC.getContext('2d'), DPR = Math.min(1, window.devicePixelRatio || 1), fxOn = false, wkOn = false;   /* 1x at most, and allocated only while drawn
+     (2026-12-10: the two full-screen canvases at devicePixelRatio were most of the tab's ~1 GB of GPU memory) */
   function rnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }   /* repeatable noise */
   var DROPS = [], BLOOMS = [];
   function splat(size, seed, lobes, pale) {
@@ -171,14 +172,16 @@
   }
   for (var dv = 0; dv < 8; dv++) { DROPS.push(splat(128, dv + 1, 3 + dv % 3, false)); BLOOMS.push(splat(256, dv + 20, 4 + dv % 3, true)); }
   function fitFX(W, H) {
-    fxC.width = Math.round(W * DPR); fxC.height = Math.round(H * DPR);
-    wakeC.width = Math.round(W * DPR); wakeC.height = Math.round(G.gh * DPR); wakeC.style.width = W + 'px'; wakeC.style.height = G.gh + 'px';
+    fxOn = wkOn = false; fxC.width = fxC.height = wakeC.width = wakeC.height = 0;   /* allocated in scene() only while drawn */
+    wakeC.style.width = W + 'px'; wakeC.style.height = G.gh + 'px';
   }
   var fill = null;
   if (wave) {
     fill = document.createElement('div');
-    fill.style.cssText = 'position:absolute;left:0;top:0;right:0;height:60vh;background:linear-gradient(180deg,var(--wave-deep) 0%,var(--wave-mid) 45%,var(--wave-foot) 100%);z-index:6;will-change:transform;transform:translateY(300vh)';
-    wave.parentNode.appendChild(fill);
+    fill.className = 'h-wash';                 /* a see-through wash cut to the wave's own outline, laid OVER it: no flat block
+                                                  behind the wave, so no hard line through its dips (Micah 2026-12-10) */
+    fill.style.transform = 'translateY(300vh)';
+    wave.parentNode.insertBefore(fill, wave.nextSibling);
   }
   var LAND = {"trail": [[0, 920], [164, 918], [328, 905], [492, 886], [655, 862], [819, 841], [983, 828], [1147, 829], [1311, 848], [1475, 865], [1579, 875], [1743, 876], [1827, 868], [2150, 717]], "track": [[1490, 467], [1800, 467], [2109, 447], [2419, 460], [2729, 466], [2978, 473], [3288, 461], [3598, 454], [3907, 455], [4217, 465]], "launch": [2150, 727], "tree": [1595, 440], "water": 650};
   /* Brophy front lawn (2026-12-08): the campus layer (campus.webp) spans the whole strip, 4488 x CH.hu strip units, its
@@ -235,7 +238,7 @@
     far.forEach(function (o) { o.style.width = (+o.getAttribute('data-w') * Math.min(W, H * 1.7)) + 'px'; });
     fitFX(W, H);
     if (wave) { wave.style.height = Math.min(W * 1.04 * 567 / 1400, H * 0.6).toFixed(1) + 'px'; wave.style.objectFit = 'cover'; wave.style.objectPosition = '50% 0';
-      wave.style.webkitMaskImage = wave.style.maskImage = 'linear-gradient(to bottom,#000 52%,rgba(0,0,0,.8) 64%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.15) 90%,transparent 100%)'; }
+      fill.style.height = wave.style.height; }
   }
   var J = [                                      /* sky actors, in screen space */
     { a: 'plane', w: [0.28, 0.44], kf: [[0, 0.88, 'B'], [0.5, 0.8, 0.5], [1, 0.66, 'T']] },
@@ -494,8 +497,11 @@
        splashes the screen; a watercolour wake trails it */
     var boat = ACT.boat, U0 = 0.75, U1 = 0.975, ub = win(p, U0, U1), bs = ACT.bsplash;
     if (ACT.burst) show(ACT.burst, 0);
-    wx.setTransform(DPR, 0, 0, DPR, 0, 0); wx.clearRect(0, 0, W, G.gh); wakeC.style.transform = 'translateX(' + pan.toFixed(1) + 'px)';
-    fxg.setTransform(DPR, 0, 0, DPR, 0, 0); fxg.clearRect(0, 0, W, H);
+    var wkNeed = !!boat && ub < 1 && p > 0.7, fxNeed = wkNeed && ub > 0;   /* the canvases hold memory only while the boat is on the water */
+    if (wkNeed !== wkOn) { wkOn = wkNeed; wakeC.width = wkNeed ? Math.round(W * DPR) : 0; wakeC.height = wkNeed ? Math.round(G.gh * DPR) : 0; }
+    if (fxNeed !== fxOn) { fxOn = fxNeed; fxC.width = fxNeed ? Math.round(W * DPR) : 0; fxC.height = fxNeed ? Math.round(H * DPR) : 0; }
+    if (wkOn) { wx.setTransform(DPR, 0, 0, DPR, 0, 0); wx.clearRect(0, 0, W, G.gh); wakeC.style.transform = 'translateX(' + pan.toFixed(1) + 'px)'; }
+    if (fxOn) { fxg.setTransform(DPR, 0, 0, DPR, 0, 0); fxg.clearRect(0, 0, W, H); }
     if (boat) {
       var bw = boat.offsetWidth, bh = boat.offsetHeight;
       var panF = clamp(Math.max(G.pan0, carAt(clamp(win(PA + PD, UC0, UC1), 0, 1), W, H).x - W * 0.42), 0, G.gw - W);
@@ -523,8 +529,7 @@
     if (wave) {
       var w = sm(win(p, 0.9, 1)), wh = wave.offsetHeight, top = H + 2 - w * (wh + 2);   /* its bottom edge ends on the screen's */
       wave.style.transform = 'translateY(' + top.toFixed(1) + 'px)';
-      fill.style.height = (wh * 0.5 + 4).toFixed(1) + 'px';                            /* blue behind the dissolving foot, */
-      fill.style.transform = 'translateY(' + (top + wh * 0.5).toFixed(1) + 'px)';      /* ending at the bottom of the screen */
+      fill.style.transform = wave.style.transform;                                     /* the wash rides exactly on the wave */
     }
   }
 
