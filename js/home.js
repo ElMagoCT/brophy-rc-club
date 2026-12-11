@@ -186,8 +186,10 @@
      (CH.arch) | bell tower (foot = LAND.tree, top CH.top) | chapel nave | covered walkway to the end under a mountain line.
      arcade_front.webp = the walkway's front piers, in front of the car once it lands behind them (CH.a0.., CH.af) */
   var CH = { hu: 1683, bot: 500, top: -1010, arch: [1260, 440], sArch: 0.36, a0: 1460, af: 490, ah: 326,
-    tt: [1471.5, -2340.1, 246.5, 1157.1], orb: -1010 };   /* tt = tower_top.webp (x, y, w, h): the bell tower made extra tall (2026-12-08) so the
-    aircraft fly past it as the camera sinks; orb = where the FPV drone's laps are measured from (the old tower top) */
+    tt: [1471.5, -1680.1, 246.5, 1157.1], orb: -1010 };   /* tt = tower_top.webp (x, y, w, h): the bell tower made extra tall (2026-12-08) so the
+    aircraft fly past it as the camera sinks; orb = where the FPV drone's laps are measured from (the old tower top).
+    2026-12-10, Micah: more compact vertically, tower less exaggerated: tower_top sits 660 units (two shaft sections) lower,
+    its plain bottom section covering campus2's shaft, and the camera drops less (DROP) */
   /* the arcade's piers (arcade_front.webp: 33 px wide every 122.7 px from x 106; 2271 px = 3028 units). pierFrom(x, 'left')
      = clip line (mid-opening, left of the pier) of the first pier whose left edge is past x; 'right' = first whose right edge is */
   function pierFrom(x, side) {
@@ -195,7 +197,7 @@
     return CH.a0 + (106 + i * 122.7 - 45) * u;
   }   /* the trail ends up the ramp at the tip of the near shore */
   var STRIP = 0;   /* set from the image */
-  var DROP = 3.1;                                /* the camera sinks DROP screen-heights */
+  var DROP = 2.55;                                /* the camera sinks DROP screen-heights */
   var G = {};                                    /* layout, recomputed on resize */
   function layout(W, H) {
     var pano = $('.h-pano'); STRIP = (pano.naturalWidth || +pano.getAttribute('width')) / (pano.naturalHeight || +pano.getAttribute('height'));
@@ -420,29 +422,32 @@
     var gTop = (DROP + 1) * H - G.gh - cam;
     ground.style.transform = 'translate(' + (-pan).toFixed(1) + 'px,' + gTop.toFixed(1) + 'px)';
     /* the FPV drone laps the bell tower, working down it as the camera sinks: behind the tower on the far half of each lap */
-    var f = ACT.fpv, uf = win(p, 0.46, 0.72);
+    var f = ACT.fpv, uf = win(p, 0.47, 0.61);
     if (f) {
       if (uf <= 0 || uf >= 1) show(f, 0);
       else {
-        var th = uf * Math.PI * 2 * 2.25, fx = G.tx, fy = lerp(CH.orb + 380, CH.orb + 900, sm(uf)) * k;   /* round the bell tower */
+        var th = uf * Math.PI * 2 * 1.25, fx = G.tx, fy = clamp(H * 0.36 - gTop, (CH.orb - 300) * k, -560 * k);   /* round the bell tower: one lap and a
+           bit (2026-12-10, Micah: it went round an extra time), it holds about a third of the way down the screen so the
+           whole lap is seen, but never below y -560, 150 units over the nave's crest, so the far half of the lap is only ever behind
+           the tower's shaft, never behind (through) a wall. The heli circles first (p 0.34-0.5), so only one is lapping at a time */
         var front = Math.sin(th) > 0;
         f.style.zIndex = front ? 3 : 1; tree.style.zIndex = 2;
         show(f, fadeIO(uf, 0.08));
-        put(f, fx + Math.cos(th) * 260 * k, fy + Math.sin(th) * 40 * k + Math.sin(th * 0.5) * 30 * k, -Math.sin(th) * 10, -Math.sin(th) >= 0 ? 1 : -1, front ? 1 : 0.82);
+        put(f, fx + Math.cos(th) * 260 * k, fy + Math.sin(th) * 40 * k + Math.sin(th * 0.5) * 30 * k, -Math.sin(th) * 10, -Math.sin(th) >= 0 ? 1 : -1, 0.91 + 0.09 * Math.sin(th));   /* depth scale with no jump at the front/back switch */
       }
     }
     /* the helicopter circles the tall bell tower too (2026-12-08, Micah: "make the helicopter circle the chapel like the
        plane does"), higher up its shaft and earlier in the drop: it holds about a third of the way down the screen while
        the camera sinks past the tower, behind the shaft on the far half of each lap */
-    var hl = ACT.heli, uh = win(p, 0.38, 0.62);
+    var hl = ACT.heli, uh = win(p, 0.34, 0.5);
     if (hl) {
       if (uh <= 0 || uh >= 1) show(hl, 0);
       else {
-        var hth = uh * Math.PI * 2 * 1.5 + 0.6, hfront = Math.sin(hth) > 0;
+        var hth = uh * Math.PI * 2 * 1.0 + 0.6, hfront = Math.sin(hth) > 0;
         var hy = clamp(H * 0.32 - gTop, (CH.tt[1] + 260) * k, (CH.orb + 200) * k);
         hl.style.zIndex = hfront ? 3 : 1;
         show(hl, fadeIO(uh, 0.08));
-        put(hl, G.tx + Math.cos(hth) * Math.min(340 * k, W * 0.36), hy + Math.sin(hth) * 50 * k, 3 - Math.sin(hth) * 6, -Math.sin(hth) >= 0 ? 1 : -1, hfront ? 1 : 0.85);
+        put(hl, G.tx + Math.cos(hth) * Math.min(340 * k, W * 0.36), hy + Math.sin(hth) * 50 * k, 3 - Math.sin(hth) * 6, -Math.sin(hth) >= 0 ? 1 : -1, 0.92 + 0.08 * Math.sin(hth));
       }
     }
     /* the car: along the winding trail, off the kicker at the water's edge, over the lake to the far bank, then along it */
@@ -455,6 +460,8 @@
         car.style.zIndex = 6;
         /* in the shade of the gateway until it rolls out into the sun */
         var lit = clamp((c.y / k - CH.arch[1] + 20) / 70, 0, 1);
+        if (uc >= 0.42) lit = 1;   /* the gate's shade only matters on the way out of it: the jump lifts the car above the gate's
+           line, which used to fade it back to black mid-air (Micah 2026-12-10) */
         car.style.filter = lit < 1 ? 'brightness(' + (0.25 + 0.75 * lit).toFixed(2) + ')' : '';
         /* through the arcade, not popping behind it: from the moment it crosses the pier line (uc 0.56), the piers ahead of
            it are drawn over it (.h-arcade-f, a clipped copy above the car) and the ones it is still over stay under it, so

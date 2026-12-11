@@ -150,7 +150,9 @@ Micah: the home scroll scene is Brophy's front lawn (from his Google Earth recor
 - v2 left side (2026-12-08 late, Micah: the left buildings looked weird, should be almost out of frame; chapel further
   left and exaggeratedly tall so the aircraft fly by it): campus2.webp = new tiles 1-2 (Loyola Academy running off the left
   edge, the pillared iron GATE the car drives out of at CH.arch, palms) + the old tiles 3-4; tower_top.webp (`.h-towertop`,
-  CH.tt) carries the tower up to y -2340; G.pan0 puts the tower at 0.42W with the gate in view. Guide: design/campus_guide_v2.py.
+  CH.tt) carries the tower up to y -1680 (2026-12-10, Micah: more compact, less exaggerated: was -2340; clipped to end inside the
+  ledge at y -600 that lines up with campus2's, DROP 2.55; heli laps once p 0.34-0.5, FPV drone 1.25 laps p 0.47-0.61 held on screen and
+  above the nave crest so it never passes through a wall; the car stays lit once it jumps); G.pan0 puts the tower at 0.42W with the gate in view. Guide: design/campus_guide_v2.py.
   campus.webp (v1) is unused now. The boat's hull spray (drawSpray) works since S.W was set (it was NaN before).
 - Art painted by ChatGPT (codex exec) over guide tiles; the sources/guides live in the session scratchpad (land/brophy/campus).
 - Verify the scroll scene with Puppeteer (frameforge's), not the Browser pane: a hidden pane pauses requestAnimationFrame.
