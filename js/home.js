@@ -426,13 +426,13 @@
     if (f) {
       if (uf <= 0 || uf >= 1) show(f, 0);
       else {
-        var th = uf * Math.PI * 2 * 1.25, fx = G.tx, fy = clamp(H * 0.36 - gTop, (CH.orb - 300) * k, -560 * k);   /* round the bell tower: one lap and a
+        var th = Math.PI * 1.5 + uf * Math.PI * 2, fx = G.tx, fy = clamp(H * 0.36 - gTop, (CH.orb - 300) * k, -560 * k);   /* round the bell tower: one lap, starting and ending behind the shaft
            bit (2026-12-10, Micah: it went round an extra time), it holds about a third of the way down the screen so the
            whole lap is seen, but never below y -560, 150 units over the nave's crest, so the far half of the lap is only ever behind
            the tower's shaft, never behind (through) a wall. The heli circles first (p 0.34-0.5), so only one is lapping at a time */
         var front = Math.sin(th) > 0;
         f.style.zIndex = front ? 3 : 1; tree.style.zIndex = 2;
-        show(f, fadeIO(uf, 0.08));
+        show(f, 1);   /* no fade: the lap starts and ends right behind the shaft, so it appears from and vanishes behind the tower */
         put(f, fx + Math.cos(th) * 260 * k, fy + Math.sin(th) * 40 * k + Math.sin(th * 0.5) * 30 * k, -Math.sin(th) * 10, -Math.sin(th) >= 0 ? 1 : -1, 0.91 + 0.09 * Math.sin(th));   /* depth scale with no jump at the front/back switch */
       }
     }
@@ -443,11 +443,11 @@
     if (hl) {
       if (uh <= 0 || uh >= 1) show(hl, 0);
       else {
-        var hth = uh * Math.PI * 2 * 1.0 + 0.6, hfront = Math.sin(hth) > 0;
-        var hy = clamp(H * 0.32 - gTop, (CH.tt[1] + 260) * k, (CH.orb + 200) * k);
+        var hth = Math.PI * 1.5 + uh * Math.PI * 2, hfront = Math.sin(hth) > 0;
+        var hy = clamp(H * 0.32 - gTop, (CH.tt[1] + 430) * k, (CH.orb + 200) * k);   /* the belfry and below, where the tower is wide enough to hide it */
         hl.style.zIndex = hfront ? 3 : 1;
-        show(hl, fadeIO(uh, 0.08));
-        put(hl, G.tx + Math.cos(hth) * Math.min(340 * k, W * 0.36), hy + Math.sin(hth) * 50 * k, 3 - Math.sin(hth) * 6, -Math.sin(hth) >= 0 ? 1 : -1, 0.92 + 0.08 * Math.sin(hth));
+        show(hl, 1);   /* like the drone: comes out from behind the tower and goes back behind it, no fading in mid-air */
+        put(hl, G.tx + Math.cos(hth) * Math.min(340 * k, W * 0.36), hy + Math.sin(hth) * 50 * k, 3 - Math.sin(hth) * 6, -Math.sin(hth) >= 0 ? 1 : -1, 0.85 + 0.15 * Math.sin(hth));   /* smaller at the back, so it hides wholly behind the shaft */
       }
     }
     /* the car: along the winding trail, off the kicker at the water's edge, over the lake to the far bank, then along it */
