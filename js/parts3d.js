@@ -34,8 +34,8 @@ async function init(box) {
   grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
 
   const [info, gltf] = await Promise.all([
-    fetch(base + 'parts.json').then(r => r.json()),
-    new GLTFLoader().loadAsync(base + 'car.glb'),
+    fetch(base + 'parts.json?v=20261215').then(r => r.json()),
+    new GLTFLoader().loadAsync(base + 'car.glb?v=20261215'),
   ]);
   scene.add(gltf.scene);
   msg.remove();

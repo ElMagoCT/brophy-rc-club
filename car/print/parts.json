@@ -8,7 +8,7 @@
     "TPU": "stl/front_bumper_with_brace_16012-1_TPU.stl",
     "PETG": "stl/front_bumper_with_brace_16012-1_PETG.stl"
    },
-   "note": "Bolts to the front of the chassis with the stock screws. TPU 95A soaks up hits; the light bar clips in.",
+   "note": "Screws: two M2.5x16 low, two M2 at the top into the shock tower, a washer under every head. The holes are slotted because the spacing isn't measured yet. 4 walls, 15-20 % infill. The light bar slides in from the top.",
    "qty": "1"
   },
   "rear_bumper_16013": {
@@ -22,16 +22,27 @@
    "note": "Four M2.5 screws up into the tail of the chassis plate.",
    "qty": "1"
   },
-  "lower_arm_16001": {
-   "label": "Lower arm",
+  "lower_arm_A_16001": {
+   "label": "Lower arm A",
    "pn": "16001",
    "main": "TPU",
    "files": {
-    "TPU": "stl/lower_arm_16001_TPU.stl",
-    "PETG": "stl/lower_arm_16001_PETG.stl"
+    "TPU": "stl/lower_arm_A_16001_TPU.stl",
+    "PETG": "stl/lower_arm_A_16001_PETG.stl"
    },
-   "note": "Fits all four corners. Reuse the stock hinge pins (16029).",
-   "qty": "4"
+   "note": "Two versions: A fits front left and rear right, B fits front right and rear left. Solid TPU (100 % infill). Reuse the stock hinge pins (16029); M3x16 for the shock.",
+   "qty": "2"
+  },
+  "lower_arm_B_16001": {
+   "label": "Lower arm B",
+   "pn": "16001",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/lower_arm_B_16001_TPU.stl",
+    "PETG": "stl/lower_arm_B_16001_PETG.stl"
+   },
+   "note": "Two versions: A fits front left and rear right, B fits front right and rear left. Solid TPU (100 % infill). Reuse the stock hinge pins (16029); M3x16 for the shock.",
+   "qty": "2"
   },
   "steering_cup_L_16005": {
    "label": "Steering cup (L)",
@@ -52,7 +63,7 @@
     "TPU": "stl/c_hub_L_16004_TPU.stl",
     "PETG": "stl/c_hub_L_16004_PETG.stl"
    },
-   "note": "Holds the steering cup on the kingpin screws.",
+   "note": "Holds the steering cup on the kingpin screws. The file has its own snap-off stand: leave slicer supports off and twist it off after.",
    "qty": "1"
   },
   "rear_hub_L_16006": {
@@ -69,10 +80,10 @@
   "wheel_hex_single": {
    "label": "Wheel hex",
    "pn": "16041",
-   "main": "TPU",
+   "main": "PETG",
    "files": {
-    "TPU": "stl/wheel_hexes_x4_16041_TPU.stl",
-    "PETG": "stl/wheel_hexes_x4_16041_PETG.stl"
+    "PETG": "stl/wheel_hexes_x4_16041_PETG.stl",
+    "TPU": "stl/wheel_hexes_x4_16041_TPU.stl"
    },
    "note": "Print a set of four.",
    "qty": "4 (one plate)"
@@ -96,7 +107,7 @@
     "TPU": "stl/c_hub_R_16004_TPU.stl",
     "PETG": "stl/c_hub_R_16004_PETG.stl"
    },
-   "note": "Holds the steering cup on the kingpin screws.",
+   "note": "Holds the steering cup on the kingpin screws. The file has its own snap-off stand: leave slicer supports off and twist it off after.",
    "qty": "1"
   },
   "rear_hub_R_16006": {
@@ -117,7 +128,7 @@
    "files": {
     "PETG": "stl/front_shock_tower_16017_PETG.stl"
    },
-   "note": "PETG only: an emergency spare, the aluminium tower is far stronger. Use screws 2 mm longer.",
+   "note": "PETG only, 100 % infill: an emergency spare, the aluminium tower is far stronger. Traced from photos, so hold it against yours before printing. Use screws 2 mm longer.",
    "qty": "1"
   },
   "rear_shock_tower_16018": {
@@ -127,7 +138,7 @@
    "files": {
     "PETG": "stl/rear_shock_tower_16018_PETG.stl"
    },
-   "note": "PETG only: an emergency spare, the aluminium tower is far stronger. Use screws 2 mm longer.",
+   "note": "PETG only, 100 % infill: an emergency spare, the aluminium tower is far stronger. Traced from photos, so hold it against yours before printing. Use screws 2 mm longer.",
    "qty": "1"
   },
   "body_post_mount_front_16075": {
@@ -353,18 +364,29 @@
     "TPU": "stl/rear_wing_16009_TPU.stl",
     "PETG": "stl/rear_wing_16009_PETG.stl"
    },
-   "note": "",
+   "note": "The wing lies flat, the two struts print on their outer face. Hole spacing is estimated: check before relying on it.",
    "qty": "1"
   },
-  "wing_mount_16009": {
-   "label": "Wing mount",
+  "wing_strut_L_16009": {
+   "label": "Wing strut (L)",
    "pn": "16009",
    "main": "TPU",
    "files": {
-    "TPU": "stl/wing_mount_16009_TPU.stl",
-    "PETG": "stl/wing_mount_16009_PETG.stl"
+    "TPU": "stl/wing_strut_L_16009_TPU.stl",
+    "PETG": "stl/wing_strut_L_16009_PETG.stl"
    },
-   "note": "",
+   "note": "The wing lies flat, the two struts print on their outer face. Hole spacing is estimated: check before relying on it.",
+   "qty": "1"
+  },
+  "wing_strut_R_16009": {
+   "label": "Wing strut (R)",
+   "pn": "16009",
+   "main": "TPU",
+   "files": {
+    "TPU": "stl/wing_strut_R_16009_TPU.stl",
+    "PETG": "stl/wing_strut_R_16009_PETG.stl"
+   },
+   "note": "The wing lies flat, the two struts print on their outer face. Hole spacing is estimated: check before relying on it.",
    "qty": "1"
   },
   "battery_strap": {
@@ -382,10 +404,10 @@
  "instances": {
   "front_bumper": "front_bumper_with_brace_16012-1",
   "rear_bumper": "rear_bumper_16013",
-  "arm_fl": "lower_arm_16001",
-  "arm_fr": "lower_arm_16001",
-  "arm_rl": "lower_arm_16001",
-  "arm_rr": "lower_arm_16001",
+  "arm_fl": "lower_arm_A_16001",
+  "arm_fr": "lower_arm_B_16001",
+  "arm_rl": "lower_arm_B_16001",
+  "arm_rr": "lower_arm_A_16001",
   "knuckle_l": "steering_cup_L_16005",
   "chub_l": "c_hub_L_16004",
   "rearhub_l": "rear_hub_L_16006",
@@ -426,7 +448,8 @@
   "wheelie_bar": "wheelie_bar",
   "wheelie_wheel": "wheelie_wheel",
   "rear_wing_16009": "rear_wing_16009",
-  "wing_mount_16009": "wing_mount_16009",
+  "wing_strut_l_16009": "wing_strut_L_16009",
+  "wing_strut_r_16009": "wing_strut_R_16009",
   "strap_r": "battery_strap",
   "strap_f": "battery_strap"
  },
