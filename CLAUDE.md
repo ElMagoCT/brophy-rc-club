@@ -114,7 +114,7 @@ it opens with "Bring your own, or share ours" (#shelf): a shelf anyone can store
 - python's http.server has no byte ranges, so seeking a video fails locally; Pages is fine.
 
 ## Sim PCs
-`tools/sims/` marks the club sim PCs' RC shortcuts (RC Simulation 2.0, PicaSim) with red RC Club icons:
+`tools/sims/` marks the club sim PCs' RC shortcuts (PicaSim; RC Simulation 2.0 until Slipstream RC replaced it) with red RC Club icons:
 upload `rc-club-setup.bat` through Chrome Remote Desktop and run it as administrator. Not part of the site.
 
 ## Home scene, 2026-12-07 evening (Micah's notes)
@@ -213,3 +213,12 @@ most of it was the two full-screen effect canvases (wake + splash) at devicePixe
 while the boat is on the water (fxOn/wkOn in js/home.js): 2560x1440@1.5x 1430 -> ~900 MB. The opaque blue block behind the wave is gone:
 `.h-wash` is a translucent --wave-foot wash masked to the wave's own outline, laid over it; #levels' band fades to transparent so the
 paper shows through. Home uses smaller actor copies img/scene/*_h.webp (old/ and other pages keep the originals); the join form iframe is lazy.
+
+## Slipstream RC (2026-12-16)
+Micah: "I've been working on making a sim myself ... put this one on the kiosks ... and implement it into the RC Club website" (and refund
+RC Simulation 2.0 on Steam). Slipstream RC = https://elmagoct.github.io/slipstream-rc/ (repo ElMagoCT/slipstream-rc, public; Windows zip
+from its latest release). Shortcuts: `?course=brophy` (MT14R, front lawn), `meeting` (Dec 9 club run), `chapel`, `willow`/`keys` (jet
+boats), `ridge`, `garage`, `skip`, `campus-river`; no crawler shortcut. On the site: level-1/#sims card (text = SIMS_P in
+design/build_paths.py, the buttons are hand-written after it), a tip on the Club RC cars L1 card (hand-written), `slip()` tips on the
+boats and crawlers L1 cards (build_paths.py), one link in the home #levels lead, and quizbank's heli sim question. RC Simulation 2.0 is
+no longer named anywhere on the site (old/ is frozen).

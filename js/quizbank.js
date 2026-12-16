@@ -87,7 +87,7 @@ window.QUIZ = {
         { q: "How high do you lift it for your first hovers?", opts: ["Head height", "A few inches", "Above the trees"], a: 1, why: "Low is the move: if it goes wrong it only falls an inch.", src: "helicopters script: Hover practice" },
         { q: "Where do you practise hovering?", opts: ["In a crowd so people can help", "Next to a wall for reference", "In a big open space with nobody around"], a: 2, why: "A big open space with nobody around.", src: "helicopters script: Hover practice" },
         { q: "Why put hours into a simulator?", opts: ["You can crash for free, and it carries over to the real heli", "The sim is required by law", "Real helis can't hover until you've used a sim"], a: 0, why: "Crashing a collective pitch heli costs parts; a sim crash costs nothing.", src: "helicopters script: Simulator" },
-        { q: "Which sim on the club sim PCs has helicopters?", opts: ["RC Simulation 2.0", "PicaSim", "Neither"], a: 1, why: "PicaSim has planes, gliders and helicopters. RC Simulation 2.0 is cars and boats.", src: "level-1/#sims; level-1/#helicopters (Operator Path)" }
+        { q: "Which sim on the club sim PCs has helicopters?", opts: ["Slipstream RC", "PicaSim", "Neither"], a: 1, why: "PicaSim has planes, gliders and helicopters. Slipstream RC is cars, crawlers and boats.", src: "level-1/#sims; level-1/#helicopters (Operator Path)" }
       ] },
     2: { title: "Level 2 quiz", intro: "The parts of a collective pitch heli, the sticks, and the Level 2 hovers. All 10 right to pass.", pass: 10, video: "rc-skill-helicopters",
       questions: [
