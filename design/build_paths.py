@@ -50,6 +50,13 @@ RADIO = badge("radio", "radio/", "Radio setup")
 TRUST = clip("trust", "Pass the FAA <b>TRUST</b> test (free, online) and link a picture of your certificate",
              '<a href="https://www.faa.gov/uas/recreational_flyers/knowledge_test_updates" target="_blank" rel="noopener">faa.gov</a>')
 SIM = tip("Practise on the club sim PCs first: it costs nothing to crash there.", "#sims", "Sims")
+SLIP = "https://elmagoct.github.io/slipstream-rc/"
+
+
+def slip(text, course=None, label="Drive it"):
+    q = f"?course={course}" if course else ""
+    return (f'<li class="tip"><span>{text}</span> <a class="req" href="{SLIP}{q}" target="_blank" '
+            f'rel="noopener">{label} &rarr;</a></li>')
 
 PATHS = [
     dict(id="planes", key="p", path="plane", img="plane.webp", title="RC planes",
@@ -79,7 +86,8 @@ PATHS = [
          levels=[
              ("Water basics", [video("b-video", "rc-skill-boats", "boats how-to"),
                                quiz("b-quiz", "boat-quiz/", "boat quiz, 8 of 8"), BATTERY,
-                               tip("Never wade or swim after a boat. The rules and the preflight:", "#boatrules", "Rules")]),
+                               tip("Never wade or swim after a boat. The rules and the preflight:", "#boatrules", "Rules"),
+                               slip("Learn jet boat steering in Slipstream RC first: no throttle, no turn.", "willow")]),
              ("Skipper", ["%q2", clip("b-clip-launch", "Launch from the shore, run a lap and bring it back in"),
                           clip("b-clip-eight", "A figure 8 round two markers, both ways"), RADIO]),
              ("Captain", ["%q3", clip("b-clip-speed", "A full-speed straight and a clean turn without a spin-out"), "@b-care"]),
@@ -87,7 +95,8 @@ PATHS = [
     dict(id="crawlers", key="r", path="crawl", img="jeep.webp", title="Rock crawlers",
          blurb="Bring your own crawler. Slow is the whole sport: pick a line and put every tyre where you want it.",
          levels=[
-             ("Basics", [video("r-video", "rc-skill-crawling", "rock crawling how-to"), "%q1", BATTERY]),
+             ("Basics", [video("r-video", "rc-skill-crawling", "rock crawling how-to"), "%q1", BATTERY,
+                         slip("Pick lines in Slipstream RC's Crawl Hall (pick the crawler, then the map): centre lane first.", label="Crawl")]),
              ("Trail", ["%q2", clip("r-clip-step", "Climb a step taller than your tyres without bouncing it"),
                         clip("r-clip-off", "Go down a steep drop slowly, all four wheels on the ground"), RADIO]),
              ("Crawler", ["%q3", clip("r-clip-side", "A side-hill traverse without tipping over"),
@@ -120,8 +129,10 @@ HEADER_P = ("<b>Club RC cars</b> are the club's own trucks: their levels are che
             "film yourself doing each trick and paste a <b>Google Drive link</b> (shared as &ldquo;Anyone with the link&rdquo;). "
             "The box ticks itself, and the links stay on this device to show anyone who asks. Badges sit inside the levels that "
             "need them, and the same badge (battery care, radio setup) counts everywhere it appears.")
-SIMS_P = ("The club sim PCs run <b>PicaSim</b> (planes, gliders and helicopters) and RC Simulation 2.0 (cars and boats). "
-          "Practise there as much as you like before the real thing.")
+SIMS_P = ("<b>Slipstream RC</b> is the club's own driving sim: cars, trucks, crawlers and jet boats, with the "
+          "MT14R on a copy of Brophy's front lawn and the Dec 9 club meeting course. It runs free in your browser (WebGL 2, keyboard "
+          "or an Xbox controller), on the club sim PCs, and as a Windows download. For planes, gliders and helicopters the sim PCs "
+          "run <b>PicaSim</b>. Practise as much as you like before the real thing.")
 
 
 # links to focus pages (level-1/<page>/ and ../waiver/) carry ?from=<path id>, so the page shows that path's banner
